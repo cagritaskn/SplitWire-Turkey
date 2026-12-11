@@ -1,0 +1,19 @@
+LIBRARY version.dll
+EXPORTS
+  GetFileVersionInfoA=shim_GetFileVersionInfoA @1
+  GetFileVersionInfoByHandle=shim_GetFileVersionInfoByHandle @2
+  GetFileVersionInfoExA=shim_GetFileVersionInfoExA @3
+  GetFileVersionInfoExW=shim_GetFileVersionInfoExW @4
+  GetFileVersionInfoSizeA=shim_GetFileVersionInfoSizeA @5
+  GetFileVersionInfoSizeExA=shim_GetFileVersionInfoSizeExA @6
+  GetFileVersionInfoSizeExW=shim_GetFileVersionInfoSizeExW @7
+  GetFileVersionInfoSizeW=shim_GetFileVersionInfoSizeW @8
+  GetFileVersionInfoW=shim_GetFileVersionInfoW @9
+  VerFindFileA=shim_VerFindFileA @10
+  VerFindFileW=shim_VerFindFileW @11
+  VerInstallFileA=shim_VerInstallFileA @12
+  VerInstallFileW=shim_VerInstallFileW @13
+  VerLanguageNameA=shim_VerLanguageNameA @14
+  VerLanguageNameW=shim_VerLanguageNameW @15
+  VerQueryValueA=shim_VerQueryValueA @16
+  VerQueryValueW=shim_VerQueryValueW @17
