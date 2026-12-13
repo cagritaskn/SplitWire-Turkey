@@ -921,15 +921,19 @@ namespace SplitWireTurkey
             }
         }
 
+        // #206: XAML'deki IsChecked="True", InitializeComponent sırasında Checked olayını
+        // tetikliyor; burada kayıt yapılınca kullanıcının seçtiği "Windows DoH" (0) değeri,
+        // registry'den okunmadan önce her açılışta 1 ile eziliyordu. Pencere yüklenmeden
+        // gelen olaylarda sadece etiket güncellenir, kayıt yapılmaz.
         private void ChkDnscryptProxyEveryInstall_Checked(object sender, RoutedEventArgs e)
         {
-            SaveDnscryptProxyEveryInstallToRegistry(true);
+            if (IsLoaded) SaveDnscryptProxyEveryInstallToRegistry(true);
             UpdateDnscryptProxyEveryInstallLabel();
         }
 
         private void ChkDnscryptProxyEveryInstall_Unchecked(object sender, RoutedEventArgs e)
         {
-            SaveDnscryptProxyEveryInstallToRegistry(false);
+            if (IsLoaded) SaveDnscryptProxyEveryInstallToRegistry(false);
             UpdateDnscryptProxyEveryInstallLabel();
         }
 
