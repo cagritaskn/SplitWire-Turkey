@@ -1,0 +1,14 @@
+# Bundled third-party resources (zapret/cygwin shell scripts, lua, configs, json) must be
+# checked out byte-for-byte as committed. Without this, Git for Windows (core.autocrlf=true,
+# which is also the default on GitHub Actions Windows runners) converts LF to CRLF on
+# checkout and the blockcheck/blockcheck2 shell scripts break inside cygwin bash.
+src/SplitWireTurkey/Resources/** -text
+
+# Shell and Lua scripts must always be LF, wherever they live.
+*.sh  text eol=lf
+*.lua text eol=lf
+
+# Windows batch/PowerShell scripts must be CRLF (LF breaks goto/labels in cmd.exe).
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
