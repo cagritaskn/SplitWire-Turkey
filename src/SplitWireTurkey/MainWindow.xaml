@@ -1789,9 +1789,30 @@
                     </Grid.RowDefinitions>
 
                     
+                    <StackPanel Grid.Row="0" Orientation="Vertical" HorizontalAlignment="Center">
+                    <!-- Discord Bağlantı Testi (#212) -->
+                    <Button x:Name="btnDiscordConnectionTest"
+                            Content="Discord Bağlantısını Test Et"
+                            Style="{StaticResource MaterialDesignOutlinedButton}"
+                            Width="300"
+                            Height="50"
+                            FontSize="16"
+                            FontFamily="{StaticResource PoppinsBold}"
+                            Background="Transparent"
+                            Margin="0,0,0,15"
+                            Click="BtnDiscordConnectionTest_Click"
+                            ToolTipService.InitialShowDelay="1000"
+                            ToolTipService.ShowDuration="8000">
+                        <Button.ToolTip>
+                            <ToolTip x:Name="tooltipDiscordConnectionTest"
+                                     FontFamily="Poppins Regular"
+                                     FontSize="12"
+                                     Placement="Mouse"/>
+                        </Button.ToolTip>
+                    </Button>
+
                     <!-- Discord Onar Butonu -->
                     <Button x:Name="btnDiscordRepair" 
-                            Grid.Row="0"
                             Content="Discord'u Onar" 
                             Style="{StaticResource MaterialDesignOutlinedButton}"
                             Width="300"
@@ -1810,6 +1831,7 @@
                                      Placement="Mouse"/>
                         </Button.ToolTip>
                     </Button>
+                    </StackPanel>
                     
                     <!-- Discord PTB Yükle Butonu -->
                     <Button x:Name="btnDiscordPTBInstall" 

@@ -82,11 +82,31 @@ namespace SplitWireTurkey
             return result;
         }
 
+        private static readonly string[] DiscordDomains =
+        {
+            "discord.com", "discord.gg", "discordapp.com", "discordapp.net", "discord.media", "discordcdn.com",
+            "discord.dev", "discord.new", "discord.gift", "discordstatus.com", "dis.gd", "discord.co"
+        };
+
+        private static readonly string[] RobloxDomains = { "roblox.com", "rbxcdn.com", "rbx.com", "robloxlabs.com" };
+
+        /// <summary>
+        /// Kapsam bilerek dar tutulur: yalnızca Discord (ve isteğe bağlı Roblox) alan adları DoH ile
+        /// çözülür ve parçalanmış TLS ile gönderilir. Diğer tüm DNS sorguları sistemin kendi DNS
+        /// sunucusuna gider ("local"), TUN'a düşen diğer bağlantılar (aynı engel IP'sine yönlenen
+        /// başka siteler, aynı Cloudflare aralığındaki başka siteler) TUN yokmuş gibi doğrudan geçer.
+        /// Windows TUN bağdaştırıcısının DNS'ini (172.19.0.2) kullandığı için bu ayrım şart:
+        /// aksi halde bilgisayarın tüm DNS'i DoH'a bağımlı olurdu.
+        /// </summary>
         internal static string BuildSingBoxTunConfig(IEnumerable<string> dnsBlockIps, bool includeRoblox, string logPath)
         {
             var routes = new List<string>(DiscordRanges);
             if (includeRoblox) routes.AddRange(RobloxRanges);
             routes.AddRange(dnsBlockIps.Select(ip => ip + "/32"));
+
+            var domains = new List<string>(DiscordDomains);
+            if (includeRoblox) domains.AddRange(RobloxDomains);
+            var targets = domains.ToArray();
 
             var config = new Dictionary<string, object>
             {
@@ -96,9 +116,13 @@ namespace SplitWireTurkey
                     ["servers"] = new object[]
                     {
                         new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-cf", ["server"] = "1.1.1.1" },
-                        new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-google", ["server"] = "8.8.8.8" }
+                        new Dictionary<string, object> { ["type"] = "local", ["tag"] = "system" }
                     },
-                    ["final"] = "doh-cf"
+                    ["rules"] = new object[]
+                    {
+                        new Dictionary<string, object> { ["domain_suffix"] = targets, ["server"] = "doh-cf" }
+                    },
+                    ["final"] = "system"
                 },
                 ["inbounds"] = new object[]
                 {
@@ -122,12 +146,13 @@ namespace SplitWireTurkey
                 ["route"] = new Dictionary<string, object>
                 {
                     ["auto_detect_interface"] = true,
-                    ["default_domain_resolver"] = "doh-cf",
+                    ["default_domain_resolver"] = "system",
                     ["rules"] = new object[]
                     {
                         new Dictionary<string, object> { ["action"] = "sniff" },
-                        new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["action"] = "resolve", ["server"] = "doh-cf", ["strategy"] = "ipv4_only" },
-                        new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["network"] = new[] { "tcp" }, ["action"] = "route", ["outbound"] = "direct", ["tls_record_fragment"] = true }
+                        new Dictionary<string, object> { ["protocol"] = "dns", ["action"] = "hijack-dns" },
+                        new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["domain_suffix"] = targets, ["action"] = "resolve", ["server"] = "doh-cf", ["strategy"] = "ipv4_only" },
+                        new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["domain_suffix"] = targets, ["network"] = new[] { "tcp" }, ["action"] = "route", ["outbound"] = "direct", ["tls_record_fragment"] = true }
                     },
                     ["final"] = "direct"
                 }

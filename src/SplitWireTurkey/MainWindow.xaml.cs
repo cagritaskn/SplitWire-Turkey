@@ -279,7 +279,7 @@ namespace SplitWireTurkey
         private double _mainPageBaseHeight = 610;
         private double _mainPageAdvancedSettingsHeight = 875;
         private double _byeDPIHeight = 640;
-        private double _discordHeight = 800;
+        private double _discordHeight = 865; // +65: Discord bağlantı testi butonu (#212)
         private double _zapretBaseHeight = 670;
         private double _zapretManualParamsHeight = 765;
         private double _zapretUseHostlistHeight = 55;
@@ -2044,6 +2044,7 @@ namespace SplitWireTurkey
                 // TUN sekmesi metinleri
                 UpdateTunTexts();
                 UpdateZapret2DiscordOnlyTexts();
+                UpdateDiscordConnectionTestTexts();
 
                 WriteUpdateLog($"UI güncel dil ile güncellendi: {_currentLanguage}");
             }

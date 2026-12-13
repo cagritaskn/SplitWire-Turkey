@@ -1,0 +1,243 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.NetworkInformation;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Text;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace SplitWireTurkey
+{
+    /// <summary>
+    /// #212: Onarım sekmesindeki "Discord Bağlantısını Test Et". Hiçbir sistem ayarını
+    /// değiştirmez. Sistem DNS'inin cevabını DoH (Cloudflare/Google) ile karşılaştırır, gerçek
+    /// IP'ye TLS el sıkışmasını dener (DPI sıfırlıyor mu?), çalışan atlatma yöntemlerini listeler
+    /// ve sonuca göre ne yapılması gerektiğini söyler.
+    /// </summary>
+    public partial class MainWindow
+    {
+        internal enum TlsResult { Ok, Reset, Timeout, Error }
+
+        internal sealed record HostDiagnosis(string Host, string[] SystemIps, string[] DohIps, bool DnsPoisoned, TlsResult Tls, TlsResult Effective);
+
+        private static readonly string[] DiagnosedHosts = { "discord.com", "updates.discord.com", "gateway.discord.gg" };
+
+        private static bool IsDiscordCloudflareIp(string ip) =>
+            IPAddress.TryParse(ip, out var a) && a.AddressFamily == AddressFamily.InterNetwork &&
+            a.GetAddressBytes() is var b && b[0] == 162 && b[1] == 159;
+
+        internal static async Task<string[]> ResolveDohAsync(string host)
+        {
+            foreach (var server in new[] { "https://1.1.1.1/dns-query", "https://8.8.8.8/resolve" })
+            {
+                try
+                {
+                    using var handler = new HttpClientHandler { UseProxy = false };
+                    using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
+                    using var req = new HttpRequestMessage(HttpMethod.Get, $"{server}?name={Uri.EscapeDataString(host)}&type=A");
+                    req.Headers.Accept.ParseAdd("application/dns-json");
+                    using var resp = await http.SendAsync(req);
+                    if (!resp.IsSuccessStatusCode) continue;
+                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                    if (!doc.RootElement.TryGetProperty("Answer", out var answers)) continue;
+                    var ips = answers.EnumerateArray()
+                        .Where(a => a.TryGetProperty("type", out var t) && t.GetInt32() == 1)
+                        .Select(a => a.GetProperty("data").GetString() ?? "")
+                        .Where(s => s.Length > 0).ToArray();
+                    if (ips.Length > 0) return ips;
+                }
+                catch
+                {
+                    // sıradaki DoH sunucusunu dene
+                }
+            }
+            return Array.Empty<string>();
+        }
+
+        /// <summary>TLS el sıkışmasını verilen IP'ye, SNI = host olacak şekilde dener.</summary>
+        internal static async Task<TlsResult> TestTlsAsync(string host, string ip, int timeoutMs = 8000, bool validateCertificate = false)
+        {
+            try
+            {
+                using var tcp = new TcpClient(AddressFamily.InterNetwork);
+                var connect = tcp.ConnectAsync(IPAddress.Parse(ip), 443);
+                if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect) return TlsResult.Timeout;
+                await connect;
+                using var ssl = new SslStream(tcp.GetStream(), false, (_, _, _, errors) => !validateCertificate || errors == SslPolicyErrors.None);
+                var auth = ssl.AuthenticateAsClientAsync(host);
+                if (await Task.WhenAny(auth, Task.Delay(timeoutMs)) != auth) return TlsResult.Timeout;
+                await auth;
+                return ssl.IsAuthenticated ? TlsResult.Ok : TlsResult.Error;
+            }
+            catch (Exception ex) when (IsReset(ex))
+            {
+                return TlsResult.Reset;
+            }
+            catch
+            {
+                return TlsResult.Error;
+            }
+        }
+
+        private static bool IsReset(Exception? ex)
+        {
+            for (; ex != null; ex = ex.InnerException)
+            {
+                if (ex is SocketException se && (se.SocketErrorCode == SocketError.ConnectionReset || se.SocketErrorCode == SocketError.ConnectionAborted))
+                    return true;
+                // SslStream karşı taraf bağlantıyı kapatınca "0 bayt okundu" ile IOException verir.
+                if (ex is IOException && ex.InnerException == null && ex.Message.Contains("0 bytes", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
+        internal static async Task<HostDiagnosis> DiagnoseHostAsync(string host)
+        {
+            string[] systemIps;
+            try
+            {
+                systemIps = (await Dns.GetHostAddressesAsync(host))
+                    .Where(a => a.AddressFamily == AddressFamily.InterNetwork)
+                    .Select(a => a.ToString()).ToArray();
+            }
+            catch
+            {
+                systemIps = Array.Empty<string>();
+            }
+
+            var dohIps = await ResolveDohAsync(host);
+            var poisoned = systemIps.Length > 0 && systemIps.All(ip => !IsDiscordCloudflareIp(ip));
+            var target = dohIps.FirstOrDefault(IsDiscordCloudflareIp) ?? systemIps.FirstOrDefault(IsDiscordCloudflareIp);
+            var tls = target == null ? TlsResult.Error : await TestTlsAsync(host, target);
+            // Uygulamaların gerçekte izlediği yol: sistem DNS'inin verdiği adres, sertifika doğrulamalı.
+            // TUN çalışıyorsa sahte adres de doğru sunucuya ulaşır; engel sayfası doğrulamadan geçemez.
+            var effective = systemIps.Length == 0 ? TlsResult.Error : await TestTlsAsync(host, systemIps[0], validateCertificate: true);
+            return new HostDiagnosis(host, systemIps, dohIps, poisoned, tls, effective);
+        }
+
+        private static string[] GetSystemDnsServers()
+        {
+            try
+            {
+                return NetworkInterface.GetAllNetworkInterfaces()
+                    .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
+                    .SelectMany(n => n.GetIPProperties().DnsAddresses)
+                    .Where(a => a.AddressFamily == AddressFamily.InterNetwork)
+                    .Select(a => a.ToString()).Distinct().ToArray();
+            }
+            catch
+            {
+                return Array.Empty<string>();
+            }
+        }
+
+        private static List<string> GetRunningBypassMethods()
+        {
+            var running = new List<string>();
+            var services = new (string Name, string Label)[]
+            {
+                ("zapret", "Zapret"), ("zapret2", "Zapret2"), ("GoodbyeDPI", "GoodbyeDPI"),
+                ("ByeDPI", "ByeDPI"), ("ProxiFyreService", "ProxiFyre"), ("dnscrypt-proxy", "DNSCrypt-Proxy"),
+                ("WireSockConnectService", "WireSock")
+            };
+            foreach (var (name, label) in services)
+            {
+                try
+                {
+                    var q = RunHidden("sc.exe", $"query \"{name}\"", 10000);
+                    if (q.ExitCode == 0 && q.Output.Contains("RUNNING", StringComparison.OrdinalIgnoreCase)) running.Add(label);
+                }
+                catch
+                {
+                    // hizmet yok
+                }
+            }
+            if (Process.GetProcessesByName("sing-box").Length > 0) running.Add("TUN (sing-box)");
+            return running;
+        }
+
+        private string Diag(string key) => LanguageManager.GetText("diagnostics", key);
+
+        private string DescribeTls(TlsResult r) => r switch
+        {
+            TlsResult.Ok => Diag("tls_ok"),
+            TlsResult.Reset => Diag("tls_reset"),
+            TlsResult.Timeout => Diag("tls_timeout"),
+            _ => Diag("tls_error")
+        };
+
+        private async void BtnDiscordConnectionTest_Click(object sender, RoutedEventArgs e)
+        {
+            ShowLoading(true);
+            string report;
+            try
+            {
+                var results = await Task.WhenAll(DiagnosedHosts.Select(DiagnoseHostAsync));
+                var dnsServers = GetSystemDnsServers();
+                var running = await Task.Run(GetRunningBypassMethods);
+
+                var sb = new StringBuilder();
+                sb.AppendLine(string.Format(Diag("dns_servers"), dnsServers.Length > 0 ? string.Join(", ", dnsServers) : "-"));
+                sb.AppendLine();
+                foreach (var r in results)
+                {
+                    var sys = r.SystemIps.Length > 0 ? r.SystemIps[0] : Diag("not_resolved");
+                    var dnsState = r.SystemIps.Length == 0 ? Diag("dns_failed") : r.DnsPoisoned ? Diag("dns_poisoned") : Diag("dns_ok");
+                    sb.AppendLine($"{r.Host}");
+                    sb.AppendLine($"   DNS: {sys} ({dnsState})" + (r.DohIps.Length > 0 ? $"  |  DoH: {r.DohIps[0]}" : ""));
+                    sb.AppendLine($"   TLS: {DescribeTls(r.Tls)}");
+                    sb.AppendLine($"   {Diag("effective")}: {DescribeTls(r.Effective)}");
+                }
+                sb.AppendLine();
+                sb.AppendLine(string.Format(Diag("running_methods"), running.Count > 0 ? string.Join(", ", running) : Diag("none")));
+                sb.AppendLine();
+                sb.AppendLine(Diag("advice_header"));
+
+                var dnsBad = results.Any(r => r.DnsPoisoned || r.SystemIps.Length == 0);
+                var tlsBad = results.Any(r => r.Tls != TlsResult.Ok);
+                var dohFailed = results.All(r => r.DohIps.Length == 0);
+                var effectiveOk = results.All(r => r.Effective == TlsResult.Ok);
+                if (effectiveOk) sb.AppendLine(Diag("advice_ok"));
+                else if (dohFailed && tlsBad) sb.AppendLine(Diag("advice_no_doh"));
+                else if (dnsBad && tlsBad) sb.AppendLine(Diag("advice_both"));
+                else if (dnsBad) sb.AppendLine(Diag("advice_dns_only"));
+                else if (tlsBad) sb.AppendLine(Diag("advice_dpi_only"));
+                else sb.AppendLine(Diag("advice_ok"));
+
+                report = sb.ToString();
+                AppendLogSafe(Path.Combine(GetAppDataLogsDirectory(), "discord_test.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}]\n{report}\n");
+            }
+            catch (Exception ex)
+            {
+                report = ex.Message;
+            }
+            finally
+            {
+                ShowLoading(false);
+            }
+
+            System.Windows.MessageBox.Show(report, Diag("title"), MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        private void UpdateDiscordConnectionTestTexts()
+        {
+            try
+            {
+                btnDiscordConnectionTest.Content = LanguageManager.GetText("buttons", "discord_connection_test");
+                tooltipDiscordConnectionTest.Content = LanguageManager.GetText("ui_texts", "tooltip_discord_connection_test");
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Bağlantı testi metinleri güncellenemedi: {ex.Message}");
+            }
+        }
+    }
+}

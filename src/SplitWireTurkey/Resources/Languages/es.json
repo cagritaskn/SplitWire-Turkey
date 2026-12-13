@@ -40,7 +40,8 @@
         "zapret2_auto": "Instalación Automática Zapret2",
         "remove_zapret2": "Eliminar Zapret2",
         "tun_install": "Instalar servicio TUN",
-        "tun_remove": "Quitar servicio TUN"
+        "tun_remove": "Quitar servicio TUN",
+        "discord_connection_test": "Probar conexión de Discord"
     },
     "combobox_items": {
         "fast": "Rápido",
@@ -115,14 +116,15 @@
         "tooltip_reset_dns_doh": "Restablece los cambios DNS y DoH realizados con SplitWire-Turkey. La configuración DNS se establece en Automático(DHCP).",
         "tooltip_uninstall_splitwire": "Elimina los servicios instalados con SplitWire-Turkey, revierte los cambios y desinstala el programa de su sistema.",
         "tooltip_discord_remove": "Elimina la aplicación relevante.",
-        "tun_description": "Envía las conexiones bloqueadas de Discord a través de un adaptador de red virtual (sing-box). No cambia la configuración de DNS ni de proxy y no inyecta una DLL en Discord; los demás programas no se ven afectados.",
+        "tun_description": "Envía las conexiones bloqueadas de Discord a través de un adaptador de red virtual (sing-box). No cambia la configuración de DNS ni de proxy de Windows y no inyecta una DLL en Discord. Solo las direcciones de Discord (opcionalmente Roblox) se resuelven con DNS cifrado; los demás sitios y programas no se ven afectados.",
         "tun_roblox": "Incluir también las conexiones de Roblox",
-        "tooltip_tun_install": "Instala un adaptador TUN de sing-box que solo cubre las direcciones de Discord (opcionalmente Roblox) y lo inicia al arrancar. Las respuestas DNS envenenadas se corrigen con DoH y el saludo TLS se fragmenta para evitar el DPI.",
+        "tooltip_tun_install": "Instala un adaptador TUN de sing-box que solo cubre las conexiones de Discord (opcionalmente Roblox) y lo inicia al arrancar. Estos dominios se resuelven con DNS cifrado (DoH) y el saludo TLS se fragmenta para evitar el DPI. Las demás consultas DNS y conexiones funcionan como antes.",
         "tun_status_running": "Estado: TUN en ejecución",
         "tun_status_installed_stopped": "Estado: TUN instalado pero detenido",
         "tun_status_not_installed": "Estado: TUN no instalado",
         "zapret2_discord_only": "Aplicar solo a la aplicación de Discord",
-        "tooltip_zapret2_discord_only": "Si está activado, la evasión de DPI solo se aplica a las conexiones de la aplicación de Discord (Discord.exe, PTB, Canary y su actualizador). Los navegadores y otros programas no se ven afectados; Discord en el navegador tampoco."
+        "tooltip_zapret2_discord_only": "Si está activado, la evasión de DPI solo se aplica a las conexiones de la aplicación de Discord (Discord.exe, PTB, Canary y su actualizador). Los navegadores y otros programas no se ven afectados; Discord en el navegador tampoco.",
+        "tooltip_discord_connection_test": "Comprueba la conexión con Discord sin cambiar ninguna configuración: compara la respuesta del DNS del sistema con DNS cifrado (DoH), intenta una conexión TLS con el servidor real, muestra los métodos en ejecución y sugiere qué hacer."
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",
@@ -640,5 +642,26 @@
         "remove_text": "Elimina Zapret2.",
         "note2": "Nota 2: ",
         "note2_text": "Si la aplicación Discord se queda atascada en la pantalla 'Checking for updates...', apague su módem, espere 15 segundos, vuelva a encenderlo y luego reinicie su computadora."
+    },
+    "diagnostics": {
+        "title": "Prueba de conexión de Discord",
+        "dns_servers": "Servidores DNS del sistema: {0}",
+        "not_resolved": "sin resolver",
+        "dns_failed": "sin resolver",
+        "dns_poisoned": "BLOQUEADO – dirección falsa",
+        "dns_ok": "correcto",
+        "tls_ok": "correcto",
+        "tls_reset": "conexión restablecida (bloqueo DPI)",
+        "tls_timeout": "tiempo agotado",
+        "tls_error": "no se pudo conectar",
+        "running_methods": "Métodos de evasión en ejecución: {0}",
+        "none": "ninguno",
+        "advice_header": "Sugerencia:",
+        "advice_ok": "La conexión parece correcta. Si Discord sigue sin abrir, borre su caché con «Reparar Discord».",
+        "advice_dns_only": "Solo falla el DNS: su proveedor devuelve una dirección falsa para Discord. Active la opción de cambio de DNS / DNSCrypt al instalar un método.",
+        "advice_dpi_only": "El DNS es correcto, pero el DPI corta la conexión. Instale un método de evasión (TUN, Zapret, Zapret2, ByeDPI o GoodbyeDPI) o cambie la configuración del instalado.",
+        "advice_both": "Hay bloqueo de DNS y de DPI. La pestaña TUN resuelve ambos sin tocar la configuración del sistema. Con los demás métodos, active también el cambio de DNS / DNSCrypt.",
+        "advice_no_doh": "Tampoco se puede acceder a los servidores de DNS cifrado (DoH); su red puede estar bloqueándolos. Pruebe primero DNSCrypt y luego el método TUN.",
+        "effective": "Como lo ven las aplicaciones"
     }
 }

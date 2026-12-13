@@ -40,7 +40,8 @@
         "zapret2_auto": "Zapret2 Otomatik Kurulum",
         "remove_zapret2": "Zapret2'i Kaldır",
         "tun_install": "TUN Hizmetini Kur",
-        "tun_remove": "TUN Hizmetini Kaldır"
+        "tun_remove": "TUN Hizmetini Kaldır",
+        "discord_connection_test": "Discord Bağlantısını Test Et"
     },
     "combobox_items": {
         "fast": "Hızlı",
@@ -115,14 +116,15 @@
         "tooltip_reset_dns_doh": "SplitWire-Turkey ile düzenlenmiş DNS ve DoH değişikliklerini sıfırlar. DNS ayarları Otomatik(DHCP) olarak ayarlanır.",
         "tooltip_uninstall_splitwire": "SplitWire-Turkey ile yüklenmiş hizmetleri kaldırır, değişiklikleri geri alır ve programı sisteminizden kaldırır.",
         "tooltip_discord_remove": "İlgili uygulamayı kaldırır.",
-        "tun_description": "Engellenen Discord bağlantılarını sanal bir ağ bağdaştırıcısı (sing-box) üzerinden geçirir. DNS ve proxy ayarlarını değiştirmez, Discord'a DLL eklemez; diğer programlar etkilenmez.",
+        "tun_description": "Engellenen Discord bağlantılarını sanal bir ağ bağdaştırıcısı (sing-box) üzerinden geçirir. Windows'un DNS ve proxy ayarlarını değiştirmez, Discord'a DLL eklemez. Yalnızca Discord (isteğe bağlı Roblox) adresleri şifreli DNS ile çözülür; diğer siteler ve programlar etkilenmez.",
         "tun_roblox": "Roblox bağlantılarını da kapsa",
-        "tooltip_tun_install": "sing-box ile yalnızca Discord (isteğe bağlı Roblox) adreslerini kapsayan bir TUN bağdaştırıcısı kurar ve bilgisayar açılışında otomatik başlatır. Zehirli DNS cevapları DoH ile düzeltilir, TLS el sıkışması parçalanarak DPI atlatılır.",
+        "tooltip_tun_install": "sing-box ile yalnızca Discord (isteğe bağlı Roblox) bağlantılarını kapsayan bir TUN bağdaştırıcısı kurar ve bilgisayar açılışında otomatik başlatır. Bu alan adları şifreli DNS (DoH) ile çözülür ve TLS el sıkışması parçalanarak DPI atlatılır. Diğer tüm DNS sorguları ve bağlantılar eskisi gibi çalışır.",
         "tun_status_running": "Durum: TUN çalışıyor",
         "tun_status_installed_stopped": "Durum: TUN kurulu ama çalışmıyor",
         "tun_status_not_installed": "Durum: TUN kurulu değil",
         "zapret2_discord_only": "Sadece Discord uygulamasına uygula",
-        "tooltip_zapret2_discord_only": "Açıkken DPI atlatma yalnızca Discord uygulamasının (Discord.exe, PTB, Canary ve güncelleyicisi) bağlantılarına uygulanır. Tarayıcılar ve diğer programlar etkilenmez; Discord'un web sürümü de etkilenmez."
+        "tooltip_zapret2_discord_only": "Açıkken DPI atlatma yalnızca Discord uygulamasının (Discord.exe, PTB, Canary ve güncelleyicisi) bağlantılarına uygulanır. Tarayıcılar ve diğer programlar etkilenmez; Discord'un web sürümü de etkilenmez.",
+        "tooltip_discord_connection_test": "Hiçbir ayarı değiştirmeden Discord bağlantısını sınar: sistem DNS'inin cevabını şifreli DNS (DoH) ile karşılaştırır, gerçek sunucuya TLS bağlantısını dener ve çalışan yöntemleri listeleyip ne yapmanız gerektiğini önerir."
     },
     "messages": {
         "update_available": "SplitWire-Turkey'in yeni sürümü bulundu.\n\nMevcut sürüm: {0}\nYeni sürüm: {1}\n\nİndirme sayfasına gitmek için Evet'e tıklayın.",
@@ -640,5 +642,26 @@
         "remove_text": "Zapret2'i kaldırır.",
         "note2": "Not 2: ",
         "note2_text": "Eğer Discord uygulaması Checking for updates… ekranında kalırsa modeminizi kapatıp 15 saniye bekledikten sonra tekrar açın ve ardından bilgisayarınızı yeniden başlatın."
+    },
+    "diagnostics": {
+        "title": "Discord Bağlantı Testi",
+        "dns_servers": "Sistem DNS sunucuları: {0}",
+        "not_resolved": "çözülemedi",
+        "dns_failed": "çözülemedi",
+        "dns_poisoned": "ENGELLİ – sahte adres",
+        "dns_ok": "doğru",
+        "tls_ok": "başarılı",
+        "tls_reset": "bağlantı sıfırlandı (DPI engeli)",
+        "tls_timeout": "zaman aşımı",
+        "tls_error": "bağlanılamadı",
+        "running_methods": "Çalışan atlatma yöntemleri: {0}",
+        "none": "yok",
+        "advice_header": "Öneri:",
+        "advice_ok": "Bağlantı sorunsuz görünüyor. Discord yine açılmıyorsa 'Discord'u Onar' ile önbelleği temizleyin.",
+        "advice_dns_only": "Sorun yalnızca DNS'te: İSS Discord için sahte adres döndürüyor. Bir yöntemi kurarken DNS değiştirme / DNSCrypt seçeneğini açın.",
+        "advice_dpi_only": "DNS doğru, ancak bağlantı DPI tarafından kesiliyor. Bir atlatma yöntemi (TUN, Zapret, Zapret2, ByeDPI veya GoodbyeDPI) kurun ya da kurulu yöntemin ayarını değiştirin.",
+        "advice_both": "Hem DNS hem DPI engeli var. TUN sekmesi ikisini birden, sistem ayarlarına dokunmadan çözer. Diğer yöntemlerde DNS değiştirme / DNSCrypt seçeneğini de açın.",
+        "advice_no_doh": "Şifreli DNS (DoH) sunucularına da ulaşılamıyor; ağınız bunları da engelliyor olabilir. Önce DNSCrypt'i, olmazsa TUN yöntemini deneyin.",
+        "effective": "Uygulamaların kullandığı yol"
     }
 }
