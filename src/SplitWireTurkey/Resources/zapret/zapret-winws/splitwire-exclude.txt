@@ -54,6 +54,12 @@ curseforge.com
 youtube.com
 store.steampowered.com
 netflix.com
+netflix.net
+nflxext.com
+nflxvideo.net
+nflxso.net
+nflximg.com
+nflximg.net
 x.com
 twitter.com
 pinterest.com

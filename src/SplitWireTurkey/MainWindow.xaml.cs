@@ -369,6 +369,7 @@ namespace SplitWireTurkey
             
             CheckCompatibility();
             CheckZapretFilesExist(); // Sadece kontrol yap, kopyalama yapma
+            UpdateExcludeListsForExistingUsers(); // #223: yeni varsayılan dışlama alan adları
             LoadZapretPresets();
             LoadZapret2Presets();
             LoadGoodbyeDPIPresets();
