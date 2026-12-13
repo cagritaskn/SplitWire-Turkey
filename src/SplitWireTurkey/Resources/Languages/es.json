@@ -124,7 +124,9 @@
         "tun_status_not_installed": "Estado: TUN no instalado",
         "zapret2_discord_only": "Aplicar solo a la aplicación de Discord",
         "tooltip_zapret2_discord_only": "Si está activado, la evasión de DPI solo se aplica a las conexiones de la aplicación de Discord (Discord.exe, PTB, Canary y su actualizador). Los navegadores y otros programas no se ven afectados; Discord en el navegador tampoco.",
-        "tooltip_discord_connection_test": "Comprueba la conexión con Discord sin cambiar ninguna configuración: compara la respuesta del DNS del sistema con DNS cifrado (DoH), intenta una conexión TLS con el servidor real, muestra los métodos en ejecución y sugiere qué hacer."
+        "tooltip_discord_connection_test": "Comprueba la conexión con Discord sin cambiar ninguna configuración: compara la respuesta del DNS del sistema con DNS cifrado (DoH), intenta una conexión TLS con el servidor real, muestra los métodos en ejecución y sugiere qué hacer.",
+        "zapret_auto_hostlist": "Aplicar solo a sitios bloqueados (lista automática)",
+        "tooltip_zapret_auto_hostlist": "Si está activado, Zapret aplica la evasión solo a los dominios realmente bloqueados. winws detecta los dominios cuyas conexiones fallan varias veces y los añade a la lista, por lo que un sitio bloqueado puede fallar en los primeros intentos y luego abrirse. Los demás sitios no se ven afectados."
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",

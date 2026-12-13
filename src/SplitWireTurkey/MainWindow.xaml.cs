@@ -2045,6 +2045,12 @@ namespace SplitWireTurkey
                 UpdateTunTexts();
                 UpdateZapret2DiscordOnlyTexts();
                 UpdateDiscordConnectionTestTexts();
+                try
+                {
+                    txtZapretAutoHostlist.Text = LanguageManager.GetText("ui_texts", "zapret_auto_hostlist");
+                    tooltipZapretAutoHostlist.Content = LanguageManager.GetText("ui_texts", "tooltip_zapret_auto_hostlist");
+                }
+                catch { }
 
                 WriteUpdateLog($"UI güncel dil ile güncellendi: {_currentLanguage}");
             }
@@ -10724,6 +10730,12 @@ Get-DnsClientDohServerAddress
                 var zapretLogPath = GetZapretLogPath();
                 AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Hizmet kurulum scripti oluşturuluyor...\n");
                 
+                var useAutoHostlist = Dispatcher.Invoke(() => chkZapretAutoHostlist.IsChecked == true);
+                var autoHostlistPrep = useAutoHostlist ? "if not exist \"%~dp0splitwire-autohostlist.txt\" type nul > \"%~dp0splitwire-autohostlist.txt\"\r\n" : "";
+                var autoHostlistArg = useAutoHostlist ? " --hostlist-auto=\\\"%~dp0splitwire-autohostlist.txt\\\"" : "";
+                if (useAutoHostlist)
+                    AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Otomatik host listesi etkin.\n");
+
                 var scriptContent = $@"@echo off
 setlocal enabledelayedexpansion
 
@@ -10736,7 +10748,9 @@ set DISPLAY_NAME=Zapret
 rem --hostlist-exclude: kullanicinin dislama listesi ile duzenledigi dosya. Dosya her zaman
 rem var (Kullan switch'i kapaliyken icerigi bosaltilir) -- winws.exe degisikligi otomatik
 rem algilayip yeniden yukler, yeniden baslatmaya gerek yok. Argumanlarin SONUNA eklenir.
-set ARGS={parameters} --hostlist-exclude=%~dp0splitwire-exclude.txt
+rem --hostlist-auto (istege bagli, #157): winws engellenen alan adlarini kendisi bulup bu
+rem dosyaya ekler ve atlatmayi yalnizca onlara uygular.
+{autoHostlistPrep}set ARGS={EscapeForScBinPath(parameters)} --hostlist-exclude=\""%~dp0splitwire-exclude.txt\""{autoHostlistArg}
 
 rem Mevcut hizmeti durdur ve sil
 echo Mevcut %SERVICE_NAME% hizmeti kontrol ediliyor...
@@ -10753,7 +10767,7 @@ if %errorlevel% equ 0 (
 
 rem Yeni hizmeti oluştur
 echo Yeni %SERVICE_NAME% hizmeti oluşturuluyor...
-sc create %SERVICE_NAME% binPath= ""%EXE_PATH% %ARGS%"" DisplayName= ""%DISPLAY_NAME%"" start= auto
+sc create %SERVICE_NAME% binPath= ""\""%EXE_PATH%\"" %ARGS%"" DisplayName= ""%DISPLAY_NAME%"" start= auto
 
 if %errorlevel% equ 0 (
     echo %SERVICE_NAME% hizmeti başarıyla oluşturuldu.
@@ -11226,6 +11240,13 @@ echo Hizmet kurulum işlemi tamamlandı.
 
                 // onetime_batch.cmd dosyasının yolunu al
                 var localZapretPath = GetLocalAppDataZapretPath();
+                // #157: istege bagli otomatik host listesi (tek seferlik calistirmada da)
+                if (Dispatcher.Invoke(() => chkZapretAutoHostlist.IsChecked == true))
+                {
+                    var autoListPath = Path.Combine(localZapretPath, "zapret-winws", "splitwire-autohostlist.txt");
+                    if (!File.Exists(autoListPath)) File.WriteAllText(autoListPath, "");
+                    parameters += $" --hostlist-auto=\"{autoListPath}\"";
+                }
                 var onetimeBatchPath = Path.Combine(localZapretPath, "zapret-winws", "onetime_batch.cmd");
 
                 if (!File.Exists(onetimeBatchPath))
@@ -13835,7 +13856,7 @@ rem gercekten gerekli domain'lere desync uyguluyor. Dosya yoksa olusturulmali (a
 if not exist ""%~dp0splitwire-autohostlist.txt"" type nul > ""%~dp0splitwire-autohostlist.txt""
 rem ARGS sirasi alimali54/zapret-win-turkey'in InstallServiceClean/$binArgs ile birebir ayni:
 rem wf-l3, wf-tcp-out, wf-udp-out, hostlist-exclude, [teknik argumanlari], lua-init x3, hostlist-auto.
-set ARGS=--wf-l3=ipv4 --wf-tcp-out=0-65535 --wf-udp-out=0-65535 --hostlist-exclude=%~dp0splitwire-exclude.txt {techniqueArgs} --lua-init=@%~dp0lua\zapret-lib.lua --lua-init=@%~dp0lua\zapret-antidpi.lua --lua-init=@%~dp0lua\zapret-auto.lua --hostlist-auto=%~dp0splitwire-autohostlist.txt
+set ARGS=--wf-l3=ipv4 --wf-tcp-out=0-65535 --wf-udp-out=0-65535 --hostlist-exclude=\""%~dp0splitwire-exclude.txt\"" {EscapeForScBinPath(techniqueArgs)} --lua-init=@\""%~dp0lua\zapret-lib.lua\"" --lua-init=@\""%~dp0lua\zapret-antidpi.lua\"" --lua-init=@\""%~dp0lua\zapret-auto.lua\"" --hostlist-auto=\""%~dp0splitwire-autohostlist.txt\""
 
 rem Mevcut hizmeti durdur ve sil
 echo Mevcut %SERVICE_NAME% hizmeti kontrol ediliyor...
@@ -13869,7 +13890,7 @@ sc delete monkey >nul 2>&1
 
 rem Yeni hizmeti oluştur
 echo Yeni %SERVICE_NAME% hizmeti oluşturuluyor...
-sc create %SERVICE_NAME% binPath= ""%EXE_PATH% %ARGS%"" DisplayName= ""%DISPLAY_NAME%"" start= auto
+sc create %SERVICE_NAME% binPath= ""\""%EXE_PATH%\"" %ARGS%"" DisplayName= ""%DISPLAY_NAME%"" start= auto
 
 if %errorlevel% equ 0 (
     echo %SERVICE_NAME% hizmeti başarıyla oluşturuldu.
@@ -15567,6 +15588,15 @@ echo Hizmet kurulum işlemi tamamlandı.
         /// UTF-8. Paths with non-ASCII characters (e.g. a Turkish user name such as
         /// C:\Users\Çağrı\...) would be mangled, so switch the console to UTF-8 first.
         /// </summary>
+        /// <summary>
+        /// Zapret/Zapret2 hizmet scriptlerinde ARGS, sc.exe'nin tirnakli binPath= "..." degerinin
+        /// ICINE yazilir. Kullanici parametrelerindeki tirnaklar \" olarak kacirilmazsa binPath erken
+        /// kapanir. Yollar da \"...\" ile tirnaklanir; aksi halde kullanici adinda bosluk olan
+        /// (orn. C:\Users\Ad Soyad) sistemlerde winws dosya yolunu bolup 1067 ile kapaniyordu.
+        /// </summary>
+        internal static string EscapeForScBinPath(string parameters)
+            => (parameters ?? string.Empty).Replace("\\\"", "\"").Replace("\"", "\\\"");
+
         private static string PrepareUtf8Batch(string content)
         {
             if (string.IsNullOrEmpty(content) || content.Contains("chcp 65001")) return content;
@@ -16513,7 +16543,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         "chkZapret2UseHostlist",
                         "chkZapret2EditHostlist",
                         "chkTunRoblox",
-                        "chkZapret2DiscordOnly"
+                        "chkZapret2DiscordOnly",
+                        "chkZapretAutoHostlist"
                     };
                     
                     // Discord durum göstergelerini de güncelle

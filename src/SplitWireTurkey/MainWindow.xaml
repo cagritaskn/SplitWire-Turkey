@@ -1093,6 +1093,27 @@
                                        Margin="10,0,0,0"/>
                         </StackPanel>
 
+                        <!-- Otomatik host listesi (#157) -->
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,10,0,0"
+                                    HorizontalAlignment="Center"
+                                    ToolTipService.InitialShowDelay="1000"
+                                    ToolTipService.ShowDuration="8000">
+                            <StackPanel.ToolTip>
+                                <ToolTip x:Name="tooltipZapretAutoHostlist"
+                                         FontFamily="Poppins Regular"
+                                         FontSize="12"
+                                         Placement="Mouse"/>
+                            </StackPanel.ToolTip>
+                            <ToggleButton x:Name="chkZapretAutoHostlist"
+                                         Style="{StaticResource ModernToggleSwitchStyle}"
+                                         IsChecked="False"/>
+                            <TextBlock x:Name="txtZapretAutoHostlist" Text="Yalnızca engellenen sitelere uygula (otomatik liste)"
+                                       FontFamily="{StaticResource Montserrat}"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,0,0"/>
+                        </StackPanel>
+
                         <!-- Dışlama listesini düzenle -->
                         <StackPanel x:Name="editHostlistPanelZapret"
                                     Orientation="Horizontal"
