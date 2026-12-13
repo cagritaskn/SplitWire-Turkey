@@ -400,7 +400,8 @@
         "error": "Error",
         "tun_install_success": "El servicio TUN está instalado y se verificó la conexión con Discord. Reinicie Discord.",
         "tun_install_failed": "El servicio TUN se instaló, pero no se pudo verificar la conexión con Discord. Consulte tun.log y sing-box.log en la carpeta Logs.",
-        "tun_singbox_missing": "No se encontró sing-box (res\\singbox\\sing-box.exe). Vuelva a instalar la aplicación."
+        "tun_singbox_missing": "No se encontró sing-box (res\\singbox\\sing-box.exe). Vuelva a instalar la aplicación.",
+        "wgcf_error_detail": "Error de wgcf: {0}\n\nLos detalles están en wgcf.log, en la carpeta Logs."
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",

@@ -400,7 +400,8 @@
         "error": "Error",
         "tun_install_success": "The TUN service is installed and the connection to Discord was verified. Restart Discord.",
         "tun_install_failed": "The TUN service was installed but the connection to Discord could not be verified. See tun.log and sing-box.log in the Logs folder.",
-        "tun_singbox_missing": "sing-box was not found (res\\singbox\\sing-box.exe). Please reinstall the application."
+        "tun_singbox_missing": "sing-box was not found (res\\singbox\\sing-box.exe). Please reinstall the application.",
+        "wgcf_error_detail": "wgcf error: {0}\n\nDetails are in wgcf.log in the Logs folder."
     },
     "about": {
         "title": "About - SplitWire-Turkey",

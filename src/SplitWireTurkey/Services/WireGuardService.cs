@@ -41,6 +41,7 @@ namespace SplitWireTurkey.Services
 
                 // Register with wgcf
                 var registerResult = await ExecuteCommandAsync(_wgcfPath, "register --accept-tos");
+                var registerOutput = _lastCommandOutput;
                 
                 if (registerResult != 0)
                 {
@@ -59,6 +60,8 @@ namespace SplitWireTurkey.Services
 
                 // Generate profile
                 var generateResult = await ExecuteCommandAsync(_wgcfPath, "generate");
+                if (registerResult != 0)
+                    _lastCommandOutput = registerOutput; // asıl neden kayıt hatasıdır
                 
                 // Check if profile file was created despite the error
                 if (generateResult != 0)
@@ -83,8 +86,11 @@ namespace SplitWireTurkey.Services
                 }
                 else
                 {
-                    MessageBox.Show(LanguageManager.GetText("messages", "profile_not_found"), 
-                        LanguageManager.GetText("messages", "unexpected_error_title"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    var detail = LastErrorLine(_lastCommandOutput);
+                    var text = LanguageManager.GetText("messages", "profile_not_found");
+                    if (!string.IsNullOrEmpty(detail))
+                        text += "\n\n" + string.Format(LanguageManager.GetText("messages", "wgcf_error_detail"), detail);
+                    MessageBox.Show(text, LanguageManager.GetText("messages", "unexpected_error_title"), MessageBoxButton.OK, MessageBoxImage.Error);
                     return false;
                 }
             }
@@ -173,6 +179,23 @@ namespace SplitWireTurkey.Services
             }
         }
 
+        // #85/#111/#161/#216: wgcf'in gerçek hata mesajı yalnızca Debug'a yazılıyordu; kullanıcı
+        // sadece "Profil dosyası bulunamadı" görüyordu. Son komutun çıktısı saklanıp loglanıyor ve
+        // hata mesajına ekleniyor.
+        private string _lastCommandOutput = "";
+
+        private static string GetLogPath()
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SplitWire-Turkey", "Logs");
+            Directory.CreateDirectory(dir);
+            return Path.Combine(dir, "wgcf.log");
+        }
+
+        private static void Log(string message)
+        {
+            try { File.AppendAllText(GetLogPath(), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n"); } catch { }
+        }
+
         private async Task<int> ExecuteCommandAsync(string command, string arguments)
         {
             return await Task.Run(() =>
@@ -195,7 +218,15 @@ namespace SplitWireTurkey.Services
                     
                     var output = process.StandardOutput.ReadToEnd();
                     var error = process.StandardError.ReadToEnd();
-                    process.WaitForExit();
+                    if (!process.WaitForExit(120000))
+                    {
+                        try { process.Kill(true); } catch { }
+                        _lastCommandOutput = "timeout";
+                        Log($"{Path.GetFileName(command)} {arguments} -> zaman aşımı (120 sn)");
+                        return -1;
+                    }
+                    _lastCommandOutput = (output + "\n" + error).Trim();
+                    Log($"{Path.GetFileName(command)} {arguments} -> {process.ExitCode}\n{_lastCommandOutput}");
                     
                     // Log the command execution details
                     Debug.WriteLine($"Command: {command} {arguments}");
@@ -212,9 +243,26 @@ namespace SplitWireTurkey.Services
                 catch (Exception ex)
                 {
                     Debug.WriteLine($"Command execution failed: {ex.Message}");
+                    _lastCommandOutput = ex.Message;
+                    Log($"{Path.GetFileName(command)} {arguments} -> başlatılamadı: {ex.Message}");
                     return -1;
                 }
             });
+        }
+
+        internal static string LastErrorLine(string output)
+        {
+            if (string.IsNullOrWhiteSpace(output)) return "";
+            var lines = output.Split('\n');
+            for (int i = lines.Length - 1; i >= 0; i--)
+            {
+                var l = lines[i].Trim();
+                if (l.Length == 0) continue;
+                if (l.IndexOf("error", StringComparison.OrdinalIgnoreCase) >= 0 || l.IndexOf("fail", StringComparison.OrdinalIgnoreCase) >= 0 || l == "timeout")
+                    return l.Length > 300 ? l.Substring(0, 300) : l;
+            }
+            var last = lines[^1].Trim();
+            return last.Length > 300 ? last.Substring(0, 300) : last;
         }
 
         public string GetConfigPath()
@@ -244,7 +292,9 @@ namespace SplitWireTurkey.Services
                 if (File.Exists(_wgcfPath))
                 {
                     var fileInfo = new FileInfo(_wgcfPath);
-                    if (DateTime.Now.Subtract(fileInfo.CreationTime).TotalDays < 7)
+                    // LastWriteTime: CreationTime üzerine yazınca değişmediği için 7 gün sonra
+                    // her çalıştırmada yeniden indiriliyordu.
+                    if (DateTime.Now.Subtract(fileInfo.LastWriteTime).TotalDays < 7)
                     {
                         Debug.WriteLine("Using existing wgcf.exe (less than 7 days old)");
                         return _wgcfPath;
@@ -284,13 +334,27 @@ namespace SplitWireTurkey.Services
                     var downloadUrl = assetMatch.Groups[1].Value;
                     
                     // Download the file
+                    // Önce geçici dosyaya indir, çalıştığını doğrula, sonra değiştir. Eskiden doğrudan
+                    // wgcf.exe'nin üzerine yazılıyordu: yarım kalan indirme çalışan dosyayı bozuyordu.
+                    var tempPath = _wgcfPath + ".download";
                     var response = await client.GetAsync(downloadUrl);
                     response.EnsureSuccessStatusCode();
-                    
-                    using (var fileStream = File.Create(_wgcfPath))
+                    using (var fileStream = File.Create(tempPath))
                     {
                         await response.Content.CopyToAsync(fileStream);
                     }
+
+                    if (await ExecuteCommandAsync(tempPath, "--help") == 0)
+                    {
+                        File.Copy(tempPath, _wgcfPath, true);
+                        File.SetLastWriteTime(_wgcfPath, DateTime.Now);
+                        Log($"wgcf güncellendi: {downloadUrl}");
+                    }
+                    else
+                    {
+                        Log($"İndirilen wgcf çalışmadı, mevcut dosya korunuyor: {downloadUrl}");
+                    }
+                    try { File.Delete(tempPath); } catch { }
                 }
 
                 return _wgcfPath;

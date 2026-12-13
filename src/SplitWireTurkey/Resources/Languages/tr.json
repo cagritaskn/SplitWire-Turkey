@@ -400,7 +400,8 @@
         "error": "Hata",
         "tun_install_success": "TUN hizmeti kuruldu ve Discord'a bağlantı doğrulandı. Discord'u yeniden başlatın.",
         "tun_install_failed": "TUN hizmeti kuruldu ancak Discord'a bağlantı doğrulanamadı. Ayrıntılar için Logs klasöründeki tun.log ve sing-box.log dosyalarına bakın.",
-        "tun_singbox_missing": "sing-box bulunamadı (res\\singbox\\sing-box.exe). Lütfen uygulamayı yeniden kurun."
+        "tun_singbox_missing": "sing-box bulunamadı (res\\singbox\\sing-box.exe). Lütfen uygulamayı yeniden kurun.",
+        "wgcf_error_detail": "wgcf hatası: {0}\n\nAyrıntılar Logs klasöründeki wgcf.log dosyasında."
     },
     "about": {
         "title": "Hakkında - SplitWire-Turkey",
