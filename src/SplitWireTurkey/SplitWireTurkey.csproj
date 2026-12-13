@@ -8,13 +8,16 @@
     <ApplicationIcon>Resources\splitwire.ico</ApplicationIcon>
     <AssemblyName>SplitWire-Turkey</AssemblyName>
     <RootNamespace>SplitWire_Turkey</RootNamespace>
+    <!-- Single source of truth for the version: AssemblyVersion, FileVersion and
+         InformationalVersion are all derived from <Version>. Pass -p:Version=x.y.z
+         on the command line (CI / build scripts) to override it. -->
+    <Version>1.5.7</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>SplitWire-Turkey</AssemblyTitle>
-    <AssemblyDescription>Various restriction bypass tools</AssemblyDescription>
-    <AssemblyCompany>Çağrı Taşkın</AssemblyCompany>
-    <AssemblyProduct>SplitWire-Turkey</AssemblyProduct>
-    <AssemblyCopyright>© 2025 Çağrı Taşkın</AssemblyCopyright>
-    <AssemblyVersion>1.5.6</AssemblyVersion>
-    <FileVersion>1.5.6</FileVersion>
+    <Description>Various restriction bypass tools</Description>
+    <Company>Çağrı Taşkın</Company>
+    <Product>SplitWire-Turkey</Product>
+    <Copyright>© 2025-2026 Çağrı Taşkın</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Disable trimming for WPF -->
     <PublishTrimmed>false</PublishTrimmed>
