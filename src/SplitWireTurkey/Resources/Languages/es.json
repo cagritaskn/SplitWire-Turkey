@@ -120,7 +120,9 @@
         "tooltip_tun_install": "Instala un adaptador TUN de sing-box que solo cubre las direcciones de Discord (opcionalmente Roblox) y lo inicia al arrancar. Las respuestas DNS envenenadas se corrigen con DoH y el saludo TLS se fragmenta para evitar el DPI.",
         "tun_status_running": "Estado: TUN en ejecución",
         "tun_status_installed_stopped": "Estado: TUN instalado pero detenido",
-        "tun_status_not_installed": "Estado: TUN no instalado"
+        "tun_status_not_installed": "Estado: TUN no instalado",
+        "zapret2_discord_only": "Aplicar solo a la aplicación de Discord",
+        "tooltip_zapret2_discord_only": "Si está activado, la evasión de DPI solo se aplica a las conexiones de la aplicación de Discord (Discord.exe, PTB, Canary y su actualizador). Los navegadores y otros programas no se ven afectados; Discord en el navegador tampoco."
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",

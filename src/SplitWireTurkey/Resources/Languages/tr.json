@@ -120,7 +120,9 @@
         "tooltip_tun_install": "sing-box ile yalnızca Discord (isteğe bağlı Roblox) adreslerini kapsayan bir TUN bağdaştırıcısı kurar ve bilgisayar açılışında otomatik başlatır. Zehirli DNS cevapları DoH ile düzeltilir, TLS el sıkışması parçalanarak DPI atlatılır.",
         "tun_status_running": "Durum: TUN çalışıyor",
         "tun_status_installed_stopped": "Durum: TUN kurulu ama çalışmıyor",
-        "tun_status_not_installed": "Durum: TUN kurulu değil"
+        "tun_status_not_installed": "Durum: TUN kurulu değil",
+        "zapret2_discord_only": "Sadece Discord uygulamasına uygula",
+        "tooltip_zapret2_discord_only": "Açıkken DPI atlatma yalnızca Discord uygulamasının (Discord.exe, PTB, Canary ve güncelleyicisi) bağlantılarına uygulanır. Tarayıcılar ve diğer programlar etkilenmez; Discord'un web sürümü de etkilenmez."
     },
     "messages": {
         "update_available": "SplitWire-Turkey'in yeni sürümü bulundu.\n\nMevcut sürüm: {0}\nYeni sürüm: {1}\n\nİndirme sayfasına gitmek için Evet'e tıklayın.",

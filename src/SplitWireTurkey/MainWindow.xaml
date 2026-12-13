@@ -1,4 +1,4 @@
-<Window x:Class="SplitWireTurkey.MainWindow"
+﻿<Window x:Class="SplitWireTurkey.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
@@ -1364,6 +1364,27 @@
                                          Checked="ChkZapret2UseHostlist_Checked"
                                          Unchecked="ChkZapret2UseHostlist_Unchecked"/>
                             <TextBlock x:Name="txtZapret2UseHostlist" Text="Dışlama listesi kullan"
+                                       FontFamily="{StaticResource Montserrat}"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,0,0"/>
+                        </StackPanel>
+
+                        <!-- Sadece Discord uygulaması (zapret2 1.0.9 applist) -->
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,10,0,0"
+                                    HorizontalAlignment="Center"
+                                    ToolTipService.InitialShowDelay="1000"
+                                    ToolTipService.ShowDuration="8000">
+                            <StackPanel.ToolTip>
+                                <ToolTip x:Name="tooltipZapret2DiscordOnly"
+                                         FontFamily="Poppins Regular"
+                                         FontSize="12"
+                                         Placement="Mouse"/>
+                            </StackPanel.ToolTip>
+                            <ToggleButton x:Name="chkZapret2DiscordOnly"
+                                         Style="{StaticResource ModernToggleSwitchStyle}"
+                                         IsChecked="False"/>
+                            <TextBlock x:Name="txtZapret2DiscordOnly" Text="Sadece Discord uygulamasına uygula"
                                        FontFamily="{StaticResource Montserrat}"
                                        VerticalAlignment="Center"
                                        Margin="10,0,0,0"/>

@@ -2041,6 +2041,7 @@ namespace SplitWireTurkey
 
                 // TUN sekmesi metinleri
                 UpdateTunTexts();
+                UpdateZapret2DiscordOnlyTexts();
 
                 WriteUpdateLog($"UI güncel dil ile güncellendi: {_currentLanguage}");
             }
@@ -13778,6 +13779,11 @@ echo Hizmet kurulum işlemi tamamlandı.
                     parameters,
                     @"--wf-l3=\S+\s*|--wf-tcp-out=\S+\s*|--wf-udp-out=\S+\s*",
                     "").Trim();
+                if (Dispatcher.Invoke(() => chkZapret2DiscordOnly.IsChecked == true))
+                {
+                    techniqueArgs = ApplyZapret2DiscordOnly(techniqueArgs);
+                    AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Sadece Discord uygulaması filtresi eklendi.\n");
+                }
 
                 var scriptContent = $@"@echo off
 setlocal enabledelayedexpansion
@@ -14252,6 +14258,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                 // içeriyor, WinDivert port filtresi yok. winws2 bu durumda "windivert filter : must
                 // specify port or/and partial raw filter" diyerek 1 koduyla çıkıyordu.
                 parameters = EnsureZapret2WinDivertFilter(parameters);
+                if (Dispatcher.Invoke(() => chkZapret2DiscordOnly.IsChecked == true))
+                    parameters = ApplyZapret2DiscordOnly(parameters);
 
                 var zapret2LogPath = GetZapret2LogPath();
                 AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret2 Özel Tek Seferlik başlatılıyor...\n");
@@ -16478,7 +16486,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         "chkZapretEditHostlist",
                         "chkZapret2UseHostlist",
                         "chkZapret2EditHostlist",
-                        "chkTunRoblox"
+                        "chkTunRoblox",
+                        "chkZapret2DiscordOnly"
                     };
                     
                     // Discord durum göstergelerini de güncelle
