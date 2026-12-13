@@ -5091,21 +5091,10 @@ try {{
                 File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 2.2.2.b. Olası tutarsız/yarım kurulum durumunu temizlemek için önce sessiz kaldırma deneniyor...\n");
                 try
                 {
-                    var uninstallProcess = new Process
-                    {
-                        StartInfo = new ProcessStartInfo
-                        {
-                            FileName = localSetupPath,
-                            Arguments = "/uninstall /S /norestart",
-                            UseShellExecute = false,
-                            CreateNoWindow = true,
-                            RedirectStandardOutput = true,
-                            RedirectStandardError = true
-                        }
-                    };
-                    uninstallProcess.Start();
-                    await uninstallProcess.WaitForExitAsync();
-                    File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 2.2.2.b. Ön-kaldırma tamamlandı. Exit Code: {uninstallProcess.ExitCode}\n");
+                    // #220: kurulu bir WireSock varsa (hangi sürüm olursa olsun) kendi kayıtlı sessiz
+                    // kaldırıcısıyla kaldırılıyor; hiç kurulu değilse bu adım hiçbir şey çalıştırmıyor.
+                    await UninstallInstalledWireSockAsync(msg =>
+                        File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 2.2.2.b. {msg}\n"));
                 }
                 catch (Exception preUninstallEx)
                 {
@@ -16920,76 +16909,17 @@ echo Hizmet kurulum işlemi tamamlandı.
                 // 4. WireSock'un her iki sürümünü de sessiz kaldır
                 File.AppendAllText(logPath, "4. WireSock'un her iki sürümü sessiz kaldırılıyor...\n");
                 
-                // 4.1. WireSock 3.4.8.1 sürümünü sessiz kaldır (Standart Kurulum)
+                // 4.1/4.2. Kurulu WireSock sürümlerini kendi kaldırıcılarıyla sessizce kaldır (#220).
+                // Eskiden res\ içindeki 3.4.8.1 kurulum dosyası ve 1.4.7.1 MSI her durumda
+                // çalıştırılıyordu; farklı bir sürüm kuruluyken bu, WireSock kurulum ekranını açıp
+                // kaldırmayı yarıda bırakabiliyordu.
                 try
                 {
-                    var wiresockUninstallPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "wiresock-secure-connect-x64-3.4.8.1.exe");
-                    if (File.Exists(wiresockUninstallPath))
-                    {
-                        File.AppendAllText(logPath, "4.1. WireSock 3.4.8.1 sürümü kaldırılıyor...\n");
-                        var uninstallProcess = new Process
-                        {
-                            StartInfo = new ProcessStartInfo
-                            {
-                                FileName = wiresockUninstallPath,
-                                Arguments = "/uninstall /S /norestart",
-                                UseShellExecute = false,
-                                CreateNoWindow = true,
-                                RedirectStandardOutput = true,
-                                RedirectStandardError = true,
-                                Verb = "runas"
-                            }
-                        };
-
-                        uninstallProcess.Start();
-                        await uninstallProcess.WaitForExitAsync();
-                        File.AppendAllText(logPath, $"4.1. WireSock 3.4.8.1 kaldırma tamamlandı. Exit Code: {uninstallProcess.ExitCode}\n");
-                    }
-                    else
-                    {
-                        File.AppendAllText(logPath, "4.1. WireSock 3.4.8.1 kaldırma dosyası bulunamadı.\n");
-                    }
+                    await UninstallInstalledWireSockAsync(msg => File.AppendAllText(logPath, $"4.1. {msg}\n"));
                 }
                 catch (Exception ex)
                 {
-                    File.AppendAllText(logPath, $"4.1. WireSock 3.4.8.1 kaldırma hatası: {ex.Message}\n");
-                    // Hata olsa bile devam et
-                }
-
-                // 4.2. WireSock 1.4.7.1 sürümünü sessiz kaldır (Alternatif Kurulum)
-                try
-                {
-                    var wiresockLegacyUninstallPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "wiresock-vpn-client-x64-1.4.7.1.msi");
-                    if (File.Exists(wiresockLegacyUninstallPath))
-                    {
-                        File.AppendAllText(logPath, "4.2. WireSock 1.4.7.1 sürümü kaldırılıyor...\n");
-                        var uninstallProcess = new Process
-                        {
-                            StartInfo = new ProcessStartInfo
-                            {
-                                FileName = "msiexec",
-                                Arguments = $"/x \"{wiresockLegacyUninstallPath}\" /qn REBOOT=ReallySuppress",
-                                UseShellExecute = false,
-                                CreateNoWindow = true,
-                                RedirectStandardOutput = true,
-                                RedirectStandardError = true,
-                                Verb = "runas"
-                            }
-                        };
-
-                        uninstallProcess.Start();
-                        await uninstallProcess.WaitForExitAsync();
-                        File.AppendAllText(logPath, $"4.2. WireSock 1.4.7.1 kaldırma tamamlandı. Exit Code: {uninstallProcess.ExitCode}\n");
-                    }
-                    else
-                    {
-                        File.AppendAllText(logPath, "4.2. WireSock 1.4.7.1 kaldırma dosyası bulunamadı.\n");
-                    }
-                }
-                catch (Exception ex)
-                {
-                    File.AppendAllText(logPath, $"4.2. WireSock 1.4.7.1 kaldırma hatası: {ex.Message}\n");
-                    // Hata olsa bile devam et
+                    File.AppendAllText(logPath, $"4.1. WireSock kaldırma hatası: {ex.Message}\n");
                 }
 
                 // 4.3. SplitCord-Turkey süreçlerini sonlandır

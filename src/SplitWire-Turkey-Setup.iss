@@ -411,6 +411,92 @@ begin
     Log(ServiceName + ' hizmeti zaten yuklu degil');
 end;
 
+// Splits a registry uninstall command line into the program and its arguments.
+procedure SplitUninstallCommand(const Cmd: String; var FileName, Params: String);
+var
+  S: String;
+  P: Integer;
+begin
+  S := Trim(Cmd);
+  FileName := '';
+  Params := '';
+  if S = '' then Exit;
+  if S[1] = '"' then
+  begin
+    Delete(S, 1, 1);
+    P := Pos('"', S);
+    if P = 0 then Exit;
+    FileName := Copy(S, 1, P - 1);
+    Params := Trim(Copy(S, P + 1, Length(S)));
+  end
+  else
+  begin
+    P := Pos('.exe', Lowercase(S));
+    if P = 0 then Exit;
+    FileName := Copy(S, 1, P + 3);
+    Params := Trim(Copy(S, P + 4, Length(S)));
+  end;
+end;
+
+// Uninstalls every WireSock product listed under one Uninstall root, using the
+// product's own quiet uninstall command (#220). Runs nothing when none is installed,
+// so the WireSock setup screen can no longer appear during our uninstall.
+procedure UninstallWireSockFromRoot(RootKey: Integer);
+var
+  Names: TArrayOfString;
+  I, P: Integer;
+  Key, DisplayName, Cmd, FileName, Params, ProductCode: String;
+  SysComp: Cardinal;
+  ResultCode: Integer;
+begin
+  if not RegGetSubkeyNames(RootKey, 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', Names) then Exit;
+  for I := 0 to GetArrayLength(Names) - 1 do
+  begin
+    Key := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\' + Names[I];
+    if not RegQueryStringValue(RootKey, Key, 'DisplayName', DisplayName) then Continue;
+    if Pos('wiresock', Lowercase(DisplayName)) <> 1 then Continue;
+    if RegQueryDWordValue(RootKey, Key, 'SystemComponent', SysComp) and (SysComp = 1) then Continue;
+
+    FileName := '';
+    Params := '';
+    if RegQueryStringValue(RootKey, Key, 'QuietUninstallString', Cmd) and (Trim(Cmd) <> '') then
+      SplitUninstallCommand(Cmd, FileName, Params)
+    else if RegQueryStringValue(RootKey, Key, 'UninstallString', Cmd) then
+    begin
+      P := Pos('{', Cmd);
+      if (Pos('msiexec', Lowercase(Cmd)) > 0) and (P > 0) then
+      begin
+        ProductCode := Copy(Cmd, P, 38);
+        FileName := 'msiexec.exe';
+        Params := '/x ' + ProductCode + ' /qn /norestart';
+      end
+      else if Pos('/uninstall', Lowercase(Cmd)) > 0 then
+      begin
+        SplitUninstallCommand(Cmd, FileName, Params);
+        Params := Params + ' /quiet /norestart';
+      end;
+    end;
+
+    if FileName = '' then
+    begin
+      Log('WireSock kaldirma komutu bulunamadi: ' + DisplayName);
+      Continue;
+    end;
+    Log('WireSock kaldiriliyor: ' + DisplayName + ' -> ' + FileName + ' ' + Params);
+    if Exec(FileName, Params, '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+      Log('WireSock kaldirma sonucu: ' + IntToStr(ResultCode))
+    else
+      Log('Uyari: WireSock kaldirilamadi: ' + SysErrorMessage(ResultCode));
+  end;
+end;
+
+procedure UninstallInstalledWireSock;
+begin
+  if IsWin64 then
+    UninstallWireSockFromRoot(HKLM64);
+  UninstallWireSockFromRoot(HKLM32);
+end;
+
 // Services/tasks that newer versions create but older uninstallers did not know about.
 procedure RemoveNewerServicesAndTasks();
 var
@@ -961,8 +1047,8 @@ begin
     except
     end;
     
-    // 4. Aşama: WireSock 2.4.23.1'i sessiz kaldır (İlerleme: %80)
-    Log('=== 4. AŞAMA: WireSock 2.4.23.1 kaldırılıyor ===');
+    // 4. Aşama: kurulu WireSock sürümlerini sessiz kaldır (İlerleme: %80)
+    Log('=== 4. AŞAMA: WireSock kaldırılıyor ===');
     try
       if Assigned(WizardForm) and Assigned(WizardForm.ProgressGauge) then
       begin
@@ -973,31 +1059,9 @@ begin
     except
     end;
     
-    // WireSock Secure Connect 3.4.8.1 (bundled installer) and the older 2.4.23.1
-    WireSockUninstallPath := ExpandConstant('{app}') + '\res\wiresock-secure-connect-x64-3.4.8.1.exe';
-    if not FileExists(WireSockUninstallPath) then
-      WireSockUninstallPath := ExpandConstant('{app}') + '\res\wiresock-secure-connect-x64-2.4.23.1.exe';
-
-    if FileExists(WireSockUninstallPath) then
-    begin
-      Log('WireSock kaldırılıyor: ' + WireSockUninstallPath);
-      try
-        if Exec(WireSockUninstallPath, '/uninstall /S /norestart', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
-        begin
-          Log('WireSock kaldırma sonucu: ' + IntToStr(ResultCode));
-        end
-        else
-        begin
-          Log('Uyarı: WireSock kaldırılamadı');
-        end;
-      except
-        Log('HATA: WireSock kaldırma işlemi sırasında exception oluştu');
-      end;
-    end
-    else
-    begin
-      Log('WireSock kaldırma dosyası bulunamadı');
-    end;
+    // Installed WireSock products (any version) are removed with their own quiet
+    // uninstall command; the bundled installer is no longer run here (#220).
+    UninstallInstalledWireSock;
     // Leftover WireSock 3.x services (e.g. product uninstall failed or was missing)
     RemoveServiceIfPresent('WireSockConnectService');
     RemoveServiceIfPresent('WireSockAppService');
@@ -1031,28 +1095,8 @@ begin
     except
     end;
     
-    WireSockMSIPath := ExpandConstant('{app}') + '\res\wiresock-vpn-client-x64-1.4.7.1.msi';
-    
-    if FileExists(WireSockMSIPath) then
-    begin
-      Log('WireSock 1.4.7.1 kaldırılıyor...');
-      try
-        if Exec('msiexec', '/x "' + WireSockMSIPath + '" /quiet /norestart', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
-        begin
-          Log('WireSock 1.4.7.1 başarıyla kaldırıldı');
-        end
-        else
-        begin
-          Log('Uyarı: WireSock 1.4.7.1 kaldırılamadı');
-        end;
-      except
-        Log('HATA: WireSock 1.4.7.1 kaldırma işlemi sırasında exception oluştu');
-      end;
-    end
-    else
-    begin
-      Log('WireSock 1.4.7.1 MSI dosyası bulunamadı');
-    end;
+    // WireSock 1.4.7.1 (MSI) is also an Uninstall entry, so stage 4 already handled it.
+    Log('WireSock 1.4.7.1: 4. asamada kayit uzerinden kaldirildi (kuruluysa)');
 
     Log('5. Aşama tamamlandı - İlerleme: %100');
     try
