@@ -10371,6 +10371,7 @@ Get-DnsClientDohServerAddress
                 // SCANLEVEL ayarını güncelle
                 AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] SCANLEVEL ayarı güncelleniyor...\n");
                 await UpdateScanLevel(blockcheckShPath);
+                var blockcheckTimeoutMin = GetBlockcheckTimeoutMinutes(GetSelectedScanLevel());
                 AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] SCANLEVEL ayarı güncellendi.\n");
                 
                 // Zapret Otomatik Kurulum için özel blockcheck-hidden.cmd dosyasını kullan
@@ -10413,14 +10414,14 @@ Get-DnsClientDohServerAddress
                         // Ana process'in kapanmasını bekle -- SÜRESİZ DEĞİL, bkz. RunZapret2Installation'daki
                         // aynı düzeltme (parametresiz WaitForExit() bir ağ çağrısı askıda kalırsa
                         // uygulamayı sonsuza dek bloke edebiliyordu).
-                        AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Ana process kapanması bekleniyor (maks. 20 dakika)...\n");
-                        var mainProcessExited = process.WaitForExit((int)TimeSpan.FromMinutes(20).TotalMilliseconds);
+                        AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Ana process kapanması bekleniyor (maks. {blockcheckTimeoutMin} dakika)...\n");
+                        var mainProcessExited = process.WaitForExit((int)TimeSpan.FromMinutes(blockcheckTimeoutMin).TotalMilliseconds);
                         if (!mainProcessExited)
                         {
-                            AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] HATA: Blockcheck 20 dakika içinde tamamlanamadı (zaman aşımı). Process sonlandırılıyor.\n");
+                            AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] HATA: Blockcheck {blockcheckTimeoutMin} dakika içinde tamamlanamadı (zaman aşımı). Process sonlandırılıyor.\n");
                             GracefullyThenForceKillProcessTree(process.Id, zapretLogPath, "Zaman aşımı", Path.Combine(localZapretPath, "zapret-winws", "killall.exe"));
                             cancellationTokenSource.Cancel();
-                            throw new Exception("Blockcheck islemi zaman asimina ugradi (20 dakika) - islem sonlandirildi. Lutfen taramayi 'Hizli' seviyesiyle tekrar deneyin.");
+                            throw new Exception($"Blockcheck islemi zaman asimina ugradi ({blockcheckTimeoutMin} dakika) - islem sonlandirildi. Lutfen taramayi 'Hizli' seviyesiyle tekrar deneyin.");
                         }
                         AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Ana process kapandı. Exit Code: {process.ExitCode}\n");
                         
@@ -10522,6 +10523,14 @@ Get-DnsClientDohServerAddress
                 throw new Exception($"SCANLEVEL güncelleme hatası: {ex.Message}", ex);
             }
         }
+
+        /// <summary>#218: blockcheck zaman aşımı (dakika), README'deki süre tahminlerinin üstünde.</summary>
+        internal static int GetBlockcheckTimeoutMinutes(string scanLevel) => scanLevel switch
+        {
+            "force" => 90,
+            "standard" => 45,
+            _ => 20
+        };
 
         private string GetSelectedScanLevel()
         {
@@ -12987,6 +12996,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                 // hiçbir "N tane bulunca dur" desteği olmadan çalıştırıyor -- "Hızlı" modda bile
                 // dakikalarca sürmesinin kökeni bu. Erken durdurma bunu C# tarafında telafi ediyor.
                 var scanLevelForEarlyStop = GetSelectedScanLevel2();
+                // #218: zaman aşımı tarama seviyesine göre (Tam mod 20 dakikada kesiliyordu).
+                var blockcheckTimeoutMin = GetBlockcheckTimeoutMinutes(scanLevelForEarlyStop);
                 var earlyStopTargetCount = GetZapret2ScanTargetCount(scanLevelForEarlyStop);
                 var earlyStopEnabled = scanLevelForEarlyStop != "force";
                 var blockcheck2LogPathForPolling = Path.Combine(localZapret2Path, "blockcheck2", "blockcheck.log");
@@ -13036,7 +13047,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                         // okuyorduk ("çalışan strateji bulunamadı" hatasının GERÇEK kaynağı buydu).
                         // Düzeltme: gerçek bash.exe'yi ÖNCE buluyoruz, sonra hem onun hem de erken
                         // durdurma hedefinin TEK bir döngüde, doğru process üzerinden izleniyor.
-                        AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Ana process kapanması bekleniyor (maks. 20 dakika, erken durdurma: {(earlyStopEnabled ? $"{earlyStopTargetCount} strateji" : "kapalı (Tam mod)")})...\n");
+                        AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Ana process kapanması bekleniyor (maks. {blockcheckTimeoutMin} dakika, erken durdurma: {(earlyStopEnabled ? $"{earlyStopTargetCount} strateji" : "kapalı (Tam mod)")})...\n");
 
                         Process realBashProcess = null;
                         var findBashDeadline = DateTime.Now.AddSeconds(10);
@@ -13080,7 +13091,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                         // TCP-seviyesi teknik genelde port bağımsız çalışıyor). Bu yüzden erken
                         // durdurma hedefini SADECE HTTPS (port 443) stratejisi sayısına göre
                         // değerlendiriyoruz -- bkz. ProcessBlockcheckResults2'deki port genişletme.
-                        var deadline = DateTime.Now.AddMinutes(20);
+                        var deadline = DateTime.Now.AddMinutes(blockcheckTimeoutMin);
                         var mainProcessExited = false;
                         var earlyStopped = false;
                         var lastLoggedHttpsCount = 0;
@@ -13125,7 +13136,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                         {
                             if (!earlyStopped)
                             {
-                                AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] HATA: Blockcheck2 20 dakika içinde tamamlanamadı (zaman aşımı). Process sonlandırılıyor.\n");
+                                AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] HATA: Blockcheck2 {blockcheckTimeoutMin} dakika içinde tamamlanamadı (zaman aşımı). Process sonlandırılıyor.\n");
                             }
                             var killallPath = Path.Combine(localZapret2Path, "zapret-winws2", "killall.exe");
                             GracefullyThenForceKillProcessTree(process.Id, zapret2LogPath, earlyStopped ? "Erken durdurma" : "Zaman aşımı", killallPath);
@@ -13137,7 +13148,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                             cancellationTokenSource.Cancel();
                             if (!earlyStopped)
                             {
-                                throw new Exception("Blockcheck2 islemi zaman asimina ugradi (20 dakika) - islem sonlandirildi. Lutfen taramayi 'Hizli' seviyesiyle tekrar deneyin.");
+                                throw new Exception($"Blockcheck2 islemi zaman asimina ugradi ({blockcheckTimeoutMin} dakika) - islem sonlandirildi. Lutfen taramayi 'Hizli' seviyesiyle tekrar deneyin.");
                             }
 
                             // Erken durdurma: kill sonrası dosya sistemine son satırların tam
