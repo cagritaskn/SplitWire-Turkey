@@ -1,0 +1,14 @@
+# Build output
+bin/
+obj/
+dist/
+.build-cache/
+Output/
+*.user
+.vs/
+
+# .NET Desktop Runtime installers are downloaded at build time (too large for git)
+src/Prerequisites/.NET 8.0/windowsdesktop-runtime-*.exe
+
+# Logs produced while testing the bundled tools
+src/SplitWireTurkey/Resources/**/*.log

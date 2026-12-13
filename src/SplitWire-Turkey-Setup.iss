@@ -1,8 +1,35 @@
-; SplitWire-Turkey Setup Script
+﻿; SplitWire-Turkey Setup Script
 ; Inno Setup 6
 
+; Build with src\build.ps1, which passes the version and the staged folder:
+;   ISCC /DMyAppVersion=1.5.8 /DSourceDir=<repo>\dist\stage /O<repo>\dist SplitWire-Turkey-Setup.iss
+; Without /DSourceDir the script can still be compiled from inside a staged
+; release folder (the old workflow).
+
 #define MyAppName "SplitWire-Turkey"
-#define MyAppVersion "1.5.5"
+#ifndef MyAppVersion
+  #define MyAppVersion "1.5.7"
+#endif
+#ifndef SourceDir
+  #define SourceDir SourcePath
+#endif
+
+; Resolve the bundled .NET 8 Desktop Runtime installers (any 8.0.x patch level).
+#define NetDir AddBackslash(SourceDir) + "Prerequisites\.NET 8.0\"
+#define NetX64Handle FindFirst(NetDir + "windowsdesktop-runtime-8.0.*-win-x64.exe", 0)
+#if NetX64Handle
+  #define NetX64File FindGetFileName(NetX64Handle)
+  #expr FindClose(NetX64Handle)
+#else
+  #error .NET 8 Desktop Runtime x64 installer not found in Prerequisites\.NET 8.0
+#endif
+#define NetX86Handle FindFirst(NetDir + "windowsdesktop-runtime-8.0.*-win-x86.exe", 0)
+#if NetX86Handle
+  #define NetX86File FindGetFileName(NetX86Handle)
+  #expr FindClose(NetX86Handle)
+#else
+  #error .NET 8 Desktop Runtime x86 installer not found in Prerequisites\.NET 8.0
+#endif
 #define MyAppPublisher "SplitWire-Turkey"
 #define MyAppURL "https://github.com/cagritaskn/SplitWire-Turkey"
 #define MyAppExeName "SplitWire-Turkey.exe"
@@ -79,9 +106,12 @@ DirExistsWarning=no
 LicenseFile=
 InfoBeforeFile=
 InfoAfterFile=
-OutputDir=C:\Users\cagri\Desktop
+SourceDir={#SourceDir}
+OutputDir=Output
 OutputBaseFilename=SplitWire-Turkey-Setup-Windows-{#MyAppVersion}
 SetupIconFile=res\splitwire.ico
+VersionInfoVersion={#MyAppVersion}
+VersionInfoProductVersion={#MyAppVersion}
 UninstallDisplayIcon={app}\{#MyAppExeName}
 Compression=lzma
 SolidCompression=yes
@@ -108,8 +138,8 @@ Source: "res\*"; DestDir: "{app}\res"; Flags: ignoreversion recursesubdirs
 Source: "Prerequisites\VC_redist.x64.exe"; DestDir: "{app}\Prerequisites"; Flags: ignoreversion
 Source: "Prerequisites\Windows.Packet.Filter.3.6.1.1.x64.msi"; DestDir: "{app}\Prerequisites"; Flags: ignoreversion
 ; .NET Framework Runtime Installers
-Source: "Prerequisites\.NET 8.0\windowsdesktop-runtime-8.0.22-win-x64.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: Is64BitInstallMode
-Source: "Prerequisites\.NET 8.0\windowsdesktop-runtime-8.0.22-win-x86.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: not Is64BitInstallMode
+Source: "Prerequisites\.NET 8.0\{#NetX64File}"; DestDir: "{tmp}"; DestName: "windowsdesktop-runtime-8.0-win-x64.exe"; Flags: deleteafterinstall; Check: Is64BitInstallMode
+Source: "Prerequisites\.NET 8.0\{#NetX86File}"; DestDir: "{tmp}"; DestName: "windowsdesktop-runtime-8.0-win-x86.exe"; Flags: deleteafterinstall; Check: not Is64BitInstallMode
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -124,8 +154,8 @@ Root: HKCU; Subkey: "SOFTWARE\SplitWire-Turkey"; ValueType: string; ValueName: "
 
 [Run]
 ; Install .NET 8.0 Runtime if not present
-Filename: "{tmp}\windowsdesktop-runtime-8.0.22-win-x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: Is64BitInstallMode and not IsDotNetDetected
-Filename: "{tmp}\windowsdesktop-runtime-8.0.22-win-x86.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: not Is64BitInstallMode and not IsDotNetDetected
+Filename: "{tmp}\windowsdesktop-runtime-8.0-win-x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: Is64BitInstallMode and not IsDotNetDetected
+Filename: "{tmp}\windowsdesktop-runtime-8.0-win-x86.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: not Is64BitInstallMode and not IsDotNetDetected
 ; Launch application after installation (with admin privileges)
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchAfterInstall}"; Flags: nowait postinstall skipifsilent runascurrentuser
 
@@ -364,6 +394,76 @@ begin
   except
     // Hata durumunda false döndür
     Result := False;
+  end;
+end;
+
+// Stops and deletes a service if it exists, with logging.
+procedure RemoveServiceIfPresent(ServiceName: String);
+begin
+  if IsServiceInstalled(ServiceName) then
+  begin
+    if StopAndRemoveService(ServiceName) then
+      Log(ServiceName + ' hizmeti basariyla kaldirildi')
+    else
+      Log('Uyari: ' + ServiceName + ' hizmeti kaldirilamadi');
+  end
+  else
+    Log(ServiceName + ' hizmeti zaten yuklu degil');
+end;
+
+// Services/tasks that newer versions create but older uninstallers did not know about.
+procedure RemoveNewerServicesAndTasks();
+var
+  ResultCode: Integer;
+begin
+  Log('=== Ek hizmetler ve gorevler kaldiriliyor ===');
+  // Zapret2 and DnsCrypt-Proxy
+  RemoveServiceIfPresent('zapret2');
+  RemoveServiceIfPresent('dnscrypt-proxy');
+  // (WireSock 3.x services are removed by its own uninstaller in stage 4;
+  //  leftovers are cleaned up right after it.)
+  // Other WinDivert driver names used by zapret builds
+  RemoveServiceIfPresent('WinDivert14');
+  RemoveServiceIfPresent('monkey');
+  // WireSock repeater scheduled task
+  if Exec('schtasks', '/delete /tn "WireSockRefresh" /f', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Log('WireSockRefresh gorevi silme sonucu: ' + IntToStr(ResultCode));
+end;
+
+// Removes the Drover files SplitWire-Turkey placed next to Discord.exe
+// (version.dll, drover.ini, drover.dll) in every Discord flavour.
+procedure RemoveDroverFiles();
+var
+  Roots: array[0..2] of String;
+  I: Integer;
+  FindRec: TFindRec;
+  AppDir: String;
+begin
+  Roots[0] := ExpandConstant('{localappdata}\Discord');
+  Roots[1] := ExpandConstant('{localappdata}\DiscordPTB');
+  Roots[2] := ExpandConstant('{localappdata}\DiscordCanary');
+  for I := 0 to 2 do
+  begin
+    if FindFirst(Roots[I] + '\app-*', FindRec) then
+    begin
+      try
+        repeat
+          if FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
+          begin
+            AppDir := Roots[I] + '\' + FindRec.Name;
+            if FileExists(AppDir + '\drover.ini') then
+            begin
+              DeleteFile(AppDir + '\version.dll');
+              DeleteFile(AppDir + '\drover.dll');
+              DeleteFile(AppDir + '\drover.ini');
+              Log('Drover dosyalari silindi: ' + AppDir);
+            end;
+          end;
+        until not FindNext(FindRec);
+      finally
+        FindClose(FindRec);
+      end;
+    end;
   end;
 end;
 
@@ -628,6 +728,9 @@ begin
       Log('WinDivert hizmeti zaten yüklü değil');
     end;
 
+    RemoveNewerServicesAndTasks();
+    RemoveDroverFiles();
+
     Log('1. Aşama tamamlandı - İlerleme: %20');
     try
       if Assigned(WizardForm) and Assigned(WizardForm.ProgressGauge) then
@@ -870,28 +973,34 @@ begin
     except
     end;
     
-    WireSockUninstallPath := ExpandConstant('{app}') + '\res\wiresock-secure-connect-x64-2.4.23.1.exe';
-    
+    // WireSock Secure Connect 3.4.8.1 (bundled installer) and the older 2.4.23.1
+    WireSockUninstallPath := ExpandConstant('{app}') + '\res\wiresock-secure-connect-x64-3.4.8.1.exe';
+    if not FileExists(WireSockUninstallPath) then
+      WireSockUninstallPath := ExpandConstant('{app}') + '\res\wiresock-secure-connect-x64-2.4.23.1.exe';
+
     if FileExists(WireSockUninstallPath) then
     begin
-      Log('WireSock 2.4.23.1 kaldırılıyor...');
+      Log('WireSock kaldırılıyor: ' + WireSockUninstallPath);
       try
-        if Exec(WireSockUninstallPath, '/uninstall /S', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+        if Exec(WireSockUninstallPath, '/uninstall /S /norestart', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
         begin
-          Log('WireSock 2.4.23.1 başarıyla kaldırıldı');
+          Log('WireSock kaldırma sonucu: ' + IntToStr(ResultCode));
         end
         else
         begin
-          Log('Uyarı: WireSock 2.4.23.1 kaldırılamadı');
+          Log('Uyarı: WireSock kaldırılamadı');
         end;
       except
-        Log('HATA: WireSock 2.4.23.1 kaldırma işlemi sırasında exception oluştu');
+        Log('HATA: WireSock kaldırma işlemi sırasında exception oluştu');
       end;
     end
     else
     begin
-      Log('WireSock 2.4.23.1 kaldırma dosyası bulunamadı');
+      Log('WireSock kaldırma dosyası bulunamadı');
     end;
+    // Leftover WireSock 3.x services (e.g. product uninstall failed or was missing)
+    RemoveServiceIfPresent('WireSockConnectService');
+    RemoveServiceIfPresent('WireSockAppService');
 
     Log('4. Aşama tamamlandı - İlerleme: %80');
     try
