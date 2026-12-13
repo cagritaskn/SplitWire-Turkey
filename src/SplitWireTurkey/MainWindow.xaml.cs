@@ -15533,24 +15533,22 @@ echo Hizmet kurulum işlemi tamamlandı.
                     
                     if (File.Exists(sourceFile))
                     {
+                        // Kullanıcının düzenlediği kara liste korunur; yalnızca yoksa kopyalanır.
+                        if (file == "blacklist.txt" && File.Exists(destFile)) continue;
                         File.Copy(sourceFile, destFile, true);
                     }
                 }
 
-                // x86 ve x86_64 klasörlerini kopyala
+                // x86 ve x86_64 klasörlerini kopyala (#196: klasörü silmeden, kilitli sürücüye dikkat ederek)
                 var archFolders = new[] { "x86", "x86_64" };
                 foreach (var folder in archFolders)
                 {
                     var sourceFolder = Path.Combine(sourcePath, folder);
                     var destFolder = Path.Combine(localGoodbyeDPIPath, folder);
-                    
+
                     if (Directory.Exists(sourceFolder))
                     {
-                        if (Directory.Exists(destFolder))
-                        {
-                            Directory.Delete(destFolder, true);
-                        }
-                        await Task.Run(() => CopyDirectory(sourceFolder, destFolder));
+                        await Task.Run(() => CopyDirectorySkipIdentical(sourceFolder, destFolder, StopGoodbyeDPIAndWinDivert));
                     }
                 }
 

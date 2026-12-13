@@ -1,5 +1,7 @@
 using System;
 using System.Diagnostics;
+using System.IO;
+using System.Linq;
 using System.Windows.Controls;
 using Microsoft.Win32;
 
@@ -44,6 +46,69 @@ namespace SplitWireTurkey
             {
                 return true;
             }
+        }
+
+        /// <summary>
+        /// #196: GoodbyeDPI dosyaları kopyalanırken x86/x86_64 klasörleri önce tamamen siliniyordu.
+        /// Hizmet çalışırken WinDivert64.sys çekirdeğe yüklü olduğu için silinemiyor ve kurulum
+        /// "Access to the path 'WinDivert64.sys' is denied" ile duruyordu. Artık klasör silinmiyor;
+        /// aynı içerikteki dosyalar atlanıyor, farklı olan kilitli bir dosya için önce GoodbyeDPI
+        /// hizmeti ve WinDivert sürücüsü durdurulup bir kez daha deneniyor.
+        /// </summary>
+        internal static void CopyDirectorySkipIdentical(string sourceDir, string destDir, Action? stopUsers = null)
+        {
+            Directory.CreateDirectory(destDir);
+            foreach (var dir in Directory.GetDirectories(sourceDir, "*", SearchOption.AllDirectories))
+                Directory.CreateDirectory(dir.Replace(sourceDir, destDir));
+
+            var stopped = false;
+            foreach (var src in Directory.GetFiles(sourceDir, "*", SearchOption.AllDirectories))
+            {
+                var dst = src.Replace(sourceDir, destDir);
+                if (FilesIdentical(src, dst)) continue;
+                try
+                {
+                    File.Copy(src, dst, true);
+                }
+                catch (Exception ex) when ((ex is IOException || ex is UnauthorizedAccessException) && !stopped && stopUsers != null)
+                {
+                    stopped = true;
+                    stopUsers();
+                    File.Copy(src, dst, true);
+                }
+            }
+        }
+
+        private static bool FilesIdentical(string a, string b)
+        {
+            try
+            {
+                if (!File.Exists(b)) return false;
+                var fa = new FileInfo(a);
+                var fb = new FileInfo(b);
+                if (fa.Length != fb.Length) return false;
+                using var sha = System.Security.Cryptography.SHA256.Create();
+                using var sa = new FileStream(a, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                using var sb = new FileStream(b, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+                return sha.ComputeHash(sa).AsSpan().SequenceEqual(System.Security.Cryptography.SHA256.HashData(sb));
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private static void StopGoodbyeDPIAndWinDivert()
+        {
+            foreach (var svc in new[] { "GoodbyeDPI", "WinDivert", "WinDivert14" })
+            {
+                try { RunHidden("sc.exe", $"stop {svc}", 15000); } catch { }
+            }
+            foreach (var p in Process.GetProcessesByName("goodbyedpi"))
+            {
+                try { p.Kill(true); p.WaitForExit(5000); } catch { }
+            }
+            System.Threading.Thread.Sleep(1000);
         }
 
         private void SelectSavedGoodbyeDPIPreset()
