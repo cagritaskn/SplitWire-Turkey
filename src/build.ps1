@@ -124,10 +124,11 @@ foreach ($arch in 'x64', 'x86') {
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
         Invoke-WebRequest "https://aka.ms/dotnet/8.0/windowsdesktop-runtime-win-$arch.exe" -OutFile $tmp -UseBasicParsing
         $ver = (Get-Item $tmp).VersionInfo.ProductVersion
-        if ($ver -notmatch '^(8\.0\.\d+)') { Fail ".NET runtime surumu okunamadi ($ver)" }
+        $m = [regex]::Match([string]$ver, '^(8\.0\.\d+)')
+        if (-not $m.Success) { Fail ".NET runtime surumu okunamadi ($ver)" }
         $sig = Get-AuthenticodeSignature $tmp
         if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'Microsoft Corporation') { Fail ".NET runtime imzasi gecersiz: $($sig.Status)" }
-        $name = "windowsdesktop-runtime-$($Matches[1])-win-$arch.exe"
+        $name = "windowsdesktop-runtime-$($m.Groups[1].Value)-win-$arch.exe"
         Move-Item $tmp (Join-Path $Cache $name) -Force
         $local = Get-Item (Join-Path $Cache $name)
     }

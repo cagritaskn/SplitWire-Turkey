@@ -1,0 +1,102 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to stamp (x.y.z). Empty = version in the csproj.'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Cache NuGet packages and runtime installers
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.nuget/packages
+            .build-cache
+          key: build-${{ runner.os }}-${{ hashFiles('src/**/*.csproj') }}-${{ github.run_id }}
+          restore-keys: build-${{ runner.os }}-${{ hashFiles('src/**/*.csproj') }}-
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress }
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $v = '${{ inputs.version }}'
+          if (-not $v -and '${{ github.ref_type }}' -eq 'tag') { $v = '${{ github.ref_name }}' }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build ZIP and Setup
+        shell: pwsh
+        run: |
+          $buildArgs = @()
+          if ('${{ steps.ver.outputs.version }}') { $buildArgs += @('-Version', '${{ steps.ver.outputs.version }}') }
+          ./src/build.ps1 @buildArgs
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: SplitWire-Turkey-${{ steps.ver.outputs.version || github.sha }}
+          path: |
+            dist/*.zip
+            dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  release:
+    # Tag pushes (e.g. 1.5.8) create a DRAFT release with the built files.
+    # Nothing is published until the draft is reviewed and published by hand.
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SplitWire-Turkey-${{ github.ref_name }}
+          path: dist
+
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          sha256sum *.zip *.exe > SHA256SUMS.txt
+          gh release create "${{ github.ref_name }}" *.zip *.exe SHA256SUMS.txt \
+            --repo "${{ github.repository }}" --draft \
+            --title "SplitWire-Turkey Release ${{ github.ref_name }}" --generate-notes
