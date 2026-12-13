@@ -13723,6 +13723,19 @@ echo Hizmet kurulum işlemi tamamlandı.
             }
         }
 
+        /// <summary>
+        /// winws2 (zapret2) yakalanacak port ya da ham filtre olmadan başlamıyor. Parametrelerde
+        /// --wf-tcp-out/--wf-udp-out/--wf-raw-part yoksa HTTP+HTTPS için varsayılan filtreyi ekler.
+        /// </summary>
+        internal static string EnsureZapret2WinDivertFilter(string parameters)
+        {
+            if (string.IsNullOrWhiteSpace(parameters)) return parameters;
+            if (System.Text.RegularExpressions.Regex.IsMatch(parameters, @"--wf-(tcp|udp)(-out|-in)?=|--wf-raw"))
+                return parameters;
+            var prefix = parameters.Contains("--wf-l3=") ? "--wf-tcp-out=80,443" : "--wf-l3=ipv4 --wf-tcp-out=80,443";
+            return prefix + " " + parameters.Trim();
+        }
+
         private async Task CreateServiceInstallScript2(string scriptPath, string parameters)
         {
             try
@@ -14207,13 +14220,18 @@ echo Hizmet kurulum işlemi tamamlandı.
             {
                 // Textbox'taki parametreleri al
                 var parameters = txtZapret2Params.Text.Trim();
-                
+
                 if (string.IsNullOrEmpty(parameters))
                 {
-                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "zapret2_parameters_required_simple"), 
+                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "zapret2_parameters_required_simple"),
                         LanguageManager.GetText("messages", "warning_title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                     return;
                 }
+
+                // #219/#207: ISS hazır ayarları (Türk Telekom, Superonline...) sadece teknik kısmı
+                // içeriyor, WinDivert port filtresi yok. winws2 bu durumda "windivert filter : must
+                // specify port or/and partial raw filter" diyerek 1 koduyla çıkıyordu.
+                parameters = EnsureZapret2WinDivertFilter(parameters);
 
                 var zapret2LogPath = GetZapret2LogPath();
                 AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret2 Özel Tek Seferlik başlatılıyor...\n");
