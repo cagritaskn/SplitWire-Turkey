@@ -7689,6 +7689,8 @@ $dohResults | ConvertTo-Json
                                 
                                 var versionDllPath = Path.Combine(appDir, "version.dll");
                                 var droverIniPath = Path.Combine(appDir, "drover.ini");
+                                // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
+                                try { var droverDllPath = Path.Combine(appDir, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
 
                                 bool folderCleaned = true;
 
@@ -8091,6 +8093,8 @@ $dohResults | ConvertTo-Json
                     {
                         var versionDllPath = Path.Combine(appFolder, "version.dll");
                         var droverIniPath = Path.Combine(appFolder, "drover.ini");
+                        // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
+                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
 
                         if (File.Exists(versionDllPath))
                         {
@@ -8358,6 +8362,22 @@ $dohResults | ConvertTo-Json
                                 var droverIniTarget = Path.Combine(appDir, "drover.ini");
 
                                 bool folderCopied = true;
+
+                                // drover.dll kopyala (version.dll, Discord 1.0.9273+ updater proxy düzeltmesi içeren shim'dir ve drover.dll'i yükler)
+                                var droverDllSource = Path.Combine(droverSourcePath, "drover.dll");
+                                if (File.Exists(droverDllSource))
+                                {
+                                    try
+                                    {
+                                        File.Copy(droverDllSource, Path.Combine(appDir, "drover.dll"), true);
+                                        File.AppendAllText(logPath, $"drover.dll kopyalandı: {appDir}\n");
+                                    }
+                                    catch (Exception ex)
+                                    {
+                                        File.AppendAllText(logPath, $"drover.dll kopyalama hatası ({appDir}): {ex.Message}\n");
+                                        folderCopied = false;
+                                    }
+                                }
 
                                 // version.dll kopyala
                                 if (File.Exists(versionDllSource))
@@ -9231,6 +9251,8 @@ Get-DnsClientDohServerAddress
                         {
                             var versionDllPath = Path.Combine(appFolder, "version.dll");
                             var droverIniPath = Path.Combine(appFolder, "drover.ini");
+                            // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
+                            try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
 
                             if (File.Exists(versionDllPath))
                             {
@@ -11668,6 +11690,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     {
                         var versionDllPath = Path.Combine(appFolder, "version.dll");
                         var droverIniPath = Path.Combine(appFolder, "drover.ini");
+                        // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
+                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
 
                         if (File.Exists(versionDllPath))
                         {
