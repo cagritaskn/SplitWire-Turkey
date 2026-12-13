@@ -15492,6 +15492,21 @@ echo Hizmet kurulum işlemi tamamlandı.
             }
         }
 
+        /// <summary>
+        /// Batch files are read by cmd.exe in the OEM code page, but File.WriteAllText writes
+        /// UTF-8. Paths with non-ASCII characters (e.g. a Turkish user name such as
+        /// C:\Users\Çağrı\...) would be mangled, so switch the console to UTF-8 first.
+        /// </summary>
+        private static string PrepareUtf8Batch(string content)
+        {
+            if (string.IsNullOrEmpty(content) || content.Contains("chcp 65001")) return content;
+            var newline = content.Contains("\r\n") ? "\r\n" : "\n";
+            var firstLineEnd = content.IndexOf('\n');
+            if (content.TrimStart().StartsWith("@ECHO OFF", StringComparison.OrdinalIgnoreCase) && firstLineEnd >= 0)
+                return content.Substring(0, firstLineEnd + 1) + "chcp 65001 >nul" + newline + content.Substring(firstLineEnd + 1);
+            return "@chcp 65001 >nul" + newline + content;
+        }
+
         private async Task<bool> InstallGoodbyeDPIService(string parameters, string logPath = null)
         {
             try
@@ -15523,8 +15538,12 @@ echo Hizmet kurulum işlemi tamamlandı.
                     File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Template dosyası okunuyor...\n");
                 
                 var templateContent = await File.ReadAllTextAsync(serviceTemplatePath);
-                var modifiedContent = templateContent.Replace("*parameters*", parameters);
-                
+                // The parameters end up INSIDE sc.exe's quoted binPath= "...": any quote in them
+                // (e.g. --blacklist "C:\Users\Ad Soyad\...") must be escaped as \" or the binPath
+                // string is closed early and sc create fails when the path contains a space (#217).
+                var serviceParameters = (parameters ?? string.Empty).Replace("\\\"", "\"").Replace("\"", "\\\"");
+                var modifiedContent = PrepareUtf8Batch(templateContent.Replace("*parameters*", serviceParameters));
+
                 if (logPath != null)
                 {
                     File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Template içeriği:\n{templateContent}\n");
@@ -15627,8 +15646,8 @@ echo Hizmet kurulum işlemi tamamlandı.
 
                 // Template dosyasını oku ve parametreleri değiştir
                 var templateContent = await File.ReadAllTextAsync(batchTemplatePath);
-                var modifiedContent = templateContent.Replace("*parameters*", parameters);
-                
+                var modifiedContent = PrepareUtf8Batch(templateContent.Replace("*parameters*", parameters));
+
                 // Geçici dosya oluştur
                 var tempBatchPath = Path.Combine(localGoodbyeDPIPath, "temp_batch.cmd");
                 await File.WriteAllTextAsync(tempBatchPath, modifiedContent);
