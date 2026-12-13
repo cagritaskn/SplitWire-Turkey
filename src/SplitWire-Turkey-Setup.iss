@@ -514,6 +514,12 @@ begin
   // WireSock repeater scheduled task
   if Exec('schtasks', '/delete /tn "WireSockRefresh" /f', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
     Log('WireSockRefresh gorevi silme sonucu: ' + IntToStr(ResultCode));
+  // TUN (sing-box) startup task and its process
+  if Exec('schtasks', '/end /tn "SplitWire-Turkey TUN"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Log('TUN gorevi durdurma sonucu: ' + IntToStr(ResultCode));
+  if Exec('schtasks', '/delete /tn "SplitWire-Turkey TUN" /f', '', SW_HIDE, ewWaitUntilTerminated, ResultCode) then
+    Log('TUN gorevi silme sonucu: ' + IntToStr(ResultCode));
+  Exec('taskkill', '/F /IM sing-box.exe /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
 // Removes the Drover files SplitWire-Turkey placed next to Discord.exe

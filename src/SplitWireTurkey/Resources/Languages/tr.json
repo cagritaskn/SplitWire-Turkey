@@ -6,7 +6,8 @@
         "goodbyedpi": "GoodbyeDPI",
         "repair": "Onarım",
         "advanced": "Gelişmiş",
-        "zapret2": "Zapret2"
+        "zapret2": "Zapret2",
+        "tun": "TUN"
     },
     "buttons": {
         "standard_install": "WS Standart Kurulum",
@@ -37,7 +38,9 @@
         "close": "Kapat",
         "start": "Başlat",
         "zapret2_auto": "Zapret2 Otomatik Kurulum",
-        "remove_zapret2": "Zapret2'i Kaldır"
+        "remove_zapret2": "Zapret2'i Kaldır",
+        "tun_install": "TUN Hizmetini Kur",
+        "tun_remove": "TUN Hizmetini Kaldır"
     },
     "combobox_items": {
         "fast": "Hızlı",
@@ -111,7 +114,13 @@
         "tooltip_remove_all_services": "SplitWire-Turkey ile yüklenmiş tüm hizmetleri kaldırır.",
         "tooltip_reset_dns_doh": "SplitWire-Turkey ile düzenlenmiş DNS ve DoH değişikliklerini sıfırlar. DNS ayarları Otomatik(DHCP) olarak ayarlanır.",
         "tooltip_uninstall_splitwire": "SplitWire-Turkey ile yüklenmiş hizmetleri kaldırır, değişiklikleri geri alır ve programı sisteminizden kaldırır.",
-        "tooltip_discord_remove": "İlgili uygulamayı kaldırır."
+        "tooltip_discord_remove": "İlgili uygulamayı kaldırır.",
+        "tun_description": "Engellenen Discord bağlantılarını sanal bir ağ bağdaştırıcısı (sing-box) üzerinden geçirir. DNS ve proxy ayarlarını değiştirmez, Discord'a DLL eklemez; diğer programlar etkilenmez.",
+        "tun_roblox": "Roblox bağlantılarını da kapsa",
+        "tooltip_tun_install": "sing-box ile yalnızca Discord (isteğe bağlı Roblox) adreslerini kapsayan bir TUN bağdaştırıcısı kurar ve bilgisayar açılışında otomatik başlatır. Zehirli DNS cevapları DoH ile düzeltilir, TLS el sıkışması parçalanarak DPI atlatılır.",
+        "tun_status_running": "Durum: TUN çalışıyor",
+        "tun_status_installed_stopped": "Durum: TUN kurulu ama çalışmıyor",
+        "tun_status_not_installed": "Durum: TUN kurulu değil"
     },
     "messages": {
         "update_available": "SplitWire-Turkey'in yeni sürümü bulundu.\n\nMevcut sürüm: {0}\nYeni sürüm: {1}\n\nİndirme sayfasına gitmek için Evet'e tıklayın.",
@@ -384,7 +393,10 @@
         "zapret2_source_folder_not_found": "Zapret2 kaynak klasörü bulunamadı: {0}",
         "windivert_files_missing_kaspersky2": "Kritik WinDivert dosyaları eksik olduğu için Zapret2 kurulumu yapılamıyor. Sorun Kaspersky AV ile ilgili olabilir. Detaylı bilgi için Github sayfasını ziyaret edin.",
         "windivert_files_missing_operation_kaspersky2": "Kritik WinDivert dosyaları eksik olduğu için Zapret2 işlemi yapılamıyor. Sorun Kaspersky AV ile ilgili olabilir. Detaylı bilgi için Github sayfasını ziyaret edin.",
-        "error": "Hata"
+        "error": "Hata",
+        "tun_install_success": "TUN hizmeti kuruldu ve Discord'a bağlantı doğrulandı. Discord'u yeniden başlatın.",
+        "tun_install_failed": "TUN hizmeti kuruldu ancak Discord'a bağlantı doğrulanamadı. Ayrıntılar için Logs klasöründeki tun.log ve sing-box.log dosyalarına bakın.",
+        "tun_singbox_missing": "sing-box bulunamadı (res\\singbox\\sing-box.exe). Lütfen uygulamayı yeniden kurun."
     },
     "about": {
         "title": "Hakkında - SplitWire-Turkey",

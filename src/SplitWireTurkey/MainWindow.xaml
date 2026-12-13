@@ -538,7 +538,7 @@
             </TabControl.Resources>
             
             <!-- Main Tab -->
-            <TabItem Header="Ana Sayfa" FontFamily="{StaticResource PoppinsBold}">
+            <TabItem x:Name="tabMain" Header="Ana Sayfa" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -786,7 +786,7 @@
             </TabItem>
 
             <!-- ByeDPI Tab -->
-            <TabItem Header="ByeDPI" FontFamily="{StaticResource PoppinsBold}">
+            <TabItem x:Name="tabByeDPI" Header="ByeDPI" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -900,7 +900,7 @@
             </TabItem>
 
             <!-- Zapret Tab -->
-            <TabItem Header="Zapret" FontFamily="{StaticResource PoppinsBold}">
+            <TabItem x:Name="tabZapret" Header="Zapret" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -1176,7 +1176,7 @@
             </TabItem>
 
             <!-- Zapret2 Tab -->
-            <TabItem Header="Zapret2" FontFamily="{StaticResource PoppinsBold}">
+            <TabItem x:Name="tabZapret2" Header="Zapret2" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -1451,7 +1451,7 @@
                 </Grid>
             </TabItem>
             <!-- GoodbyeDPI Tab -->
-            <TabItem Header="GoodbyeDPI" FontFamily="{StaticResource PoppinsBold}">
+            <TabItem x:Name="tabGoodbyeDPI" Header="GoodbyeDPI" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -1678,8 +1678,82 @@
                 </Grid>
             </TabItem>
             
+            <!-- TUN (sing-box) Tab -->
+            <TabItem x:Name="tabTun" Header="TUN" FontFamily="{StaticResource PoppinsBold}">
+                <Grid Margin="16">
+                    <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
+                        <TextBlock x:Name="txtTunDescription"
+                                   Text="Engellenen Discord bağlantılarını sanal bir ağ bağdaştırıcısı üzerinden geçirir. DNS ve proxy ayarlarını değiştirmez, Discord'a DLL eklemez."
+                                   FontFamily="{StaticResource PoppinsRegular}"
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   TextAlignment="Center"
+                                   MaxWidth="460"
+                                   Margin="0,0,0,15"/>
+                        <Button x:Name="btnTunInstall"
+                                Content="TUN Hizmetini Kur"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Width="300"
+                                Height="50"
+                                FontSize="16"
+                                FontFamily="{StaticResource PoppinsBold}"
+                                Background="Transparent"
+                                Click="BtnTunInstall_Click"
+                                ToolTipService.InitialShowDelay="1000"
+                                ToolTipService.ShowDuration="8000">
+                            <Button.ToolTip>
+                                <ToolTip x:Name="tooltipTunInstall"
+                                         FontFamily="Poppins Regular"
+                                         FontSize="12"
+                                         Placement="Mouse"/>
+                            </Button.ToolTip>
+                        </Button>
+                        <StackPanel Orientation="Horizontal" Margin="0,15,0,0" HorizontalAlignment="Center">
+                            <ToggleButton x:Name="chkTunRoblox"
+                                          Style="{StaticResource ModernToggleSwitchStyle}"
+                                          IsChecked="False"/>
+                            <TextBlock x:Name="txtTunRoblox" Text="Roblox bağlantılarını da kapsa"
+                                       FontFamily="{StaticResource PoppinsRegular}"
+                                       FontSize="12"
+                                       VerticalAlignment="Center"
+                                       Margin="10,0,0,0"/>
+                        </StackPanel>
+                        <TextBlock x:Name="lblTunStatus"
+                                   FontFamily="{StaticResource PoppinsRegular}"
+                                   FontSize="12"
+                                   HorizontalAlignment="Center"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxWidth="460"
+                                   Margin="0,15,0,0"/>
+                        <Button x:Name="btnTunRemove"
+                                Content="TUN Hizmetini Kaldır"
+                                Width="200"
+                                Height="30"
+                                Margin="0,20,0,0"
+                                FontFamily="{StaticResource PoppinsRegular}"
+                                Click="BtnTunRemove_Click">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource MaterialDesignOutlinedButton}">
+                                    <Setter Property="Background" Value="#8B0000"/>
+                                    <Setter Property="BorderBrush" Value="#FF0000"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter Property="Background" Value="#b83737"/>
+                                            <Setter Property="BorderBrush" Value="#FF0000"/>
+                                            <Setter Property="Foreground" Value="Red"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+
             <!-- Onarım Tab -->
-            <TabItem Header="Onarım" FontFamily="{StaticResource PoppinsBold}">
+            <TabItem x:Name="tabRepair" Header="Onarım" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -2045,7 +2119,7 @@
             </TabItem>
 
             <!-- Advanced Tab -->
-            <TabItem Header="Gelişmiş" FontFamily="{StaticResource PoppinsBold}">
+            <TabItem x:Name="tabAdvanced" Header="Gelişmiş" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>

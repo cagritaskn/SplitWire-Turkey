@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -2038,7 +2038,10 @@ namespace SplitWireTurkey
                 
                 // UI metinlerini güncelle
                 UpdateUITexts();
-                
+
+                // TUN sekmesi metinleri
+                UpdateTunTexts();
+
                 WriteUpdateLog($"UI güncel dil ile güncellendi: {_currentLanguage}");
             }
             catch (Exception ex)
@@ -2056,52 +2059,57 @@ namespace SplitWireTurkey
             try
             {
                 // Ana Sayfa sekmesi
-                var mainTab = TabControl.Items[0] as TabItem;
+                var mainTab = tabMain;
                 if (mainTab != null)
                 {
                     mainTab.Header = LanguageManager.GetText("tabs", "main");
                 }
 
                 // ByeDPI sekmesi
-                var byedpiTab = TabControl.Items[1] as TabItem;
+                var byedpiTab = tabByeDPI;
                 if (byedpiTab != null)
                 {
                     byedpiTab.Header = LanguageManager.GetText("tabs", "byedpi");
                 }
 
                 // Zapret sekmesi
-                var zapretTab = TabControl.Items[2] as TabItem;
+                var zapretTab = tabZapret;
                 if (zapretTab != null)
                 {
                     zapretTab.Header = LanguageManager.GetText("tabs", "zapret");
                 }
 
                 // Zapret2 sekmesi
-                var zapret2Tab = TabControl.Items[3] as TabItem;
+                var zapret2Tab = tabZapret2;
                 if (zapret2Tab != null)
                 {
                     zapret2Tab.Header = LanguageManager.GetText("tabs", "zapret2");
                 }
 
                 // GoodbyeDPI sekmesi
-                var goodbyedpiTab = TabControl.Items[4] as TabItem;
+                var goodbyedpiTab = tabGoodbyeDPI;
                 if (goodbyedpiTab != null)
                 {
                     goodbyedpiTab.Header = LanguageManager.GetText("tabs", "goodbyedpi");
                 }
 
                 // Onarım sekmesi
-                var repairTab = TabControl.Items[5] as TabItem;
+                var repairTab = tabRepair;
                 if (repairTab != null)
                 {
                     repairTab.Header = LanguageManager.GetText("tabs", "repair");
                 }
 
                 // Gelişmiş sekmesi
-                var advancedTab = TabControl.Items[6] as TabItem;
+                var advancedTab = tabAdvanced;
                 if (advancedTab != null)
                 {
                     advancedTab.Header = LanguageManager.GetText("tabs", "advanced");
+                }
+
+                if (tabTun != null)
+                {
+                    tabTun.Header = LanguageManager.GetText("tabs", "tun");
                 }
             }
             catch (Exception ex)
@@ -5325,7 +5333,7 @@ try {{
                 CloseLanguageMenu();
             }
             
-            if (TabControl.SelectedIndex == 1) // ByeDPI sekmesi
+            if (TabControl.SelectedItem == tabByeDPI) // ByeDPI sekmesi
             {
                 // ByeDPI sekmesi için pencere boyutunu ayarla
                 // Önceki animasyonları durdur ve doğrudan boyut ayarla
@@ -5342,7 +5350,7 @@ try {{
                 // ByeDPI UI durumunu güncelle
                 UpdateByeDPIUIState();
             }
-            else if (TabControl.SelectedIndex == 5) // Onarım sekmesi
+            else if (TabControl.SelectedItem == tabRepair) // Onarım sekmesi
             {
                 // Onarım sekmesi için pencere boyutunu ayarla
                 // Önceki animasyonları durdur ve doğrudan boyut ayarla
@@ -5356,7 +5364,7 @@ try {{
                 // Discord durumunu kontrol et
                 CheckDiscordStatus();
             }
-            else if (TabControl.SelectedIndex == 2) // Zapret sekmesi
+            else if (TabControl.SelectedItem == tabZapret) // Zapret sekmesi
             {
                 // Zapret sekmesi açıldığında dosyaları kontrol et ve gerekirse kopyala
                 CheckAndCopyZapretFilesIfNeeded();
@@ -5373,7 +5381,7 @@ try {{
                 // Cache'den hızlı kontrol yap
                 CheckZapretRemoveButtonVisibilityFromCache();
             }
-            else if (TabControl.SelectedIndex == 3) // Zapret2 sekmesi
+            else if (TabControl.SelectedItem == tabZapret2) // Zapret2 sekmesi
             {
                 // Zapret2 sekmesi açıldığında dosyaları kontrol et ve gerekirse kopyala
                 CheckAndCopyZapret2FilesIfNeeded();
@@ -5390,7 +5398,7 @@ try {{
                 // Cache'den hızlı kontrol yap
                 CheckZapret2RemoveButtonVisibilityFromCache();
             }
-            else if (TabControl.SelectedIndex == 4) // GoodbyeDPI sekmesi
+            else if (TabControl.SelectedItem == tabGoodbyeDPI) // GoodbyeDPI sekmesi
             {
                 // GoodbyeDPI sekmesi açıldığında dosyaları kontrol et ve gerekirse kopyala
                 CheckAndCopyGoodbyeDPIFilesIfNeeded();
@@ -5407,7 +5415,7 @@ try {{
                 // Cache'den hızlı kontrol yap
                 CheckGoodbyeDPIRemoveButtonVisibilityFromCache();
             }
-            else if (TabControl.SelectedIndex == 6) // Gelişmiş sekmesi
+            else if (TabControl.SelectedItem == tabAdvanced) // Gelişmiş sekmesi
             {
                 // Gelişmiş sekmesi için pencere boyutunu ayarla (yeni butonlar için artırıldı)
                 // Önceki animasyonları durdur ve doğrudan boyut ayarla
@@ -5428,6 +5436,13 @@ try {{
                     // Cache boşsa asenkron olarak kontrol et
                     _ = Task.Run(async () => await CheckAllServicesAsync());
                 }
+            }
+            else if (TabControl.SelectedItem == tabTun) // TUN (sing-box) sekmesi
+            {
+                this.BeginAnimation(HeightProperty, null);
+                AnimateWindowHeight(_tunHeight, TimeSpan.FromMilliseconds(400));
+                this.Width = 680;
+                UpdateTunStatus();
             }
             else // Ana Sayfa sekmesi
             {
@@ -14739,7 +14754,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             try
             {
-                bool isZapretOrGoodbyeDPITab = (TabControl.SelectedIndex == 2 || TabControl.SelectedIndex == 3 || TabControl.SelectedIndex == 4); // Zapret = 2, Zapret2 = 3, GoodbyeDPI = 4
+                bool isZapretOrGoodbyeDPITab = (TabControl.SelectedItem == tabZapret || TabControl.SelectedItem == tabZapret2 || TabControl.SelectedItem == tabGoodbyeDPI); // Zapret = 2, Zapret2 = 3, GoodbyeDPI = 4
 
                 if (!isZapretOrGoodbyeDPITab)
                 {
@@ -14773,17 +14788,15 @@ echo Hizmet kurulum işlemi tamamlandı.
             try
             {
                 var allHelpButtons = new[] { btnHelpMainPage, btnHelpByeDPI, btnHelpZapret, btnHelpZapret2, btnHelpGoodbyeDPI, btnHelpDiscord, btnHelpAdvanced };
-                var activeButton = TabControl.SelectedIndex switch
-                {
-                    0 => btnHelpMainPage,
-                    1 => btnHelpByeDPI,
-                    2 => btnHelpZapret,
-                    3 => btnHelpZapret2,
-                    4 => btnHelpGoodbyeDPI,
-                    5 => btnHelpDiscord,
-                    6 => btnHelpAdvanced,
-                    _ => btnHelpMainPage
-                };
+                System.Windows.Controls.Button? activeButton =
+                    TabControl.SelectedItem == tabByeDPI ? btnHelpByeDPI :
+                    TabControl.SelectedItem == tabZapret ? btnHelpZapret :
+                    TabControl.SelectedItem == tabZapret2 ? btnHelpZapret2 :
+                    TabControl.SelectedItem == tabGoodbyeDPI ? btnHelpGoodbyeDPI :
+                    TabControl.SelectedItem == tabRepair ? btnHelpDiscord :
+                    TabControl.SelectedItem == tabAdvanced ? btnHelpAdvanced :
+                    TabControl.SelectedItem == tabTun ? null :
+                    btnHelpMainPage;
 
                 foreach (var btn in allHelpButtons)
                 {
@@ -16464,7 +16477,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         "chkZapretUseHostlist",
                         "chkZapretEditHostlist",
                         "chkZapret2UseHostlist",
-                        "chkZapret2EditHostlist"
+                        "chkZapret2EditHostlist",
+                        "chkTunRoblox"
                     };
                     
                     // Discord durum göstergelerini de güncelle
@@ -16900,6 +16914,17 @@ echo Hizmet kurulum işlemi tamamlandı.
                     {
                         File.AppendAllText(logPath, $"2. {service} hizmeti kaldırılırken hata: {ex.Message}\n");
                     }
+                }
+
+                // 2.9. TUN (sing-box) görevini kaldır
+                try
+                {
+                    await Task.Run(() => RemoveTun());
+                    File.AppendAllText(logPath, "2.9. TUN (sing-box) görevi kaldırıldı.\n");
+                }
+                catch (Exception ex)
+                {
+                    File.AppendAllText(logPath, $"2.9. TUN kaldırma hatası: {ex.Message}\n");
                 }
 
                 // 3. WireSock'u kaldır

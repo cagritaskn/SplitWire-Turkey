@@ -6,7 +6,8 @@
         "goodbyedpi": "GoodbyeDPI",
         "repair": "Repair",
         "advanced": "Advanced",
-        "zapret2": "Zapret2"
+        "zapret2": "Zapret2",
+        "tun": "TUN"
     },
     "buttons": {
         "standard_install": "WS Standard Installation",
@@ -37,7 +38,9 @@
         "close": "Close",
         "start": "Start",
         "zapret2_auto": "Zapret2 Automatic Installation",
-        "remove_zapret2": "Remove Zapret2"
+        "remove_zapret2": "Remove Zapret2",
+        "tun_install": "Install TUN Service",
+        "tun_remove": "Remove TUN Service"
     },
     "combobox_items": {
         "fast": "Fast",
@@ -111,7 +114,13 @@
         "tooltip_remove_all_services": "Removes all services installed with SplitWire-Turkey.",
         "tooltip_reset_dns_doh": "Resets DNS and DoH changes made with SplitWire-Turkey. DNS settings are set to Automatic(DHCP).",
         "tooltip_uninstall_splitwire": "Removes services installed with SplitWire-Turkey, reverts changes, and uninstalls the program from your system.",
-        "tooltip_discord_remove": "Removes the relevant application."
+        "tooltip_discord_remove": "Removes the relevant application.",
+        "tun_description": "Routes blocked Discord connections through a virtual network adapter (sing-box). It does not change DNS or proxy settings and does not inject a DLL into Discord; other programs are not affected.",
+        "tun_roblox": "Also cover Roblox connections",
+        "tooltip_tun_install": "Installs a sing-box TUN adapter that covers only Discord (optionally Roblox) addresses and starts it at boot. Poisoned DNS answers are fixed with DoH and the TLS handshake is fragmented to bypass DPI.",
+        "tun_status_running": "Status: TUN is running",
+        "tun_status_installed_stopped": "Status: TUN is installed but not running",
+        "tun_status_not_installed": "Status: TUN is not installed"
     },
     "messages": {
         "update_available": "A new version of SplitWire-Turkey is available.\n\nCurrent version: {0}\nNew version: {1}\n\nClick Yes to go to the download page.",
@@ -384,7 +393,10 @@
         "zapret2_source_folder_not_found": "Zapret2 source folder not found: {0}",
         "windivert_files_missing_kaspersky2": "Critical WinDivert files are missing, so Zapret2 installation cannot be performed. The issue may be related to Kaspersky AV. Visit the Github page for detailed information.",
         "windivert_files_missing_operation_kaspersky2": "Critical WinDivert files are missing, so Zapret2 operation cannot be performed. The issue may be related to Kaspersky AV. Visit the Github page for detailed information.",
-        "error": "Error"
+        "error": "Error",
+        "tun_install_success": "The TUN service is installed and the connection to Discord was verified. Restart Discord.",
+        "tun_install_failed": "The TUN service was installed but the connection to Discord could not be verified. See tun.log and sing-box.log in the Logs folder.",
+        "tun_singbox_missing": "sing-box was not found (res\\singbox\\sing-box.exe). Please reinstall the application."
     },
     "about": {
         "title": "About - SplitWire-Turkey",

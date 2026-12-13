@@ -1,0 +1,1 @@
+sing-box 1.14.9 (https://github.com/SagerNet/sing-box/releases/tag/v1.14.9), windows-amd64. GPL-3.0-or-later, unmodified upstream binary; source: https://github.com/SagerNet/sing-box

@@ -6,7 +6,8 @@
         "goodbyedpi": "GoodbyeDPI",
         "repair": "Reparar",
         "advanced": "Avanzado",
-        "zapret2": "Zapret2"
+        "zapret2": "Zapret2",
+        "tun": "TUN"
     },
     "buttons": {
         "standard_install": "Instalación Estándar WS",
@@ -37,7 +38,9 @@
         "close": "Cerrar",
         "start": "Iniciar",
         "zapret2_auto": "Instalación Automática Zapret2",
-        "remove_zapret2": "Eliminar Zapret2"
+        "remove_zapret2": "Eliminar Zapret2",
+        "tun_install": "Instalar servicio TUN",
+        "tun_remove": "Quitar servicio TUN"
     },
     "combobox_items": {
         "fast": "Rápido",
@@ -111,7 +114,13 @@
         "tooltip_remove_all_services": "Elimina todos los servicios instalados con SplitWire-Turkey.",
         "tooltip_reset_dns_doh": "Restablece los cambios DNS y DoH realizados con SplitWire-Turkey. La configuración DNS se establece en Automático(DHCP).",
         "tooltip_uninstall_splitwire": "Elimina los servicios instalados con SplitWire-Turkey, revierte los cambios y desinstala el programa de su sistema.",
-        "tooltip_discord_remove": "Elimina la aplicación relevante."
+        "tooltip_discord_remove": "Elimina la aplicación relevante.",
+        "tun_description": "Envía las conexiones bloqueadas de Discord a través de un adaptador de red virtual (sing-box). No cambia la configuración de DNS ni de proxy y no inyecta una DLL en Discord; los demás programas no se ven afectados.",
+        "tun_roblox": "Incluir también las conexiones de Roblox",
+        "tooltip_tun_install": "Instala un adaptador TUN de sing-box que solo cubre las direcciones de Discord (opcionalmente Roblox) y lo inicia al arrancar. Las respuestas DNS envenenadas se corrigen con DoH y el saludo TLS se fragmenta para evitar el DPI.",
+        "tun_status_running": "Estado: TUN en ejecución",
+        "tun_status_installed_stopped": "Estado: TUN instalado pero detenido",
+        "tun_status_not_installed": "Estado: TUN no instalado"
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",
@@ -384,7 +393,10 @@
         "zapret2_source_folder_not_found": "Carpeta fuente de Zapret2 no encontrada: {0}",
         "windivert_files_missing_kaspersky2": "Faltan archivos críticos de WinDivert, por lo que la instalación de Zapret2 no puede ser realizada. El problema puede estar relacionado con Kaspersky AV. Visite la página de Github para información detallada.",
         "windivert_files_missing_operation_kaspersky2": "Faltan archivos críticos de WinDivert, por lo que la operación de Zapret2 no puede ser realizada. El problema puede estar relacionado con Kaspersky AV. Visite la página de Github para información detallada.",
-        "error": "Error"
+        "error": "Error",
+        "tun_install_success": "El servicio TUN está instalado y se verificó la conexión con Discord. Reinicie Discord.",
+        "tun_install_failed": "El servicio TUN se instaló, pero no se pudo verificar la conexión con Discord. Consulte tun.log y sing-box.log en la carpeta Logs.",
+        "tun_singbox_missing": "No se encontró sing-box (res\\singbox\\sing-box.exe). Vuelva a instalar la aplicación."
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",

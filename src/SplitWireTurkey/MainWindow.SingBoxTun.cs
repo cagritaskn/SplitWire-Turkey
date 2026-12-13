@@ -1,0 +1,337 @@
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Net;
+using System.Net.Security;
+using System.Net.Sockets;
+using System.Text.Json;
+using System.Threading.Tasks;
+using System.Windows;
+
+namespace SplitWireTurkey
+{
+    /// <summary>
+    /// "TUN" yöntemi: sing-box ile sanal bir ağ bağdaştırıcısı açılır ve SADECE Discord'un (isteğe
+    /// bağlı Roblox'un) IP aralıkları ile İSS'nin DNS engel sayfası IP'leri bu bağdaştırıcıya
+    /// yönlendirilir. Bağdaştırıcıya düşen bağlantıların TLS SNI'si okunur, alan adı DoH ile
+    /// gerçek IP'ye çözülür ve TLS ClientHello kayıtlara bölünerek (tls_record_fragment) gönderilir.
+    /// Böylece:
+    ///  - sistem DNS'i değiştirilmez (zehirli DNS cevabı TUN içinde düzeltilir),
+    ///  - sistem proxy'si ve Discord'a DLL eklenmesi gerekmez,
+    ///  - diğer tüm trafik (tarayıcılar, oyunlar, VPN'ler) hiç etkilenmez.
+    /// Türk Telekom'da Discord masaüstü uygulamasıyla test edildi.
+    /// </summary>
+    public partial class MainWindow
+    {
+        private const string TunTaskName = "SplitWire-Turkey TUN";
+        private double _tunHeight = 560;
+
+        // Türk Telekom'un engelli alan adları için döndürdüğü IP. Diğer İSS'lerin engel IP'leri
+        // kurulum sırasında sistem DNS'i sorgulanarak bulunur (bkz. DetectDnsBlockIps).
+        private static readonly string[] KnownDnsBlockIps = { "195.175.254.2" };
+
+        // Discord'un Cloudflare üzerindeki adresleri (discord.com, gateway, cdn, media).
+        private static readonly string[] DiscordRanges = { "162.159.128.0/17" };
+
+        // Roblox'un kendi ağı (AS22697): roblox.com API'leri ve oyun sunucuları.
+        private static readonly string[] RobloxRanges = { "128.116.0.0/16" };
+
+        private static string GetTunDirectory()
+        {
+            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SplitWire-Turkey", "SingBox");
+            Directory.CreateDirectory(dir);
+            return dir;
+        }
+
+        private static string GetSingBoxExePath() =>
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "singbox", "sing-box.exe");
+
+        private string GetTunLogPath() => Path.Combine(GetAppDataLogsDirectory(), "tun.log");
+
+        private void TunLog(string message) =>
+            AppendLogSafe(GetTunLogPath(), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n");
+
+        /// <summary>
+        /// Sistem DNS'inin engelli alan adları için döndürdüğü "engel sayfası" IP'lerini bulur.
+        /// Discord adları Cloudflare'in 162.159.0.0/16 bloğu dışında bir yere çözülüyorsa o IP
+        /// DNS engelidir.
+        /// </summary>
+        internal static List<string> DetectDnsBlockIps()
+        {
+            var result = new List<string>(KnownDnsBlockIps);
+            foreach (var host in new[] { "discord.com", "gateway.discord.gg", "discordapp.com" })
+            {
+                try
+                {
+                    foreach (var ip in Dns.GetHostAddresses(host).Where(a => a.AddressFamily == AddressFamily.InterNetwork))
+                    {
+                        var b = ip.GetAddressBytes();
+                        var isCloudflare = b[0] == 162 && b[1] == 159;
+                        var isPrivateOrLocal = b[0] == 127 || b[0] == 10 || b[0] == 0 || (b[0] == 192 && b[1] == 168);
+                        if (!isCloudflare && !isPrivateOrLocal && !result.Contains(ip.ToString()))
+                            result.Add(ip.ToString());
+                    }
+                }
+                catch
+                {
+                    // çözülemeyen ad: engel IP'si bulunamadı, bilinenlerle devam
+                }
+            }
+            return result;
+        }
+
+        internal static string BuildSingBoxTunConfig(IEnumerable<string> dnsBlockIps, bool includeRoblox, string logPath)
+        {
+            var routes = new List<string>(DiscordRanges);
+            if (includeRoblox) routes.AddRange(RobloxRanges);
+            routes.AddRange(dnsBlockIps.Select(ip => ip + "/32"));
+
+            var config = new Dictionary<string, object>
+            {
+                ["log"] = new Dictionary<string, object> { ["level"] = "warn", ["output"] = logPath, ["timestamp"] = true },
+                ["dns"] = new Dictionary<string, object>
+                {
+                    ["servers"] = new object[]
+                    {
+                        new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-cf", ["server"] = "1.1.1.1" },
+                        new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-google", ["server"] = "8.8.8.8" }
+                    },
+                    ["final"] = "doh-cf"
+                },
+                ["inbounds"] = new object[]
+                {
+                    new Dictionary<string, object>
+                    {
+                        ["type"] = "tun",
+                        ["tag"] = "tun-in",
+                        ["interface_name"] = "SplitWire-TUN",
+                        ["address"] = new[] { "172.19.0.1/30" },
+                        ["mtu"] = 1400,
+                        ["auto_route"] = true,
+                        ["strict_route"] = false,
+                        ["route_address"] = routes.ToArray(),
+                        ["stack"] = "gvisor"
+                    }
+                },
+                ["outbounds"] = new object[]
+                {
+                    new Dictionary<string, object> { ["type"] = "direct", ["tag"] = "direct" }
+                },
+                ["route"] = new Dictionary<string, object>
+                {
+                    ["auto_detect_interface"] = true,
+                    ["default_domain_resolver"] = "doh-cf",
+                    ["rules"] = new object[]
+                    {
+                        new Dictionary<string, object> { ["action"] = "sniff" },
+                        new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["action"] = "resolve", ["server"] = "doh-cf", ["strategy"] = "ipv4_only" },
+                        new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["network"] = new[] { "tcp" }, ["action"] = "route", ["outbound"] = "direct", ["tls_record_fragment"] = true }
+                    },
+                    ["final"] = "direct"
+                }
+            };
+            return JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
+        }
+
+        private static (int ExitCode, string Output) RunHidden(string file, string args, int timeoutMs = 30000)
+        {
+            var psi = new ProcessStartInfo(file, args)
+            {
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true,
+                RedirectStandardError = true
+            };
+            using var p = Process.Start(psi)!;
+            var outTask = p.StandardOutput.ReadToEndAsync();
+            var errTask = p.StandardError.ReadToEndAsync();
+            if (!p.WaitForExit(timeoutMs))
+            {
+                try { p.Kill(true); } catch { }
+                return (-1, "timeout");
+            }
+            return (p.ExitCode, (outTask.Result + "\n" + errTask.Result).Trim());
+        }
+
+        internal static bool IsTunTaskInstalled() => RunHidden("schtasks.exe", $"/Query /TN \"{TunTaskName}\"").ExitCode == 0;
+
+        internal static bool IsSingBoxRunning() => Process.GetProcessesByName("sing-box").Length > 0;
+
+        private static void StopSingBox()
+        {
+            RunHidden("schtasks.exe", $"/End /TN \"{TunTaskName}\"");
+            foreach (var p in Process.GetProcessesByName("sing-box"))
+            {
+                try { p.Kill(true); p.WaitForExit(5000); } catch { }
+            }
+        }
+
+        /// <summary>TLS el sıkışması tamamlanabiliyorsa true (DPI SNI'ye göre kesiyorsa false).</summary>
+        internal static async Task<bool> CanReachTlsAsync(string host, int timeoutMs = 8000)
+        {
+            try
+            {
+                using var tcp = new TcpClient(AddressFamily.InterNetwork);
+                var connect = tcp.ConnectAsync(host, 443);
+                if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect || !tcp.Connected) return false;
+                using var ssl = new SslStream(tcp.GetStream(), false, (_, _, _, _) => true);
+                var auth = ssl.AuthenticateAsClientAsync(host);
+                if (await Task.WhenAny(auth, Task.Delay(timeoutMs)) != auth) return false;
+                await auth;
+                return ssl.IsAuthenticated;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        private void UpdateTunTexts()
+        {
+            try
+            {
+                btnTunInstall.Content = LanguageManager.GetText("buttons", "tun_install");
+                btnTunRemove.Content = LanguageManager.GetText("buttons", "tun_remove");
+                txtTunDescription.Text = LanguageManager.GetText("ui_texts", "tun_description");
+                txtTunRoblox.Text = LanguageManager.GetText("ui_texts", "tun_roblox");
+                tooltipTunInstall.Content = LanguageManager.GetText("ui_texts", "tooltip_tun_install");
+                UpdateTunStatus();
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"TUN metinleri güncellenemedi: {ex.Message}");
+            }
+        }
+
+        private void UpdateTunStatus()
+        {
+            try
+            {
+                var installed = IsTunTaskInstalled();
+                var running = IsSingBoxRunning();
+                lblTunStatus.Text = installed && running
+                    ? LanguageManager.GetText("ui_texts", "tun_status_running")
+                    : installed
+                        ? LanguageManager.GetText("ui_texts", "tun_status_installed_stopped")
+                        : LanguageManager.GetText("ui_texts", "tun_status_not_installed");
+                btnTunRemove.Visibility = installed || running ? Visibility.Visible : Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"TUN durumu okunamadı: {ex.Message}");
+            }
+        }
+
+        private async void BtnTunInstall_Click(object sender, RoutedEventArgs e)
+        {
+            var exe = GetSingBoxExePath();
+            if (!File.Exists(exe))
+            {
+                TunLog($"HATA: sing-box bulunamadı: {exe}");
+                System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "tun_singbox_missing"),
+                    LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                return;
+            }
+
+            var includeRoblox = chkTunRoblox.IsChecked == true;
+            ShowLoading(true);
+            try
+            {
+                var logsDir = GetAppDataLogsDirectory();
+                var ok = await InstallTunCoreAsync(exe, includeRoblox, logsDir, TunLog);
+
+                System.Windows.MessageBox.Show(
+                    LanguageManager.GetText("messages", ok ? "tun_install_success" : "tun_install_failed"),
+                    LanguageManager.GetText("messages", ok ? "success" : "error"),
+                    MessageBoxButton.OK, ok ? MessageBoxImage.Information : MessageBoxImage.Warning);
+            }
+            catch (Exception ex)
+            {
+                TunLog($"HATA: {ex}");
+                System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "tun_install_failed"),
+                    LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+            finally
+            {
+                ShowLoading(false);
+                UpdateTunStatus();
+            }
+        }
+
+        /// <summary>TUN kurulumunun arayüzden bağımsız kısmı (testlerden de çağrılabilir).</summary>
+        internal static Task<bool> InstallTunCoreAsync(string exe, bool includeRoblox, string logsDir, Action<string> log) => Task.Run(async () =>
+        {
+            log("TUN kurulumu başlatıldı.");
+            StopSingBox();
+
+            var dir = GetTunDirectory();
+            var configPath = Path.Combine(dir, "config.json");
+            var singBoxLog = Path.Combine(logsDir, "sing-box.log");
+            var blockIps = DetectDnsBlockIps();
+            log($"DNS engel IP'leri: {string.Join(", ", blockIps)}; Roblox: {includeRoblox}");
+            File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog));
+
+            var check = RunHidden(exe, $"check -c \"{configPath}\"");
+            if (check.ExitCode != 0)
+            {
+                log($"HATA: yapılandırma geçersiz: {check.Output}");
+                return false;
+            }
+
+            // Açılışta SYSTEM olarak başlayan görev (sing-box bir Windows hizmeti gibi davranamıyor).
+            var tr = $"\\\"{exe}\\\" run -c \\\"{configPath}\\\" -D \\\"{dir}\\\"";
+            var create = RunHidden("schtasks.exe", $"/Create /TN \"{TunTaskName}\" /SC ONSTART /RU SYSTEM /RL HIGHEST /F /TR \"{tr}\"");
+            log($"Görev oluşturma: {create.ExitCode} {create.Output}");
+            if (create.ExitCode != 0) return false;
+
+            // Pil ve "en fazla 72 saat çalış" sınırlarını kaldır, çökerse yeniden başlat.
+            var settings = RunHidden("powershell.exe", "-NoProfile -Command \"$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0 -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1); " +
+                $"Set-ScheduledTask -TaskName '{TunTaskName}' -Settings $s | Out-Null\"", 60000);
+            log($"Görev ayarları: {settings.ExitCode}");
+
+            var run = RunHidden("schtasks.exe", $"/Run /TN \"{TunTaskName}\"");
+            log($"Görev başlatma: {run.ExitCode} {run.Output}");
+
+            for (int i = 0; i < 10 && !IsSingBoxRunning(); i++) await Task.Delay(1000);
+            if (!IsSingBoxRunning())
+            {
+                log("HATA: sing-box başlamadı. sing-box.log dosyasına bakın.");
+                return false;
+            }
+
+            await Task.Delay(3000);
+            var reachable = await CanReachTlsAsync("discord.com");
+            log($"discord.com TLS testi: {(reachable ? "başarılı" : "başarısız")}");
+            return reachable;
+        });
+
+        private async void BtnTunRemove_Click(object sender, RoutedEventArgs e)
+        {
+            ShowLoading(true);
+            try
+            {
+                await Task.Run(() => RemoveTun());
+            }
+            finally
+            {
+                ShowLoading(false);
+                UpdateTunStatus();
+            }
+        }
+
+        /// <summary>Görevi siler ve sing-box'ı durdurur. Kaldırma/temizlik akışlarından da çağrılır.</summary>
+        internal static void RemoveTunCore(Action<string> log)
+        {
+            StopSingBox();
+            var del = RunHidden("schtasks.exe", $"/Delete /TN \"{TunTaskName}\" /F");
+            log($"TUN kaldırıldı (görev silme: {del.ExitCode}).");
+        }
+
+        internal void RemoveTun()
+        {
+            RemoveTunCore(TunLog);
+        }
+    }
+}
