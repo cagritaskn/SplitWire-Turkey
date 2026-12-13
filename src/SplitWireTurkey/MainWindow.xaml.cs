@@ -473,9 +473,11 @@ namespace SplitWireTurkey
                 localAppDataRun.Text = $" {LocalAppDataSplitWirePath} ";
             
             // Switch'lerin varsayılan durumlarını ayarla
-            if (chkGoodbyeDPIUseBlacklist != null && chkGoodbyeDPIUseBlacklist.IsChecked != true)
+            // #155: kurulumda kapatılan "Blacklist kullan" yeniden açılışta kapalı kalmalı.
+            var useBlacklist = ReadSavedGoodbyeDPIUseBlacklist();
+            if (chkGoodbyeDPIUseBlacklist != null && chkGoodbyeDPIUseBlacklist.IsChecked != useBlacklist)
             {
-                chkGoodbyeDPIUseBlacklist.IsChecked = true;
+                chkGoodbyeDPIUseBlacklist.IsChecked = useBlacklist;
             }
             
             if (chkByeDPIBrowserTunneling != null && chkByeDPIBrowserTunneling.IsChecked != true)
@@ -14979,6 +14981,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 if (success)
                 {
                     File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Hizmet kurulumu başarıyla tamamlandı!\n");
+                    SaveGoodbyeDPIInstalledState();
                     System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "goodbyedpi_service_install_success"), 
                         LanguageManager.GetText("messages", "success"), MessageBoxButton.OK, MessageBoxImage.Information);
                     
@@ -15365,7 +15368,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                     
                     if (cmbGoodbyeDPIPresets.Items.Count > 0)
                     {
-                        cmbGoodbyeDPIPresets.SelectedIndex = 0;
+                        SelectSavedGoodbyeDPIPreset();
                     }
                 }
                 else
@@ -15379,7 +15382,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                     
                     if (cmbGoodbyeDPIPresets.Items.Count > 0)
                     {
-                        cmbGoodbyeDPIPresets.SelectedIndex = 0;
+                        SelectSavedGoodbyeDPIPreset();
                     }
                 }
             }

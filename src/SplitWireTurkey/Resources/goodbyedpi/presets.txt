@@ -16,10 +16,10 @@ Alternatif 14:-5 --set-ttl 4
 Alternatif 15:-6 --set-ttl 4
 Alternatif 16:-7 --set-ttl 4
 Alternatif 17:-8 --set-ttl 4
-Alternatif 14:-5 --set-ttl 7
-Alternatif 15:-6 --set-ttl 7
-Alternatif 16:-7 --set-ttl 7
-Alternatif 17:-8 --set-ttl 7
 Alternatif 18:-9 --set-ttl 3
 Alternatif 19:-9 --set-ttl 4
 Alternatif 20:-9 --set-ttl 7
+Alternatif 21:-5 --set-ttl 7
+Alternatif 22:-6 --set-ttl 7
+Alternatif 23:-7 --set-ttl 7
+Alternatif 24:-8 --set-ttl 7

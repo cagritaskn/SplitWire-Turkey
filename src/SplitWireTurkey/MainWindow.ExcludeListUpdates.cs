@@ -54,6 +54,49 @@ namespace SplitWireTurkey
             }
         }
 
+        /// <summary>
+        /// GoodbyeDPI presets.txt'de "Alternatif 14..17" adları iki kez geçiyordu (--set-ttl 4 ve 7).
+        /// Ada göre arama ilk satırı bulduğu için ikinci gruptakiler hiç seçilemiyordu. Tekrarlanan
+        /// adlı satırlar sona taşınır ve sıradaki boş "Alternatif N" adını alır (paketli dosyadaki
+        /// 21-24 ile aynı sonuç). Tekrar yoksa dosyaya dokunulmaz.
+        /// </summary>
+        internal static bool FixDuplicateGoodbyeDPIPresetNames(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return false;
+                var text = File.ReadAllText(path);
+                var newline = text.Contains("\r\n") ? "\r\n" : "\n";
+                var trailing = text.EndsWith("\n");
+                var lines = text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.None).ToList();
+                if (trailing && lines.Count > 0 && lines[^1].Length == 0) lines.RemoveAt(lines.Count - 1);
+
+                var seen = new HashSet<string>(StringComparer.Ordinal);
+                var keep = new List<string>();
+                var moved = new List<string>();
+                var maxAlt = 0;
+                foreach (var line in lines)
+                {
+                    var colon = line.IndexOf(':');
+                    if (colon <= 0) { keep.Add(line); continue; }
+                    var name = line.Substring(0, colon);
+                    if (name.StartsWith("Alternatif ") && int.TryParse(name.Substring(11), out var n)) maxAlt = Math.Max(maxAlt, n);
+                    if (seen.Add(name)) keep.Add(line);
+                    else moved.Add(line.Substring(colon));
+                }
+                if (moved.Count == 0) return false;
+
+                foreach (var rest in moved) keep.Add($"Alternatif {++maxAlt}{rest}");
+                File.WriteAllText(path, string.Join(newline, keep) + (trailing ? newline : ""));
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"GoodbyeDPI hazır ayarları düzeltilemedi ({path}): {ex.Message}");
+                return false;
+            }
+        }
+
         private void UpdateExcludeListsForExistingUsers()
         {
             try
@@ -64,6 +107,7 @@ namespace SplitWireTurkey
                     AddMissingExcludeDomains(Path.Combine(dir, "splitwire-exclude.txt"));
                     AddMissingExcludeDomains(Path.Combine(dir, "splitwire-exclude.backup.txt"));
                 }
+                FixDuplicateGoodbyeDPIPresetNames(Path.Combine(root, "GoodbyeDPI", "presets.txt"));
             }
             catch (Exception ex)
             {
