@@ -6089,7 +6089,7 @@ try {{
 
                         // depend= NDISRD: ProxiFyre'nin kendi Topshelf kurulumunun da ayarladığı bağımlılık
                         // (Windows Packet Filter sürücüsü) - önyükleme sırasında doğru sırada başlaması için.
-                        var createResult = ExecuteCommand("sc", $"create ProxiFyreService binPath= \"{proxifyrePath}\" start= auto depend= NDISRD DisplayName= \"ProxiFyre\"");
+                        var createResult = ExecuteCommand("sc", $"create ProxiFyreService binPath= \"\\\"{proxifyrePath}\\\"\" start= auto depend= NDISRD DisplayName= \"ProxiFyre\"");
                         File.AppendAllText(logPath, $"ProxiFyreService oluşturma sonucu: {createResult}\n");
 
                         if (createResult != 0)
