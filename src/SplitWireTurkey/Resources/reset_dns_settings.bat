@@ -18,7 +18,7 @@ if %errorLevel% neq 0 (
     echo ERROR: This script requires administrator privileges!
     echo Please run the script as administrator.
     echo.
-    pause
+    rem No pause: the uninstaller runs this hidden and would wait forever (#95).
     exit /b 1
 )
 
