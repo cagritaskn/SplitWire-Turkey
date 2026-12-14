@@ -3599,6 +3599,13 @@ namespace SplitWireTurkey
                 // Drover dosyalarını temizle
                 File.AppendAllText(logPath, "Discord klasöründeki drover dosyaları temizleniyor...\n");
                 await CleanupDroverFilesAsync();
+
+                // TUN (sing-box) açılış görevi de bir atlatma yöntemidir: kaldırılmazsa trafik yönlendirmesi sürer
+                if (await Task.Run(() => IsTunTaskInstalled()))
+                {
+                    File.AppendAllText(logPath, "TUN (sing-box) görevi kaldırılıyor...\n");
+                    await Task.Run(() => RemoveTunCore(m => File.AppendAllText(logPath, m + "\n")));
+                }
                 
                 // WireSockRefresh görevini kaldır
                 File.AppendAllText(logPath, "WireSockRefresh Task Scheduler görevi kaldırılıyor...\n");
@@ -3621,6 +3628,7 @@ namespace SplitWireTurkey
                 
                 // Hizmet listesini güncelle
                 await RefreshServiceStatusesAsync();
+                UpdateTunStatus();
             }
             finally
             {
