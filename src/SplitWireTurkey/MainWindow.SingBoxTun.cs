@@ -36,8 +36,11 @@ namespace SplitWireTurkey
         // Discord'un Cloudflare üzerindeki adresleri (discord.com, gateway, cdn, media).
         private static readonly string[] DiscordRanges = { "162.159.128.0/17" };
 
-        // Roblox'un kendi ağı (AS22697): roblox.com API'leri ve oyun sunucuları.
-        private static readonly string[] RobloxRanges = { "128.116.0.0/16" };
+        // Roblox fakeip ile kapsanır (#226): *.roblox.com adları bu aralıktan sahte bir adrese
+        // çözülür ve yalnızca bu bağlantılar TUN'a girer. Roblox'un IP bloğunu (128.116.0.0/16)
+        // yönlendirmek oyun sunucularının UDP trafiğini de kullanıcı modundaki TUN yığınından
+        // geçiriyor, gecikme ekliyordu. Oyun sunucularına IP ile bağlanıldığı için artık doğrudan gider.
+        internal const string FakeIpRange = "198.18.0.0/15";
 
         private static string GetTunDirectory()
         {
@@ -89,7 +92,9 @@ namespace SplitWireTurkey
             "discord.dev", "discord.new", "discord.gift", "discordstatus.com", "dis.gd", "discord.co"
         };
 
-        private static readonly string[] RobloxDomains = { "roblox.com", "rbxcdn.com", "rbx.com", "robloxlabs.com" };
+        // Yalnızca engellenen adlar. rbxcdn.com (Akamai) Türkiye'de engelli değil; DoH ile çözmek İSS'nin
+        // yerel önbelleği yerine yurt dışındaki bir CDN düğümüne gönderiyordu (14 Ara 2026 ölçümü, TT).
+        internal static readonly string[] RobloxDomains = { "roblox.com", "robloxlabs.com" };
 
         /// <summary>
         /// Kapsam bilerek dar tutulur: yalnızca Discord (ve isteğe bağlı Roblox) alan adları DoH ile
@@ -102,27 +107,35 @@ namespace SplitWireTurkey
         internal static string BuildSingBoxTunConfig(IEnumerable<string> dnsBlockIps, bool includeRoblox, string logPath, string strategy = "record", string dohServer = "1.1.1.1")
         {
             var routes = new List<string>(DiscordRanges);
-            if (includeRoblox) routes.AddRange(RobloxRanges);
+            if (includeRoblox) routes.Add(FakeIpRange);
             routes.AddRange(dnsBlockIps.Select(ip => ip + "/32"));
 
             var domains = new List<string>(DiscordDomains);
             if (includeRoblox) domains.AddRange(RobloxDomains);
             var targets = domains.ToArray();
 
+            var dnsServers = new List<object>
+            {
+                new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-cf", ["server"] = dohServer },
+                new Dictionary<string, object> { ["type"] = "local", ["tag"] = "system" }
+            };
+            var dnsRules = new List<object>();
+            if (includeRoblox)
+            {
+                dnsServers.Add(new Dictionary<string, object> { ["type"] = "fakeip", ["tag"] = "fakeip", ["inet4_range"] = FakeIpRange });
+                dnsRules.Add(new Dictionary<string, object> { ["domain_suffix"] = RobloxDomains, ["query_type"] = new[] { "A" }, ["server"] = "fakeip" });
+                // Roblox'un AAAA kaydı yok; İSS'nin sahte IPv6 cevabı TUN'u atlatmasın diye boş cevap.
+                dnsRules.Add(new Dictionary<string, object> { ["domain_suffix"] = RobloxDomains, ["query_type"] = new[] { "AAAA" }, ["action"] = "predefined", ["rcode"] = "NOERROR" });
+            }
+            dnsRules.Add(new Dictionary<string, object> { ["domain_suffix"] = targets, ["server"] = "doh-cf" });
+
             var config = new Dictionary<string, object>
             {
                 ["log"] = new Dictionary<string, object> { ["level"] = "warn", ["output"] = logPath, ["timestamp"] = true },
                 ["dns"] = new Dictionary<string, object>
                 {
-                    ["servers"] = new object[]
-                    {
-                        new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-cf", ["server"] = dohServer },
-                        new Dictionary<string, object> { ["type"] = "local", ["tag"] = "system" }
-                    },
-                    ["rules"] = new object[]
-                    {
-                        new Dictionary<string, object> { ["domain_suffix"] = targets, ["server"] = "doh-cf" }
-                    },
+                    ["servers"] = dnsServers.ToArray(),
+                    ["rules"] = dnsRules.ToArray(),
                     ["final"] = "system"
                 },
                 ["inbounds"] = new object[]
@@ -245,6 +258,8 @@ namespace SplitWireTurkey
             {
                 try { p.Kill(true); p.WaitForExit(5000); } catch { }
             }
+            // Roblox adları için önbellekte kalan sahte (fakeip) adresler TUN kapandıktan sonra kullanılmasın.
+            try { RunHidden("ipconfig.exe", "/flushdns", 10000); } catch { }
         }
 
         /// <summary>TLS el sıkışması tamamlanabiliyorsa true (DPI SNI'ye göre kesiyorsa false).</summary>

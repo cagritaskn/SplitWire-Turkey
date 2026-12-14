@@ -152,10 +152,13 @@ namespace SplitWireTurkey
         internal static Task<HostDiagnosis> DiagnoseHostAsync(string host) =>
             DiagnoseHostAsync(host, IsDiscordCloudflareIp, IsFakeDiscordIpv6);
 
-        /// <summary>Roblox'un adresleri 128.116.0.0/16 bloğunda (Roblox AS22697).</summary>
+        /// <summary>
+        /// Roblox'un adresleri 128.116.0.0/16 bloğunda (Roblox AS22697). TUN yöntemi Roblox adlarını
+        /// 198.18.0.0/15 aralığından sahte (fakeip) adreslere çözer; bu adresler de TUN'a gittiği için doğrudur.
+        /// </summary>
         internal static bool IsRobloxIp(string ip) =>
             IPAddress.TryParse(ip, out var a) && a.AddressFamily == AddressFamily.InterNetwork &&
-            a.GetAddressBytes() is var b && b[0] == 128 && b[1] == 116;
+            a.GetAddressBytes() is var b && ((b[0] == 128 && b[1] == 116) || (b[0] == 198 && (b[1] & 0xFE) == 18));
 
         /// <summary>Roblox'un web/API adlarının AAAA kaydı yok; her IPv6 cevabı İSS'nin engel sayfasıdır.</summary>
         internal static bool IsFakeRobloxIpv6(string ip) =>
