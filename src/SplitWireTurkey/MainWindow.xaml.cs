@@ -190,16 +190,56 @@ namespace SplitWireTurkey
         /// </summary>
         private void ShowUpdateNotification(string latestVersion)
         {
+            if (string.Equals(ReadSkippedUpdateVersion(), latestVersion, StringComparison.OrdinalIgnoreCase))
+            {
+                WriteUpdateLog($"{latestVersion} sürümü için bildirim kullanıcı isteğiyle gösterilmiyor");
+                return;
+            }
             WriteUpdateLog($"Güncelleme bildirimi gösteriliyor: Mevcut={GetApplicationVersion()}, Yeni={latestVersion}");
-            
-            var result = System.Windows.MessageBox.Show(
-                LanguageManager.GetText("messages", "update_available").Replace("{0}", GetApplicationVersion()).Replace("{1}", latestVersion),
-                LanguageManager.GetText("messages", "update_title"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Information
-            );
 
-            if (result == MessageBoxResult.Yes)
+            // Kendi penceremiz: MessageBox'a "bir daha gösterme" kutusu eklenemiyor.
+            var dialog = new System.Windows.Window
+            {
+                Title = LanguageManager.GetText("messages", "update_title"),
+                Owner = this,
+                WindowStartupLocation = WindowStartupLocation.CenterOwner,
+                SizeToContent = SizeToContent.WidthAndHeight,
+                ResizeMode = ResizeMode.NoResize,
+                ShowInTaskbar = false,
+                Background = this.Background,
+                Foreground = this.Foreground,
+                FontFamily = this.FontFamily
+            };
+            var panel = new System.Windows.Controls.StackPanel { Margin = new Thickness(16), Width = 380 };
+            panel.Children.Add(new System.Windows.Controls.TextBlock
+            {
+                Text = LanguageManager.GetText("messages", "update_available").Replace("{0}", GetApplicationVersion()).Replace("{1}", latestVersion),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 12)
+            });
+            var skip = new System.Windows.Controls.CheckBox
+            {
+                Content = LanguageManager.GetText("messages", "update_skip_version"),
+                Foreground = this.Foreground,
+                Margin = new Thickness(0, 0, 0, 14)
+            };
+            panel.Children.Add(skip);
+            var buttons = new System.Windows.Controls.StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal, HorizontalAlignment = System.Windows.HorizontalAlignment.Right };
+            var yes = new System.Windows.Controls.Button { Content = LanguageManager.GetText("buttons", "yes"), MinWidth = 90, IsDefault = true, Margin = new Thickness(0, 0, 8, 0) };
+            var no = new System.Windows.Controls.Button { Content = LanguageManager.GetText("buttons", "no"), MinWidth = 90, IsCancel = true };
+            yes.Click += (_, _) => dialog.DialogResult = true;
+            buttons.Children.Add(yes);
+            buttons.Children.Add(no);
+            panel.Children.Add(buttons);
+            dialog.Content = panel;
+
+            var open = dialog.ShowDialog() == true;
+            if (skip.IsChecked == true)
+            {
+                WriteSkippedUpdateVersion(latestVersion);
+                WriteUpdateLog($"Kullanıcı {latestVersion} sürümü için bildirimi kapattı");
+            }
+            if (open)
             {
                 WriteUpdateLog("Kullanıcı güncelleme sayfasını açmayı seçti");
                 OpenGitHubReleasesPage();
@@ -208,6 +248,26 @@ namespace SplitWireTurkey
             {
                 WriteUpdateLog("Kullanıcı güncelleme sayfasını açmayı reddetti");
             }
+        }
+
+        private static string? ReadSkippedUpdateVersion()
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(@"Software\SplitWire-Turkey");
+                return key?.GetValue("SkippedUpdateVersion") as string;
+            }
+            catch { return null; }
+        }
+
+        private static void WriteSkippedUpdateVersion(string version)
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.CreateSubKey(@"Software\SplitWire-Turkey");
+                key.SetValue("SkippedUpdateVersion", version);
+            }
+            catch { }
         }
 
         /// <summary>

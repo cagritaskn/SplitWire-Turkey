@@ -46,7 +46,9 @@
         "service_start": "Iniciar",
         "cancel": "Cancelar",
         "goodbyedpi_auto": "Instalación automática de GoodbyeDPI",
-        "quick_switch": "Cambiar"
+        "quick_switch": "Cambiar",
+        "yes": "Sí",
+        "no": "No"
     },
     "combobox_items": {
         "fast": "Rápido",
@@ -133,8 +135,8 @@
         "tooltip_zapret_auto_hostlist": "Si está activado, Zapret aplica la evasión solo a los dominios realmente bloqueados. winws detecta los dominios cuyas conexiones fallan varias veces y los añade a la lista, por lo que un sitio bloqueado puede fallar en los primeros intentos y luego abrirse. Los demás sitios no se ven afectados.",
         "profile_title": "Perfil",
         "profile_name_prompt": "¿Con qué nombre desea guardar estos parámetros? (p. ej. Casa, Escuela, Datos móviles)",
-        "tooltip_profile_save": "Guarda los parámetros del cuadro como un perfil con nombre. Los perfiles aparecen en la lista con ✎; en otras redes selecciónelo y aplíquelo con «Instalar servicio con preajuste».",
-        "tooltip_profile_delete": "Elimina el perfil ✎ seleccionado (los preajustes incluidos no se pueden eliminar).",
+        "tooltip_profile_save": "Guarda los parámetros del cuadro como un perfil con nombre. Los perfiles aparecen en la lista después de los preajustes; en otras redes selecciónelo y aplíquelo con «Instalar servicio con preajuste».",
+        "tooltip_profile_delete": "Elimina el perfil seleccionado (los ajustes predefinidos no se pueden eliminar).",
         "tooltip_service_toggle": "Detiene o vuelve a iniciar el servicio temporalmente sin quitarlo (p. ej. para abrir sitios corporativos o universitarios). Tras reiniciar el equipo, el servicio vuelve a iniciarse automáticamente.",
         "service_stopped": "Detenido",
         "warp_plus_key": "Clave WARP+ (opcional):",
@@ -439,7 +441,10 @@
         "dns_poisoned_not_fixed": "Se aplicó la configuración de DNS, pero los nombres de Discord siguen resolviéndose a una dirección falsa. Su red puede estar redirigiendo también las consultas DNS. Cambie el método DNS en la pestaña Avanzado e inténtelo de nuevo, o use el método TUN.",
         "tun_install_title": "Instalación de TUN",
         "confirm_tun_install": "Se instalará TUN. Antes de la instalación se eliminarán los demás métodos de evasión (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) y se cerrará Discord. ¿Desea continuar?",
-        "quick_switch_failed": "No se pudo cambiar a '{0}'. Se restauró el ajuste anterior; consulte el registro para más detalles."
+        "quick_switch_failed": "No se pudo cambiar a '{0}'. Se restauró el ajuste anterior; consulte el registro para más detalles.",
+        "tun_confirm_dns_reset": "La configuración DNS y DoH de Windows volverá a automático (DHCP). TUN resuelve los nombres de Discord y Roblox con su propio DNS cifrado; un DNS configurado manualmente (p. ej. 1.1.1.1, 8.8.8.8) puede hacer que los navegadores eviten TUN.",
+        "tun_confirm_dnscrypt_remove": "Se eliminará el servicio DnsCrypt-Proxy instalado (no es necesario con TUN).",
+        "update_skip_version": "No volver a avisar de esta versión"
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",

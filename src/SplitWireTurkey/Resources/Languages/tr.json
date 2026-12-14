@@ -46,7 +46,9 @@
         "service_start": "Başlat",
         "cancel": "İptal",
         "goodbyedpi_auto": "GoodbyeDPI Otomatik Kurulum",
-        "quick_switch": "Geçiş Yap"
+        "quick_switch": "Geçiş Yap",
+        "yes": "Evet",
+        "no": "Hayır"
     },
     "combobox_items": {
         "fast": "Hızlı",
@@ -133,8 +135,8 @@
         "tooltip_zapret_auto_hostlist": "Açıkken Zapret atlatmayı yalnızca gerçekten engellenen alan adlarına uygular. winws bağlantısı birkaç kez başarısız olan alan adlarını kendisi tespit edip listeye ekler; bu yüzden engellenen bir site ilk birkaç denemede açılmayabilir, sonrasında açılır. Diğer siteler hiç etkilenmez.",
         "profile_title": "Profil",
         "profile_name_prompt": "Bu parametreleri hangi isimle kaydetmek istiyorsunuz? (ör. Ev, Okul, Mobil veri)",
-        "tooltip_profile_save": "Kutudaki parametreleri isimli bir profil olarak kaydeder. Profiller listede ✎ ile görünür; farklı ağlarda tek seçimle geçiş yapıp 'Önayarlı Hizmet Kur' ile uygulayabilirsiniz.",
-        "tooltip_profile_delete": "Seçili ✎ profili siler (hazır ayarlar silinemez).",
+        "tooltip_profile_save": "Kutudaki parametreleri isimli bir profil olarak kaydeder. Profiller listede hazır ayarlardan sonra görünür; farklı ağlarda tek seçimle geçiş yapıp 'Önayarlı Hizmet Kur' ile uygulayabilirsiniz.",
+        "tooltip_profile_delete": "Seçili profili siler (hazır ayarlar silinemez).",
         "tooltip_service_toggle": "Hizmeti kaldırmadan geçici olarak durdurur veya yeniden başlatır (ör. kurum/üniversite sitelerine girerken). Bilgisayar yeniden başladığında hizmet otomatik olarak tekrar çalışır.",
         "service_stopped": "Durduruldu",
         "warp_plus_key": "WARP+ anahtarı (isteğe bağlı):",
@@ -439,7 +441,10 @@
         "dns_poisoned_not_fixed": "DNS ayarları uygulandı ancak Discord adları hâlâ sahte adrese çözülüyor. Ağınız DNS sorgularını da yönlendiriyor olabilir. Gelişmiş sekmesinde DNS Yöntemi'ni değiştirip tekrar deneyin ya da TUN yöntemini kullanın.",
         "tun_install_title": "TUN Kurulumu",
         "confirm_tun_install": "TUN kurulacak. Kurulumdan önce diğer aşım yöntemleri (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) kaldırılacak ve Discord kapatılacak. Devam etmek istiyor musunuz?",
-        "quick_switch_failed": "'{0}' ayarına geçilemedi. Önceki ayar geri yüklendi; ayrıntılar için günlüğe bakın."
+        "quick_switch_failed": "'{0}' ayarına geçilemedi. Önceki ayar geri yüklendi; ayrıntılar için günlüğe bakın.",
+        "tun_confirm_dns_reset": "Windows DNS ve DoH ayarları otomatiğe (DHCP) döndürülecek. TUN, Discord ve Roblox adlarını kendi şifreli DNS'iyle çözer; elle girilmiş bir DNS (ör. 1.1.1.1, 8.8.8.8) tarayıcıların TUN'u atlamasına yol açabilir.",
+        "tun_confirm_dnscrypt_remove": "Kurulu DnsCrypt-Proxy hizmeti kaldırılacak (TUN ile gerekmiyor).",
+        "update_skip_version": "Bu sürümü bir daha bildirme"
     },
     "about": {
         "title": "Hakkında - SplitWire-Turkey",

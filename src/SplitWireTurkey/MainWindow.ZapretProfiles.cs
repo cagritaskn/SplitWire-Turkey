@@ -28,7 +28,9 @@ namespace SplitWireTurkey
     /// </summary>
     public partial class MainWindow
     {
-        internal const string UserProfilePrefix = "✎ ";
+        // Kullanıcı profilleri adlarında simge olmadan, hazır ayarlardan sonra listelenir; hazır ayar mı
+        // profil mi olduğu listedeki sırasından anlaşılır (bkz. IsSelectedUserProfile).
+        internal const string UserProfilePrefix = "";
 
         internal static string GetZapretProfilesPath(string engine)
         {
@@ -71,7 +73,7 @@ namespace SplitWireTurkey
         {
             if (string.IsNullOrWhiteSpace(name)) return string.Empty;
             var cleaned = new string(name.Where(c => c != ':' && !char.IsControl(c)).ToArray()).Trim();
-            foreach (var prefix in new[] { UserProfilePrefix.Trim(), "★" })
+            foreach (var prefix in new[] { "✎", "★" })
             {
                 if (cleaned.StartsWith(prefix))
                     cleaned = cleaned.Substring(prefix.Length).Trim();
@@ -97,6 +99,14 @@ namespace SplitWireTurkey
             UpdateProfileDeleteButton(engine);
         }
 
+        /// <summary>Profiller listenin sonunda olduğundan seçili öğe son N öğeden biriyse profildir.</summary>
+        private static bool IsSelectedUserProfile(string engine, ComboBox combo)
+        {
+            if (combo.SelectedIndex < 0) return false;
+            var count = ReadZapretProfiles(GetZapretProfilesPath(engine)).Count;
+            return count > 0 && combo.SelectedIndex >= combo.Items.Count - count;
+        }
+
         private (List<string> presets, ComboBox combo, TextBox paramsBox, Button deleteButton) GetProfileControls(string engine)
         {
             return engine == "zapret2"
@@ -110,7 +120,7 @@ namespace SplitWireTurkey
             {
                 var (_, combo, _, deleteButton) = GetProfileControls(engine);
                 if (deleteButton == null) return;
-                deleteButton.IsEnabled = combo.SelectedItem is string s && s.StartsWith(UserProfilePrefix);
+                deleteButton.IsEnabled = IsSelectedUserProfile(engine, combo);
             }
             catch { }
         }
@@ -174,8 +184,8 @@ namespace SplitWireTurkey
             try
             {
                 var (_, combo, _, _) = GetProfileControls(engine);
-                if (!(combo.SelectedItem is string selected) || !selected.StartsWith(UserProfilePrefix)) return;
-                var name = selected.Substring(UserProfilePrefix.Length);
+                if (!(combo.SelectedItem is string selected) || !IsSelectedUserProfile(engine, combo)) return;
+                var name = selected;
 
                 var confirm = System.Windows.MessageBox.Show(
                     LanguageManager.GetText("messages", "profile_delete_confirm").Replace("{0}", name),

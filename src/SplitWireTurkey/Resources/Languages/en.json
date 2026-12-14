@@ -46,7 +46,9 @@
         "service_start": "Start",
         "cancel": "Cancel",
         "goodbyedpi_auto": "GoodbyeDPI Automatic Setup",
-        "quick_switch": "Switch"
+        "quick_switch": "Switch",
+        "yes": "Yes",
+        "no": "No"
     },
     "combobox_items": {
         "fast": "Fast",
@@ -133,8 +135,8 @@
         "tooltip_zapret_auto_hostlist": "When on, Zapret applies the bypass only to domains that are actually blocked. winws detects domains whose connections fail several times and adds them to the list, so a blocked site may fail on the first few attempts and then open. Other sites are not affected at all.",
         "profile_title": "Profile",
         "profile_name_prompt": "Which name should these parameters be saved under? (e.g. Home, School, Mobile data)",
-        "tooltip_profile_save": "Saves the parameters in the box as a named profile. Profiles appear in the list with ✎; on different networks pick one and apply it with 'Install Preset Service'.",
-        "tooltip_profile_delete": "Deletes the selected ✎ profile (built-in presets cannot be deleted).",
+        "tooltip_profile_save": "Saves the parameters in the box as a named profile. Profiles are listed after the presets; switch between networks with one selection and apply with 'Install Preset Service'.",
+        "tooltip_profile_delete": "Deletes the selected profile (presets cannot be deleted).",
         "tooltip_service_toggle": "Temporarily stops or restarts the service without removing it (e.g. to open corporate/university sites). The service starts again automatically after a restart.",
         "service_stopped": "Stopped",
         "warp_plus_key": "WARP+ key (optional):",
@@ -439,7 +441,10 @@
         "dns_poisoned_not_fixed": "DNS settings were applied, but Discord names still resolve to a fake address. Your network may be redirecting DNS queries as well. Change the DNS method in the Advanced tab and try again, or use the TUN method.",
         "tun_install_title": "TUN Setup",
         "confirm_tun_install": "TUN will be installed. Before setup, the other bypass methods (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) will be removed and Discord will be closed. Do you want to continue?",
-        "quick_switch_failed": "Could not switch to '{0}'. The previous preset was restored; see the log for details."
+        "quick_switch_failed": "Could not switch to '{0}'. The previous preset was restored; see the log for details.",
+        "tun_confirm_dns_reset": "Windows DNS and DoH settings will be set back to automatic (DHCP). TUN resolves Discord and Roblox names with its own encrypted DNS; a manually set DNS (e.g. 1.1.1.1, 8.8.8.8) can make browsers bypass TUN.",
+        "tun_confirm_dnscrypt_remove": "The installed DnsCrypt-Proxy service will be removed (not needed with TUN).",
+        "update_skip_version": "Don't notify me about this version again"
     },
     "about": {
         "title": "About - SplitWire-Turkey",

@@ -425,6 +425,29 @@ namespace SplitWireTurkey
         /// <summary>Tüm sekmelerde aynı pencere genişliği. 8 sekme başlığı ~736 birim tutuyor; 680'de alt kenarda yatay kaydırma çubuğu çıkıyordu.</summary>
         internal const double MainWindowWidth = 780;
 
+        /// <summary>Fiziksel bir bağdaştırıcıda elle girilmiş DNS ya da DoH ayarı var mı?</summary>
+        internal static bool HasCustomDnsOrDoh()
+        {
+            try
+            {
+                foreach (var nic in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (nic.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Ethernet &&
+                        nic.NetworkInterfaceType != System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211) continue;
+                    var guid = nic.Id;
+                    foreach (var stack in new[] { "Tcpip", "Tcpip6" })
+                    {
+                        using var k = Microsoft.Win32.Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{stack}\Parameters\Interfaces\{guid}");
+                        if (k?.GetValue("NameServer") is string ns && ns.Trim().Length > 0) return true;
+                    }
+                    using var doh = Microsoft.Win32.Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\Dnscache\InterfaceSpecificParameters\{guid}\DohInterfaceSettings");
+                    if (doh != null && doh.SubKeyCount > 0) return true;
+                }
+            }
+            catch { }
+            return false;
+        }
+
         private async void BtnTunInstall_Click(object sender, RoutedEventArgs e)
         {
             var exe = GetSingBoxExePath();
@@ -439,7 +462,18 @@ namespace SplitWireTurkey
             // Diğer yöntemlerin kurulumlarıyla aynı kural: önce onay, sonra ortak temizlik (WireSock,
             // GoodbyeDPI, Zapret, Zapret2, ByeDPI, ProxiFyre, Drover kaldırılır, Discord kapatılır).
             // Aksi halde TUN ile başka bir yöntem aynı Discord bağlantısını ikinci kez işler.
-            if (System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "confirm_tun_install"),
+            // TUN Discord/Roblox adlarını kendi şifreli DNS'iyle çözer; Windows'ta 1.1.1.1/8.8.8.8 gibi
+            // şifreli DNS destekleyen bir sunucu ayarlıysa Chrome/Edge otomatik olarak onun DoH'una geçip
+            // TUN'u atlıyor (roblox.com açılmıyor). Bu yüzden DNS/DoH otomatiğe (DHCP) döndürülür ve
+            // artık gerekmeyen dnscrypt-proxy kaldırılır. Uyarı yalnızca gerçekten değişecek şeyleri sayar.
+            var dnsCustom = HasCustomDnsOrDoh();
+            var dnscryptInstalled = IsServiceInstalled("dnscrypt-proxy");
+            var confirm = LanguageManager.GetText("messages", "confirm_tun_install");
+            var extra = new List<string>();
+            if (dnsCustom) extra.Add(LanguageManager.GetText("messages", "tun_confirm_dns_reset"));
+            if (dnscryptInstalled) extra.Add(LanguageManager.GetText("messages", "tun_confirm_dnscrypt_remove"));
+            if (extra.Count > 0) confirm += "\n\n" + string.Join("\n", extra.Select(x => "• " + x));
+            if (System.Windows.MessageBox.Show(confirm,
                     LanguageManager.GetText("messages", "tun_install_title"),
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
@@ -451,6 +485,23 @@ namespace SplitWireTurkey
                 TunLog("Kurulum öncesi temizlik (diğer yöntemler kaldırılıyor)...");
                 var cleaned = await PerformPreSetupCleanupAsync();
                 TunLog($"Kurulum öncesi temizlik: {(cleaned ? "tamam" : "hata (devam ediliyor)")}");
+
+                if (dnscryptInstalled)
+                {
+                    await Task.Run(() =>
+                    {
+                        RunHidden("sc.exe", "stop dnscrypt-proxy", 15000);
+                        var dnscryptExe = Path.Combine(GetLocalAppDataDnscryptProxyPath(), "dnscrypt-proxy.exe");
+                        if (File.Exists(dnscryptExe)) RunHidden(dnscryptExe, "-service uninstall", 20000);
+                        if (IsServiceInstalled("dnscrypt-proxy")) RunHidden("sc.exe", "delete dnscrypt-proxy", 15000);
+                    });
+                    TunLog($"dnscrypt-proxy kaldırıldı: {!IsServiceInstalled("dnscrypt-proxy")}");
+                }
+                if (dnsCustom || dnscryptInstalled)
+                {
+                    var reset = await ResetModernDNSSettingsAsync();
+                    TunLog($"DNS ve DoH otomatiğe (DHCP) döndürüldü: {reset}");
+                }
 
                 var logsDir = GetAppDataLogsDirectory();
                 ProgressStep("tun_install");
