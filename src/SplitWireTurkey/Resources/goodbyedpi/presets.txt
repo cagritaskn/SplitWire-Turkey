@@ -1,9 +1,9 @@
-Standart:-5 --set-ttl 5 --dns-addr 1.1.1.1 --dns-port 53 --dnsv6-addr 2606:4700:4700::1111 --dnsv6-port 53
+Standart:-5 --set-ttl 5 --dns-addr 9.9.9.10 --dns-port 9953 --dnsv6-addr 2620:fe::10 --dnsv6-port 9953
 Alternatif:--set-ttl 3
 Alternatif 2:-5
-Alternatif 3:--set-ttl 3 --dns-addr 1.1.1.1 --dns-port 53 --dnsv6-addr 2606:4700:4700::1111 --dnsv6-port 53
-Alternatif 4:-5 --dns-addr 1.1.1.1 --dns-port 53 --dnsv6-addr 2606:4700:4700::1111 --dnsv6-port 53
-Alternatif 5:-9 --dns-addr 1.1.1.1 --dns-port 53 --dnsv6-addr 2606:4700:4700::1111 --dnsv6-port 53
+Alternatif 3:--set-ttl 3 --dns-addr 9.9.9.10 --dns-port 9953 --dnsv6-addr 2620:fe::10 --dnsv6-port 9953
+Alternatif 4:-5 --dns-addr 9.9.9.10 --dns-port 9953 --dnsv6-addr 2620:fe::10 --dnsv6-port 9953
+Alternatif 5:-9 --dns-addr 9.9.9.10 --dns-port 9953 --dnsv6-addr 2620:fe::10 --dnsv6-port 9953
 Alternatif 6:-9
 Alternatif 7:-6
 Alternatif 8:-7

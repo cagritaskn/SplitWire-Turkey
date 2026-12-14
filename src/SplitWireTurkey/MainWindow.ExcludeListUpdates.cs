@@ -108,6 +108,7 @@ namespace SplitWireTurkey
                     AddMissingExcludeDomains(Path.Combine(dir, "splitwire-exclude.backup.txt"));
                 }
                 FixDuplicateGoodbyeDPIPresetNames(Path.Combine(root, "GoodbyeDPI", "presets.txt"));
+                FixGoodbyeDPIDnsForExistingUsers(Path.Combine(root, "GoodbyeDPI"));
             }
             catch (Exception ex)
             {
