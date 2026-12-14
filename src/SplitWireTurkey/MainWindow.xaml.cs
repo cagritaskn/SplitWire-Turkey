@@ -15420,8 +15420,16 @@ echo Hizmet kurulum işlemi tamamlandı.
                     {
                         if (line.Contains(":"))
                         {
-                            var presetName = line.Split(':')[0];
-                            cmbGoodbyeDPIPresets.Items.Add(new ComboBoxItem { Content = presetName });
+                            var colon = line.IndexOf(':');
+                            var presetName = line.Substring(0, colon);
+                            var presetArgs = line.Substring(colon + 1).Trim();
+                            var presetItem = new ComboBoxItem { Content = presetName };
+                            if (presetArgs.Length > 0)
+                            {
+                                // Hangi argümanların kullanıldığını göster (hangi hazır ayarın denendiğini ayırt etmek için)
+                                presetItem.ToolTip = presetArgs;
+                            }
+                            cmbGoodbyeDPIPresets.Items.Add(presetItem);
                         }
                     }
                     
