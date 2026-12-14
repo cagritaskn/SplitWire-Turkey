@@ -14,6 +14,26 @@ namespace SplitWireTurkey
         private const int ProxiFyreAncestorDangerousMask =
             0x00010000 | 0x00000040 | 0x00040000 | 0x00080000 | 0x10000000 | 0x40000000;
 
+        /// <summary>
+        /// Encoding of Windows console tools (sc, net, netsh, cmd, powershell, schtasks, icacls) when
+        /// their output is redirected: the OEM code page (857 on Turkish Windows). Reading it as UTF-8
+        /// garbled non-ASCII text in the logs ("baŸlatld" instead of "başlatıldı").
+        /// </summary>
+        internal static readonly System.Text.Encoding ConsoleToolEncoding = CreateConsoleToolEncoding();
+
+        private static System.Text.Encoding CreateConsoleToolEncoding()
+        {
+            try
+            {
+                System.Text.Encoding.RegisterProvider(System.Text.CodePagesEncodingProvider.Instance);
+                return System.Text.Encoding.GetEncoding(System.Globalization.CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+            }
+            catch
+            {
+                return System.Text.Encoding.UTF8;
+            }
+        }
+
         private const string TrustedInstallerSid = "S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464";
 
         /// <summary>

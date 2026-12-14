@@ -232,6 +232,8 @@ namespace SplitWireTurkey
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,
+                StandardOutputEncoding = ConsoleToolEncoding,
+                StandardErrorEncoding = ConsoleToolEncoding,
                 RedirectStandardError = true
             };
             using var p = Process.Start(psi)!;

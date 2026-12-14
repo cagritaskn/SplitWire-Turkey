@@ -1388,6 +1388,8 @@ namespace SplitWireTurkey
                         UseShellExecute = false,
                         CreateNoWindow = true,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true
                     }
                 };
@@ -4459,6 +4461,8 @@ namespace SplitWireTurkey
                         Arguments = arguments,
                         UseShellExecute = false,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true,
                         CreateNoWindow = true
                     };
@@ -4970,6 +4974,8 @@ try {
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     Verb = "runas" // Yönetici izni ile çalıştır
                 };
@@ -5046,6 +5052,8 @@ try {
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     Verb = "runas"
                 };
@@ -5128,6 +5136,8 @@ try {{
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     Verb = "runas" // Yönetici izni ile çalıştır
                 };
@@ -6850,6 +6860,8 @@ try {{
                     Arguments = arguments,
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     CreateNoWindow = true,
                     Verb = "runas" // Yönetici izni ile çalıştır
@@ -6891,6 +6903,8 @@ try {{
                     Arguments = arguments,
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     CreateNoWindow = true,
                     Verb = "runas" // Yönetici izni ile çalıştır
@@ -7530,6 +7544,8 @@ Write-Host ""DNS settings reset completed""
                     Arguments = $"-ExecutionPolicy Bypass -Command \"{script}\"",
                     UseShellExecute = false,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     CreateNoWindow = true,
                     Verb = "runas" // Yönetici izni ile çalıştır
@@ -7596,6 +7612,7 @@ $results | ConvertTo-Json
                         Arguments = $"-ExecutionPolicy Bypass -Command \"{checkScript}\"",
                         UseShellExecute = false,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
                         CreateNoWindow = true
                     }
                 };
@@ -7631,6 +7648,7 @@ $dohResults | ConvertTo-Json
                         Arguments = $"-ExecutionPolicy Bypass -Command \"{dohCheckScript}\"",
                         UseShellExecute = false,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
                         CreateNoWindow = true
                     }
                 };
@@ -10501,6 +10519,8 @@ Get-DnsClientDohServerAddress
                         WindowStyle = ProcessWindowStyle.Hidden,
                         WorkingDirectory = Path.GetDirectoryName(blockcheckCmdPath),
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true,
                         RedirectStandardInput = true
                     };
@@ -10738,6 +10758,8 @@ Get-DnsClientDohServerAddress
                         CreateNoWindow = true,
                         WorkingDirectory = Path.GetDirectoryName(serviceInstallPath),
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true
                     };
                     
@@ -10896,6 +10918,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         UseShellExecute = false,
                         CreateNoWindow = true,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true
                     };
                     
@@ -10944,6 +10968,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                                 UseShellExecute = false,
                                 CreateNoWindow = true,
                                 RedirectStandardOutput = true,
+                                StandardOutputEncoding = ConsoleToolEncoding,
+                                StandardErrorEncoding = ConsoleToolEncoding,
                                 RedirectStandardError = true
                             };
                             
@@ -11112,6 +11138,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true
                 };
 
@@ -11197,6 +11225,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     WorkingDirectory = Path.GetDirectoryName(serviceInstallScriptPath)
                 };
@@ -11662,6 +11692,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         UseShellExecute = false,
                         CreateNoWindow = true,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true
                     }
                 };
@@ -13081,6 +13113,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         WindowStyle = ProcessWindowStyle.Hidden,
                         WorkingDirectory = Path.GetDirectoryName(blockcheck2CmdPath),
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true,
                         RedirectStandardInput = true
                     };
@@ -13746,6 +13780,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         CreateNoWindow = true,
                         WorkingDirectory = Path.GetDirectoryName(serviceInstallPath),
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true
                     };
                     
@@ -13960,6 +13996,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         UseShellExecute = false,
                         CreateNoWindow = true,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true
                     };
                     
@@ -14008,6 +14046,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                                 UseShellExecute = false,
                                 CreateNoWindow = true,
                                 RedirectStandardOutput = true,
+                                StandardOutputEncoding = ConsoleToolEncoding,
+                                StandardErrorEncoding = ConsoleToolEncoding,
                                 RedirectStandardError = true
                             };
                             
@@ -14221,6 +14261,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true,
                     WorkingDirectory = Path.GetDirectoryName(serviceInstallScriptPath)
                 };
@@ -15706,6 +15748,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     CreateNoWindow = true,
                     WorkingDirectory = localGoodbyeDPIPath,
                     RedirectStandardOutput = true,
+                    StandardOutputEncoding = ConsoleToolEncoding,
+                    StandardErrorEncoding = ConsoleToolEncoding,
                     RedirectStandardError = true
                 };
 
@@ -15862,6 +15906,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                         UseShellExecute = false,
                         CreateNoWindow = true,
                         RedirectStandardOutput = true,
+                        StandardOutputEncoding = ConsoleToolEncoding,
+                        StandardErrorEncoding = ConsoleToolEncoding,
                         RedirectStandardError = true
                     }
                 };
