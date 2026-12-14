@@ -44,7 +44,8 @@
         "discord_connection_test": "Discord Bağlantısını Test Et",
         "service_stop": "Durdur",
         "service_start": "Başlat",
-        "cancel": "İptal"
+        "cancel": "İptal",
+        "goodbyedpi_auto": "GoodbyeDPI Otomatik Kurulum"
     },
     "combobox_items": {
         "fast": "Hızlı",
@@ -89,7 +90,7 @@
         "tooltip_byedpi_split": "ByeDPI ve ProxiFyre kurarak tünelleme yapar. Tarayıcı anahtarı aktif ise tarayıcılar da tünellenir.",
         "tooltip_byedpi_browser_tunneling": "Popüler internet tarayıcıları da tünellenir. (Örn. Chrome, Firefox vb.)",
         "tooltip_byedpi_dll": "ByeDPI ve drover (DLL Hijacking) yöntemi ile yalnızca Discord için ByeDPI tünellemesi kurulur. Tarayıcılar için geçerli değildir.",
-        "tooltip_zapret_auto": "Blockcheck sistemi kullanılarak sistem-ağ konfigürasyonunuz için ideal parametreler bulunup hizmet kurulumu yapılır.",
+        "tooltip_zapret_auto": "Önce hazır ayarlar, gerekirse ağ taraması (blockcheck) ile bulunan ayarlar denenir. Discord ve Roblox'a erişim sağlayan ilk ayar hizmet olarak kurulur. En fazla 30 dakika sürer; bulunamazsa hiçbir şey kurulmaz.",
         "tooltip_scan": "Doğru parametreleri bulurken kullanılacak tarama derinliği.",
         "tooltip_preset": "Önceden belirlenmiş ayarlardan birini seçer.",
         "tooltip_edit_preset": "Seçili hazır ayarın parametreleri üzerinde değişiklik yapar.",
@@ -136,7 +137,8 @@
         "tooltip_service_toggle": "Hizmeti kaldırmadan geçici olarak durdurur veya yeniden başlatır (ör. kurum/üniversite sitelerine girerken). Bilgisayar yeniden başladığında hizmet otomatik olarak tekrar çalışır.",
         "service_stopped": "Durduruldu",
         "warp_plus_key": "WARP+ anahtarı (isteğe bağlı):",
-        "tooltip_warp_plus_key": "1.1.1.1 uygulamasındaki WARP+ lisans anahtarınızı (xxxxxxxx-xxxxxxxx-xxxxxxxx) girerseniz WireSock/WARP kurulumunda yeni profil bu hesaba bağlanır ve ücretsiz yerine WARP+ kullanılır. Bir hesaba en fazla 5 cihaz bağlanabilir. Boş bırakılırsa ücretsiz WARP kullanılır. Anahtar yalnızca bu bilgisayarda saklanır."
+        "tooltip_warp_plus_key": "1.1.1.1 uygulamasındaki WARP+ lisans anahtarınızı (xxxxxxxx-xxxxxxxx-xxxxxxxx) girerseniz WireSock/WARP kurulumunda yeni profil bu hesaba bağlanır ve ücretsiz yerine WARP+ kullanılır. Bir hesaba en fazla 5 cihaz bağlanabilir. Boş bırakılırsa ücretsiz WARP kullanılır. Anahtar yalnızca bu bilgisayarda saklanır.",
+        "tooltip_goodbyedpi_auto": "Hazır ayarlar sırayla denenir; Discord ve Roblox'a erişim sağlayan ilk ayar hizmet olarak kurulur. Bulunamazsa hiçbir şey kurulmaz."
     },
     "messages": {
         "update_available": "SplitWire-Turkey'in yeni sürümü bulundu.\n\nMevcut sürüm: {0}\nYeni sürüm: {1}\n\nİndirme sayfasına gitmek için Evet'e tıklayın.",
@@ -710,5 +712,21 @@
         "remove_text": "TUN'u durdurur ve açılışta başlamasını engeller.",
         "note2": "Not 2: ",
         "note2_text": "Discord açılmazsa Onarım sekmesindeki 'Discord Bağlantısını Test Et' butonunu kullanın ve raporu bizimle paylaşın."
+    },
+    "auto_setup": {
+        "title": "{0} Otomatik Kurulum",
+        "confirm": "{0} Otomatik Kurulum, Discord ve Roblox'a erişim sağlayan ayarı sizin için bulup kalıcı hizmet olarak kurar.\n\n• Önce hazır ayarlar, gerekirse tarama ile bulunan ayarlar tek tek denenir.\n• Her ayar Discord ve Roblox'a gerçekten bağlanarak test edilir.\n• İşlem en fazla 30 dakika sürer.\n• Çalışan bir ayar bulunamazsa hiçbir hizmet kurulmaz ve DNS/DoH ayarlarınız eski haline döndürülür.\n\nDevam edilsin mi?",
+        "status_cleanup": "Diğer yöntemler kaldırılıyor...",
+        "status_precheck": "Bağlantı kontrol ediliyor...",
+        "status_dns": "DNS ayarları uygulanıyor...",
+        "status_trying": "Ayar deneniyor ({0}/{1}):\n{2}",
+        "status_blockcheck": "Ağınız taranıyor...",
+        "status_blockcheck_progress": "Ağınız taranıyor...\nBulunan strateji: {0} (en fazla {1} dk)",
+        "status_restore": "Ayarlar geri alınıyor...",
+        "result_success": "{0} kuruldu.\n\nDiscord ve Roblox'a erişim sağlayan ayar: {1}\n\nHizmet bilgisayar her açıldığında otomatik başlar; SplitWire-Turkey'i kapatabilirsiniz.",
+        "result_none": "Discord ve Roblox'a erişim sağlayan bir {0} ayarı bulunamadı.\n\nHiçbir hizmet kurulmadı, DNS/DoH ayarlarınız kurulumdan önceki haline döndürüldü.\n\nBaşka bir yöntemi (ör. TUN ya da diğer otomatik kurulumlar) deneyebilirsiniz.",
+        "result_error": "{0} otomatik kurulumu sırasında hata oluştu: {1}\n\nHiçbir hizmet bırakılmadı, DNS/DoH ayarlarınız eski haline döndürüldü.",
+        "result_not_blocked": "Discord ve Roblox'a şu anda ek bir ayar olmadan erişilebiliyor. {0} hizmetinin kurulmasına gerek yok.",
+        "result_dns_only": "Discord ve Roblox'a yalnızca DNS ayarıyla erişim sağlandı. {0} hizmetinin kurulmasına gerek kalmadı."
     }
 }

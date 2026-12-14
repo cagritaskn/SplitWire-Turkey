@@ -288,7 +288,7 @@ namespace SplitWireTurkey
         private double _zapret2ManualParamsHeight = 765;
         private double _zapret2UseHostlistHeight = 55;
         private double _zapret2EditHostlistHeight = 140;
-        private double _goodbyeDPIBaseHeight = 550;
+        private double _goodbyeDPIBaseHeight = 645; // +95: Otomatik Kurulum butonu
         private double _goodbyeDPIManualParamsHeight = 80;
         private double _goodbyeDPIUseBlacklistHeight = 55;
         private double _goodbyeDPIEditBlacklistHeight = 120;
@@ -2184,7 +2184,10 @@ namespace SplitWireTurkey
                 // Zapret butonları
                 if (btnZapretAutoInstall != null)
                     btnZapretAutoInstall.Content = LanguageManager.GetText("buttons", "zapret_auto");
-                
+
+                if (btnGoodbyeDPIAutoInstall != null)
+                    btnGoodbyeDPIAutoInstall.Content = LanguageManager.GetText("buttons", "goodbyedpi_auto");
+
                 if (btnZapretCustomService != null)
                     btnZapretCustomService.Content = LanguageManager.GetText("buttons", "preset_service");
                 
@@ -2380,6 +2383,9 @@ namespace SplitWireTurkey
                 // Zapret sekmesi tooltip'leri
                 if (tooltipZapretAuto != null)
                     tooltipZapretAuto.Content = LanguageManager.GetText("ui_texts", "tooltip_zapret_auto");
+
+                if (tooltipGoodbyeDPIAuto != null)
+                    tooltipGoodbyeDPIAuto.Content = LanguageManager.GetText("ui_texts", "tooltip_goodbyedpi_auto");
 
                 if (tooltipScan != null)
                     tooltipScan.Content = LanguageManager.GetText("ui_texts", "tooltip_scan");
@@ -2879,7 +2885,13 @@ namespace SplitWireTurkey
                     tooltipZapretAuto.Background = tooltipBackground;
                     tooltipZapretAuto.Foreground = tooltipForeground;
                 }
-                
+
+                if (tooltipGoodbyeDPIAuto != null)
+                {
+                    tooltipGoodbyeDPIAuto.Background = tooltipBackground;
+                    tooltipGoodbyeDPIAuto.Foreground = tooltipForeground;
+                }
+
                 if (tooltipScan != null)
                 {
                     tooltipScan.Background = tooltipBackground;
@@ -10282,70 +10294,8 @@ Get-DnsClientDohServerAddress
             infoWindow.ShowDialog();
         }
 
-        private async void BtnZapretAutoInstall_Click(object sender, RoutedEventArgs e)
-        {
-            var message = LanguageManager.GetText("messages", "confirm_zapret_auto");
-            
-            // Kaspersky AV tespit edildiyse uyarı ekle
-            var avpProcesses = Process.GetProcessesByName("avp");
-            var avpuiProcesses = Process.GetProcessesByName("avpui");
-              if (avpProcesses.Length > 0 || avpuiProcesses.Length > 0)
-              {
-                  message += LanguageManager.GetText("messages", "kaspersky_av_warning");
-              }
-            
-            var result = System.Windows.MessageBox.Show(
-                message,
-                LanguageManager.GetText("messages", "zapret_auto_install_title"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result == MessageBoxResult.Yes)
-            {
-                ShowLoading(true);
-                
-                try
-                {
-                    var zapretLogPath = GetZapretLogPath();
-                    AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret otomatik kurulum başlatılıyor...\n");
-                    
-                    // Önce hizmetleri durdur ve kaldır
-                    await PerformServiceCleanupForZapret();
-                    
-                    // Dosyalar yoksa kopyala
-                    if (!CheckZapretFilesExist())
-                    {
-                        // Kritik WinDivert dosyaları eksikse kopyalama işlemini başlatma
-                        if (AreCriticalWinDivertFilesMissing())
-                        {
-                            System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "windivert_files_missing_kaspersky"), 
-                                LanguageManager.GetText("messages", "install_error_title"), MessageBoxButton.OK, MessageBoxImage.Warning);
-                            return;
-                        }
-                        
-                        if (!await EnsureZapretFilesExist())
-                        {
-                            return;
-                        }
-                    }
-
-                    // Son olarak Zapret kurulumunu gerçekleştir
-                    await PerformZapretInstallationProcess();
-            }
-            catch (Exception ex)
-            {
-                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "zapret_install_error").Replace("{0}", ex.Message), 
-                        LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-                finally
-                {
-                    ShowLoading(false);
-                    
-                    // Hizmet durumlarını güncelle
-                    CheckAllServices();
-                }
-            }
-        }
+        // Otomatik kurulum: bkz. MainWindow.AutoSetup.cs
+        private void BtnZapretAutoInstall_Click(object sender, RoutedEventArgs e) => _ = RunAutoSetupAsync(AutoEngine.Zapret);
 
         private async Task PerformServiceCleanupForZapret()
         {
@@ -10776,7 +10726,10 @@ Get-DnsClientDohServerAddress
                 var autoHostlistPrep = useAutoHostlist ? "if not exist \"%~dp0splitwire-autohostlist.txt\" type nul > \"%~dp0splitwire-autohostlist.txt\"\r\n" : "";
                 var autoHostlistArg = useAutoHostlist ? " --hostlist-auto=\\\"%~dp0splitwire-autohostlist.txt\\\"" : "";
                 if (useAutoHostlist)
+                {
                     AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Otomatik host listesi etkin.\n");
+                    SeedAutoHostlist(Path.Combine(Path.GetDirectoryName(scriptPath)!, "splitwire-autohostlist.txt"), zapretLogPath);
+                }
 
                 var scriptContent = $@"@echo off
 setlocal enabledelayedexpansion
@@ -12933,70 +12886,8 @@ echo Hizmet kurulum işlemi tamamlandı.
         }
 
 
-        private async void BtnZapret2AutoInstall_Click(object sender, RoutedEventArgs e)
-        {
-            var message = LanguageManager.GetText("messages", "confirm_zapret2_auto");
-            
-            // Kaspersky AV tespit edildiyse uyarı ekle
-            var avpProcesses = Process.GetProcessesByName("avp");
-            var avpuiProcesses = Process.GetProcessesByName("avpui");
-              if (avpProcesses.Length > 0 || avpuiProcesses.Length > 0)
-              {
-                  message += LanguageManager.GetText("messages", "kaspersky_av_warning");
-              }
-            
-            var result = System.Windows.MessageBox.Show(
-                message,
-                LanguageManager.GetText("messages", "zapret2_auto_install_title"),
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question);
-
-            if (result == MessageBoxResult.Yes)
-            {
-                ShowLoading(true);
-                
-                try
-                {
-                    var zapret2LogPath = GetZapret2LogPath();
-                    AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret2 otomatik kurulum başlatılıyor...\n");
-                    
-                    // Önce hizmetleri durdur ve kaldır
-                    await PerformServiceCleanupForZapret2();
-                    
-                    // Dosyalar yoksa kopyala
-                    if (!CheckZapret2FilesExist())
-                    {
-                        // Kritik WinDivert dosyaları eksikse kopyalama işlemini başlatma
-                        if (AreCriticalWinDivertFilesMissing())
-                        {
-                            System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "windivert_files_missing_kaspersky2"), 
-                                LanguageManager.GetText("messages", "install_error_title"), MessageBoxButton.OK, MessageBoxImage.Warning);
-                            return;
-                        }
-                        
-                        if (!await EnsureZapret2FilesExist())
-                        {
-                            return;
-                        }
-                    }
-
-                    // Son olarak Zapret2 kurulumunu gerçekleştir
-                    await PerformZapret2InstallationProcess();
-            }
-            catch (Exception ex)
-            {
-                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "zapret2_install_error").Replace("{0}", ex.Message), 
-                        LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Error);
-                }
-                finally
-                {
-                    ShowLoading(false);
-                    
-                    // Hizmet durumlarını güncelle
-                    CheckAllServices();
-                }
-            }
-        }
+        // Otomatik kurulum: bkz. MainWindow.AutoSetup.cs
+        private void BtnZapret2AutoInstall_Click(object sender, RoutedEventArgs e) => _ = RunAutoSetupAsync(AutoEngine.Zapret2);
 
         private async Task PerformServiceCleanupForZapret2()
         {
@@ -13872,6 +13763,11 @@ echo Hizmet kurulum işlemi tamamlandı.
                     parameters,
                     @"--wf-l3=\S+\s*|--wf-tcp-out=\S+\s*|--wf-udp-out=\S+\s*",
                     "").Trim();
+                // --hostlist-auto listesi boşken winws2 hiçbir alan adına desync uygulamaz; Discord
+                // birkaç kez başarısız olup listeye "öğrenilene" kadar (dakikalarca) çalışmazdı.
+                // Hedef alan adları baştan listeye eklenir, hizmet kurulur kurulmaz çalışır.
+                SeedAutoHostlist(Path.Combine(Path.GetDirectoryName(scriptPath)!, "splitwire-autohostlist.txt"), zapret2LogPath);
+
                 if (Dispatcher.Invoke(() => chkZapret2DiscordOnly.IsChecked == true))
                 {
                     techniqueArgs = ApplyZapret2DiscordOnly(techniqueArgs);

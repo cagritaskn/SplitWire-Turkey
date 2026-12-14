@@ -44,7 +44,8 @@
         "discord_connection_test": "Probar conexión de Discord",
         "service_stop": "Detener",
         "service_start": "Iniciar",
-        "cancel": "Cancelar"
+        "cancel": "Cancelar",
+        "goodbyedpi_auto": "Instalación automática de GoodbyeDPI"
     },
     "combobox_items": {
         "fast": "Rápido",
@@ -89,7 +90,7 @@
         "tooltip_byedpi_split": "Realiza tunelización instalando ByeDPI y ProxiFyre. Si la clave del navegador está activa, los navegadores también se tunelizan.",
         "tooltip_byedpi_browser_tunneling": "Los navegadores de internet populares también se tunelizan. (p. ej. Chrome, Firefox, etc.)",
         "tooltip_byedpi_dll": "La tunelización ByeDPI se instala solo para Discord usando ByeDPI y drover (método DLL Hijacking). No aplicable para navegadores.",
-        "tooltip_zapret_auto": "Se encuentran los parámetros ideales para la configuración de su sistema-red utilizando el sistema Blockcheck y se realiza la instalación del servicio.",
+        "tooltip_zapret_auto": "Primero se prueban los ajustes predefinidos y, si hace falta, los encontrados al analizar la red (blockcheck). El primer ajuste que da acceso a Discord y Roblox se instala como servicio. Dura como máximo 30 minutos; si nada funciona, no se instala nada.",
         "tooltip_scan": "La profundidad de escaneo que se utilizará al encontrar los parámetros correctos.",
         "tooltip_preset": "Selecciona una de las configuraciones predefinidas.",
         "tooltip_edit_preset": "Realiza cambios en los parámetros del ajuste preestablecido seleccionado.",
@@ -136,7 +137,8 @@
         "tooltip_service_toggle": "Detiene o vuelve a iniciar el servicio temporalmente sin quitarlo (p. ej. para abrir sitios corporativos o universitarios). Tras reiniciar el equipo, el servicio vuelve a iniciarse automáticamente.",
         "service_stopped": "Detenido",
         "warp_plus_key": "Clave WARP+ (opcional):",
-        "tooltip_warp_plus_key": "Si introduce su clave de licencia WARP+ de la aplicación 1.1.1.1 (xxxxxxxx-xxxxxxxx-xxxxxxxx), el nuevo perfil creado en la instalación de WireSock/WARP se vincula a esa cuenta y se usa WARP+ en lugar del plan gratuito. Se pueden vincular como máximo 5 dispositivos a una cuenta. Déjelo vacío para usar WARP gratuito. La clave solo se guarda en este equipo."
+        "tooltip_warp_plus_key": "Si introduce su clave de licencia WARP+ de la aplicación 1.1.1.1 (xxxxxxxx-xxxxxxxx-xxxxxxxx), el nuevo perfil creado en la instalación de WireSock/WARP se vincula a esa cuenta y se usa WARP+ en lugar del plan gratuito. Se pueden vincular como máximo 5 dispositivos a una cuenta. Déjelo vacío para usar WARP gratuito. La clave solo se guarda en este equipo.",
+        "tooltip_goodbyedpi_auto": "Se prueban los ajustes uno a uno; el primero que da acceso a Discord y Roblox se instala como servicio. Si ninguno funciona, no se instala nada."
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",
@@ -710,5 +712,21 @@
         "remove_text": "Detiene TUN e impide que se inicie al arrancar.",
         "note2": "Nota 2: ",
         "note2_text": "Si Discord no se abre, use el botón 'Probar conexión de Discord' de la pestaña Reparar y comparta el informe con nosotros."
+    },
+    "auto_setup": {
+        "title": "Instalación automática de {0}",
+        "confirm": "La instalación automática de {0} busca la configuración que da acceso a Discord y Roblox y la instala como servicio permanente.\n\n• Primero se prueban los ajustes predefinidos y, si hace falta, los encontrados al analizar la red.\n• Cada ajuste se prueba conectándose de verdad a Discord y Roblox.\n• El proceso dura como máximo 30 minutos.\n• Si no se encuentra un ajuste que funcione, no se instala ningún servicio y la configuración DNS/DoH se restaura.\n\n¿Continuar?",
+        "status_cleanup": "Eliminando otros métodos...",
+        "status_precheck": "Comprobando la conexión...",
+        "status_dns": "Aplicando la configuración DNS...",
+        "status_trying": "Probando ajuste ({0}/{1}):\n{2}",
+        "status_blockcheck": "Analizando su red...",
+        "status_blockcheck_progress": "Analizando su red...\nEstrategias encontradas: {0} (máx. {1} min)",
+        "status_restore": "Revirtiendo la configuración...",
+        "result_success": "{0} se ha instalado.\n\nAjuste que da acceso a Discord y Roblox: {1}\n\nEl servicio se inicia automáticamente cada vez que se enciende el equipo; puede cerrar SplitWire-Turkey.",
+        "result_none": "No se encontró ningún ajuste de {0} que dé acceso a Discord y Roblox.\n\nNo se instaló ningún servicio y la configuración DNS/DoH se restauró a su estado anterior.\n\nPuede probar otro método (p. ej. TUN u otras configuraciones automáticas).",
+        "result_error": "Se produjo un error durante la instalación automática de {0}: {1}\n\nNo quedó ningún servicio instalado y la configuración DNS/DoH se restauró.",
+        "result_not_blocked": "Discord y Roblox ya son accesibles sin ningún ajuste adicional. No es necesario instalar el servicio {0}.",
+        "result_dns_only": "Discord y Roblox son accesibles solo con la configuración DNS. No es necesario instalar el servicio {0}."
     }
 }

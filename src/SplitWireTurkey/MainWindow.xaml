@@ -1542,10 +1542,33 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                     
+                    <!-- GoodbyeDPI Otomatik Kurulum (bkz. MainWindow.AutoSetup.cs) -->
+                    <StackPanel Grid.Row="0" Orientation="Vertical" Margin="0,10,0,10">
+                        <Button x:Name="btnGoodbyeDPIAutoInstall"
+                                Content="GoodbyeDPI Otomatik Kurulum"
+                                Style="{StaticResource MaterialDesignOutlinedButton}"
+                                Width="300"
+                                Height="50"
+                                FontSize="16"
+                                FontFamily="{StaticResource PoppinsBold}"
+                                Click="BtnGoodbyeDPIAutoInstall_Click"
+                                ToolTipService.InitialShowDelay="1000"
+                                ToolTipService.ShowDuration="5000">
+                            <Button.ToolTip>
+                                <ToolTip x:Name="tooltipGoodbyeDPIAuto"
+                                         FontFamily="Poppins Regular"
+                                         FontSize="12"
+                                         Placement="Mouse"/>
+                            </Button.ToolTip>
+                        </Button>
+                        <Border Height="1" Background="LightGray" Margin="0,20,0,0"/>
+                    </StackPanel>
+                    
                     <!-- Hazır Ayarlar Başlığı -->
-                    <TextBlock x:Name="txtPresetsGoodbyeDPI" Grid.Row="0" 
+                    <TextBlock x:Name="txtPresetsGoodbyeDPI" Grid.Row="1" 
                                Text="Hazır Ayarlar"
                                FontFamily="{StaticResource PoppinsBold}"
                                FontSize="18"
@@ -1554,7 +1577,7 @@
                                Margin="0,0,0,15"/>
                     
                     <!-- Hazır Ayar ve Düzenle Switch Yan Yana -->
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,10" HorizontalAlignment="Center">
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,0,0,10" HorizontalAlignment="Center">
                         <StackPanel Orientation="Horizontal"
                                     ToolTipService.InitialShowDelay="1000"
                                     ToolTipService.ShowDuration="5000">
@@ -1600,7 +1623,7 @@
                     
                     <!-- Parametre TextBox -->
                     <TextBox x:Name="txtGoodbyeDPIParams" 
-                             Grid.Row="2" 
+                             Grid.Row="3" 
                              Height="60"
                              Width="550"
                              MaxWidth="550"
@@ -1612,7 +1635,7 @@
                              Visibility="Collapsed"/>
                     
                     <!-- Blacklist kullan - Ortalanmış -->
-                    <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="0,0,0,10" HorizontalAlignment="Center"
+                    <StackPanel Grid.Row="4" Orientation="Horizontal" Margin="0,0,0,10" HorizontalAlignment="Center"
                                 ToolTipService.InitialShowDelay="1000"
                                 ToolTipService.ShowDuration="5000">
                         <StackPanel.ToolTip>
@@ -1633,7 +1656,7 @@
                     
                     <!-- Blacklisti düzenle - Alt satır, ortalanmış -->
                     <StackPanel x:Name="editBlacklistPanel" 
-                                Grid.Row="4" 
+                                Grid.Row="5" 
                                 Orientation="Horizontal" 
                                 Margin="0,0,0,10" 
                                 HorizontalAlignment="Center"
@@ -1658,7 +1681,7 @@
                     
                     <!-- Blacklist Domainleri TextBox -->
                     <TextBox x:Name="txtGoodbyeDPIBlacklist" 
-                             Grid.Row="5" 
+                             Grid.Row="6" 
                              Height="80"
                              Width="550"
                              MaxWidth="550"
@@ -1671,7 +1694,7 @@
                     
                     <!-- Kaydet Butonu -->
                     <Button x:Name="btnGoodbyeDPISaveBlacklist" 
-                            Grid.Row="6" 
+                            Grid.Row="7" 
                             Content="Kaydet" 
                             Style="{StaticResource MaterialDesignOutlinedButton}"
                             Width="100"
@@ -1690,7 +1713,7 @@
                     </Button>
                     
                     <!-- Hizmet Kur ve Tek Seferlik Butonları -->
-                    <StackPanel Grid.Row="7" 
+                    <StackPanel Grid.Row="8" 
                                 Orientation="Horizontal" 
                                 Margin="0,20,0,20"
                                 HorizontalAlignment="Center">
@@ -1730,7 +1753,7 @@
                     
                     <!-- GoodbyeDPI Kaldır Butonu -->
                     <Button x:Name="btnRemoveGoodbyeDPI" 
-                            Grid.Row="8" 
+                            Grid.Row="9" 
                             Content="GoodbyeDPI'ı Kaldır" 
                             Width="200"
                             HorizontalAlignment="Center"
