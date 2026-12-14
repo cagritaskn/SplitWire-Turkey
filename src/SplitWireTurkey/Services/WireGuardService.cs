@@ -58,6 +58,13 @@ namespace SplitWireTurkey.Services
                     }
                 }
 
+                // #115: WARP+ anahtarı girildiyse yeni cihazı o hesaba bağla (başarısız olursa ücretsiz
+                // hesapla devam edilir ve kullanıcıya nedeni gösterilir).
+                if (registerResult == 0 && !string.IsNullOrWhiteSpace(WarpPlusLicenseKey))
+                {
+                    await ApplyWarpPlusKeyAsync(accountFile, WarpPlusLicenseKey.Trim());
+                }
+
                 // Generate profile
                 var generateResult = await ExecuteCommandAsync(_wgcfPath, "generate");
                 if (registerResult != 0)
@@ -184,6 +191,80 @@ namespace SplitWireTurkey.Services
         // hata mesajına ekleniyor.
         private string _lastCommandOutput = "";
 
+        /// <summary>#115: isteğe bağlı WARP+ lisans anahtarı (boşsa ücretsiz WARP).</summary>
+        public string WarpPlusLicenseKey { get; set; } = "";
+
+        /// <summary>Son WARP+ uygulamasının sonucu: null = denenmedi, true/false = başarılı/başarısız.</summary>
+        public bool? LastWarpPlusResult { get; private set; }
+        public string LastWarpPlusError { get; private set; } = "";
+
+        private static string _maskSecret = "";
+
+        internal static bool IsValidWarpPlusKey(string key) =>
+            !string.IsNullOrWhiteSpace(key) &&
+            System.Text.RegularExpressions.Regex.IsMatch(key.Trim(), "^[A-Za-z0-9]{8}-[A-Za-z0-9]{8}-[A-Za-z0-9]{8}$");
+
+        /// <summary>wgcf-account.toml içindeki license_key satırını değiştirir (yoksa ekler).</summary>
+        internal static string SetLicenseKeyInToml(string toml, string key)
+        {
+            var line = $"license_key = '{key}'";
+            var rx = new System.Text.RegularExpressions.Regex(@"^license_key\s*=.*$", System.Text.RegularExpressions.RegexOptions.Multiline);
+            if (rx.IsMatch(toml)) return rx.Replace(toml, line.Replace("$", "$$"), 1);
+            return toml.TrimEnd('\r', '\n') + "\n" + line + "\n";
+        }
+
+        private async Task ApplyWarpPlusKeyAsync(string accountFile, string key)
+        {
+            LastWarpPlusResult = null;
+            LastWarpPlusError = "";
+            if (!IsValidWarpPlusKey(key))
+            {
+                LastWarpPlusResult = false;
+                LastWarpPlusError = "invalid format";
+                Log("WARP+ anahtarı biçimi geçersiz (beklenen: xxxxxxxx-xxxxxxxx-xxxxxxxx), ücretsiz WARP ile devam ediliyor.");
+                return;
+            }
+            if (!File.Exists(accountFile))
+            {
+                LastWarpPlusResult = false;
+                LastWarpPlusError = "wgcf-account.toml not found";
+                return;
+            }
+
+            var original = await File.ReadAllTextAsync(accountFile);
+            _maskSecret = key;
+            try
+            {
+                await File.WriteAllTextAsync(accountFile, SetLicenseKeyInToml(original, key));
+                var rc = await ExecuteCommandAsync(_wgcfPath, "update");
+                if (rc == 0)
+                {
+                    LastWarpPlusResult = true;
+                    Log("WARP+ anahtarı hesaba bağlandı.");
+                }
+                else
+                {
+                    LastWarpPlusResult = false;
+                    LastWarpPlusError = MaskSecret(LastErrorLine(_lastCommandOutput));
+                    // Hesap dosyasını ücretsiz hesaba geri döndür; profil yine oluşturulabilsin
+                    await File.WriteAllTextAsync(accountFile, original);
+                    Log("WARP+ anahtarı uygulanamadı, ücretsiz WARP ile devam ediliyor: " + LastWarpPlusError);
+                }
+            }
+            catch (Exception ex)
+            {
+                LastWarpPlusResult = false;
+                LastWarpPlusError = ex.Message;
+                try { await File.WriteAllTextAsync(accountFile, original); } catch { }
+            }
+        }
+
+        private static string MaskSecret(string text)
+        {
+            if (string.IsNullOrEmpty(text) || string.IsNullOrEmpty(_maskSecret) || _maskSecret.Length < 8) return text;
+            return text.Replace(_maskSecret, _maskSecret.Substring(0, 4) + "****");
+        }
+
         private static string GetLogPath()
         {
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SplitWire-Turkey", "Logs");
@@ -193,7 +274,7 @@ namespace SplitWireTurkey.Services
 
         private static void Log(string message)
         {
-            try { File.AppendAllText(GetLogPath(), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {message}\n"); } catch { }
+            try { File.AppendAllText(GetLogPath(), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {MaskSecret(message)}\n"); } catch { }
         }
 
         private async Task<int> ExecuteCommandAsync(string command, string arguments)

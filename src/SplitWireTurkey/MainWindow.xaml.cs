@@ -277,7 +277,7 @@ namespace SplitWireTurkey
 
         // Sekme boyut yönetimi için değişkenler
         private double _mainPageBaseHeight = 610;
-        private double _mainPageAdvancedSettingsHeight = 875;
+        private double _mainPageAdvancedSettingsHeight = 920;
         private double _byeDPIHeight = 640;
         private double _discordHeight = 865; // +65: Discord bağlantı testi butonu (#212)
         private double _zapretBaseHeight = 670;
@@ -2049,6 +2049,7 @@ namespace SplitWireTurkey
                 UpdateZapret2DiscordOnlyTexts();
                 UpdateDiscordConnectionTestTexts();
                 UpdateZapretProfileTexts();
+                UpdateWarpPlusTexts();
                 try
                 {
                     txtZapretAutoHostlist.Text = LanguageManager.GetText("ui_texts", "zapret_auto_hostlist");
@@ -4407,7 +4408,7 @@ namespace SplitWireTurkey
                 var includeBrowsers = chkBrowserTunneling.IsChecked == true;
                 File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 3.3.1. Tarayıcı tünelleme: {(includeBrowsers ? "Açık" : "Kapalı")}\n");
                 
-                var success = await _wireGuardService.CreateProfileAsync(null, includeBrowsers);
+                var success = await CreateWireGuardProfileAsync(null, includeBrowsers);
                 
                 if (success)
                 {
@@ -4538,7 +4539,7 @@ namespace SplitWireTurkey
                 var includeBrowsers = chkBrowserTunneling.IsChecked == true;
                 File.AppendAllText(logPath, $"Tarayıcı tünelleme: {(includeBrowsers ? "Açık" : "Kapalı")}\n");
                 
-                var success = await _wireGuardService.CreateProfileAsync(extraFolders, includeBrowsers);
+                var success = await CreateWireGuardProfileAsync(extraFolders, includeBrowsers);
                 if (success)
                 {
                     File.AppendAllText(logPath, "WireGuard profili başarıyla oluşturuldu.\n");
@@ -4616,7 +4617,7 @@ namespace SplitWireTurkey
                 var includeBrowsers = chkBrowserTunneling.IsChecked == true;
                 File.AppendAllText(logPath, $"Tarayıcı tünelleme: {(includeBrowsers ? "Açık" : "Kapalı")}\n");
                 
-                var success = await _wireGuardService.CreateProfileAsync(extraFolders, includeBrowsers);
+                var success = await CreateWireGuardProfileAsync(extraFolders, includeBrowsers);
                 
                 if (success)
                 {
@@ -4702,7 +4703,7 @@ namespace SplitWireTurkey
                 var includeBrowsers = chkBrowserTunneling.IsChecked == true;
                 File.AppendAllText(logPath, $"Tarayıcı tünelleme: {(includeBrowsers ? "Açık" : "Kapalı")}\n");
                 
-                var success = await _wireGuardService.CreateProfileAsync(null, includeBrowsers);
+                var success = await CreateWireGuardProfileAsync(null, includeBrowsers);
                 if (success)
                 {
                     File.AppendAllText(logPath, "WireGuard profili başarıyla oluşturuldu.\n");

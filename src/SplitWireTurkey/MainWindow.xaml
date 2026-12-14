@@ -712,6 +712,20 @@
                         </ListBox>
                     </Border>
                     
+                    <!-- WARP+ anahtarı (#115) -->
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,15"
+                                        ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="12000">
+                                <StackPanel.ToolTip>
+                                    <ToolTip x:Name="tooltipWarpPlusKey" FontFamily="Poppins Regular" FontSize="12" Placement="Mouse"/>
+                                </StackPanel.ToolTip>
+                                <TextBlock x:Name="txtWarpPlusLabel" Text="WARP+ anahtarı (isteğe bağlı):"
+                                           VerticalAlignment="Center" FontWeight="Bold"
+                                           FontFamily="{StaticResource PoppinsRegular}" Margin="0,0,10,0"/>
+                                <TextBox x:Name="txtWarpPlusKey" Width="240" MaxLength="26"
+                                         FontFamily="Consolas" VerticalAlignment="Center"
+                                         Loaded="TxtWarpPlusKey_Loaded" TextChanged="TxtWarpPlusKey_TextChanged"/>
+                            </StackPanel>
+
                     <!-- Advanced Buttons -->
                             <StackPanel Orientation="Horizontal" Margin="0,0,0,20" HorizontalAlignment="Center">
                         <Button x:Name="btnCustomSetup" 

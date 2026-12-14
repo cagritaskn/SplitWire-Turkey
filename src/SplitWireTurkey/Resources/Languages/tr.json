@@ -135,7 +135,9 @@
         "tooltip_profile_save": "Kutudaki parametreleri isimli bir profil olarak kaydeder. Profiller listede ★ ile görünür; farklı ağlarda tek seçimle geçiş yapıp 'Önayarlı Hizmet Kur' ile uygulayabilirsiniz.",
         "tooltip_profile_delete": "Seçili ★ profili siler (hazır ayarlar silinemez).",
         "tooltip_service_toggle": "Hizmeti kaldırmadan geçici olarak durdurur veya yeniden başlatır (ör. kurum/üniversite sitelerine girerken). Bilgisayar yeniden başladığında hizmet otomatik olarak tekrar çalışır.",
-        "service_stopped": "Durduruldu"
+        "service_stopped": "Durduruldu",
+        "warp_plus_key": "WARP+ anahtarı (isteğe bağlı):",
+        "tooltip_warp_plus_key": "1.1.1.1 uygulamasındaki WARP+ lisans anahtarınızı (xxxxxxxx-xxxxxxxx-xxxxxxxx) girerseniz WireSock/WARP kurulumunda yeni profil bu hesaba bağlanır ve ücretsiz yerine WARP+ kullanılır. Bir hesaba en fazla 5 cihaz bağlanabilir. Boş bırakılırsa ücretsiz WARP kullanılır. Anahtar yalnızca bu bilgisayarda saklanır."
     },
     "messages": {
         "update_available": "SplitWire-Turkey'in yeni sürümü bulundu.\n\nMevcut sürüm: {0}\nYeni sürüm: {1}\n\nİndirme sayfasına gitmek için Evet'e tıklayın.",
@@ -417,7 +419,8 @@
         "profile_saved": "'{0}' profili kaydedildi. Uygulamak için listeden seçip hizmeti kurun.",
         "profile_delete_confirm": "'{0}' profili silinsin mi?",
         "profile_error": "Profil işlemi başarısız: {0}",
-        "service_toggle_failed": "'{0}' hizmetinin durumu değiştirilemedi (durum: {1}). Ayrıntılar için günlük dosyasına bakın."
+        "service_toggle_failed": "'{0}' hizmetinin durumu değiştirilemedi (durum: {1}). Ayrıntılar için günlük dosyasına bakın.",
+        "warp_plus_failed": "WARP+ anahtarı uygulanamadı, ücretsiz WARP ile devam edildi.\n\nAyrıntı: {0}\n\nAnahtarı ve hesabınıza bağlı cihaz sayısını (en fazla 5) kontrol edin."
     },
     "about": {
         "title": "Hakkında - SplitWire-Turkey",

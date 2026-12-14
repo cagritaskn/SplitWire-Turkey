@@ -135,7 +135,9 @@
         "tooltip_profile_save": "Saves the parameters in the box as a named profile. Profiles appear in the list with ★; on different networks pick one and apply it with 'Install Preset Service'.",
         "tooltip_profile_delete": "Deletes the selected ★ profile (built-in presets cannot be deleted).",
         "tooltip_service_toggle": "Temporarily stops or restarts the service without removing it (e.g. to open corporate/university sites). The service starts again automatically after a restart.",
-        "service_stopped": "Stopped"
+        "service_stopped": "Stopped",
+        "warp_plus_key": "WARP+ key (optional):",
+        "tooltip_warp_plus_key": "If you enter your WARP+ license key from the 1.1.1.1 app (xxxxxxxx-xxxxxxxx-xxxxxxxx), the new profile created during the WireSock/WARP setup is bound to that account and WARP+ is used instead of the free tier. At most 5 devices can be linked to one account. Leave empty to use free WARP. The key is stored only on this computer."
     },
     "messages": {
         "update_available": "A new version of SplitWire-Turkey is available.\n\nCurrent version: {0}\nNew version: {1}\n\nClick Yes to go to the download page.",
@@ -417,7 +419,8 @@
         "profile_saved": "Profile '{0}' saved. To use it, select it in the list and install the service.",
         "profile_delete_confirm": "Delete profile '{0}'?",
         "profile_error": "Profile operation failed: {0}",
-        "service_toggle_failed": "The state of the '{0}' service could not be changed (state: {1}). See the log file for details."
+        "service_toggle_failed": "The state of the '{0}' service could not be changed (state: {1}). See the log file for details.",
+        "warp_plus_failed": "The WARP+ key could not be applied; continued with free WARP.\n\nDetails: {0}\n\nCheck the key and the number of devices linked to your account (at most 5)."
     },
     "about": {
         "title": "About - SplitWire-Turkey",

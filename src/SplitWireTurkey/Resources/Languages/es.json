@@ -135,7 +135,9 @@
         "tooltip_profile_save": "Guarda los parámetros del cuadro como un perfil con nombre. Los perfiles aparecen en la lista con ★; en otras redes selecciónelo y aplíquelo con «Instalar servicio con preajuste».",
         "tooltip_profile_delete": "Elimina el perfil ★ seleccionado (los preajustes incluidos no se pueden eliminar).",
         "tooltip_service_toggle": "Detiene o vuelve a iniciar el servicio temporalmente sin quitarlo (p. ej. para abrir sitios corporativos o universitarios). Tras reiniciar el equipo, el servicio vuelve a iniciarse automáticamente.",
-        "service_stopped": "Detenido"
+        "service_stopped": "Detenido",
+        "warp_plus_key": "Clave WARP+ (opcional):",
+        "tooltip_warp_plus_key": "Si introduce su clave de licencia WARP+ de la aplicación 1.1.1.1 (xxxxxxxx-xxxxxxxx-xxxxxxxx), el nuevo perfil creado en la instalación de WireSock/WARP se vincula a esa cuenta y se usa WARP+ en lugar del plan gratuito. Se pueden vincular como máximo 5 dispositivos a una cuenta. Déjelo vacío para usar WARP gratuito. La clave solo se guarda en este equipo."
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",
@@ -417,7 +419,8 @@
         "profile_saved": "Perfil «{0}» guardado. Para usarlo, selecciónelo en la lista e instale el servicio.",
         "profile_delete_confirm": "¿Eliminar el perfil «{0}»?",
         "profile_error": "Error en la operación de perfil: {0}",
-        "service_toggle_failed": "No se pudo cambiar el estado del servicio «{0}» (estado: {1}). Consulte el registro para más detalles."
+        "service_toggle_failed": "No se pudo cambiar el estado del servicio «{0}» (estado: {1}). Consulte el registro para más detalles.",
+        "warp_plus_failed": "No se pudo aplicar la clave WARP+; se continuó con WARP gratuito.\n\nDetalles: {0}\n\nCompruebe la clave y el número de dispositivos vinculados a su cuenta (máximo 5)."
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",
