@@ -687,6 +687,9 @@
         "advice_dpi_only": "DNS doğru, ancak bağlantı DPI tarafından kesiliyor. Bir atlatma yöntemi (TUN, Zapret, Zapret2, ByeDPI veya GoodbyeDPI) kurun ya da kurulu yöntemin ayarını değiştirin.",
         "advice_both": "Hem DNS hem DPI engeli var. TUN sekmesi ikisini birden, sistem ayarlarına dokunmadan çözer. Diğer yöntemlerde DNS değiştirme / DNSCrypt seçeneğini de açın.",
         "advice_no_doh": "Şifreli DNS (DoH) sunucularına da ulaşılamıyor; ağınız bunları da engelliyor olabilir. Önce DNSCrypt'i, olmazsa TUN yöntemini deneyin.",
-        "effective": "Uygulamaların kullandığı yol"
+        "effective": "Uygulamaların kullandığı yol",
+        "roblox_header": "Roblox (www.roblox.com):",
+        "roblox_ok": "Roblox bağlantısı sorunsuz görünüyor.",
+        "roblox_blocked": "Roblox engelli (DNS ve/veya DPI). TUN sekmesinde 'Roblox bağlantılarını da kapsa' seçeneğiyle kurun ya da diğer yöntemlerde Roblox'u listeye ekleyip DNS değiştirme seçeneğini açın."
     }
 }

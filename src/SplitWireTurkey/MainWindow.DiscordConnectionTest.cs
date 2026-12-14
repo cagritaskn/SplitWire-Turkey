@@ -30,6 +30,7 @@ namespace SplitWireTurkey
             string[] SystemIpv6, bool Ipv6Poisoned);
 
         private static readonly string[] DiagnosedHosts = { "discord.com", "updates.discord.com", "gateway.discord.gg" };
+        private const string RobloxDiagnosedHost = "www.roblox.com";
 
         private static bool IsDiscordCloudflareIp(string ip) =>
             IPAddress.TryParse(ip, out var a) && a.AddressFamily == AddressFamily.InterNetwork &&
@@ -148,20 +149,32 @@ namespace SplitWireTurkey
             return false;
         }
 
-        internal static async Task<HostDiagnosis> DiagnoseHostAsync(string host)
+        internal static Task<HostDiagnosis> DiagnoseHostAsync(string host) =>
+            DiagnoseHostAsync(host, IsDiscordCloudflareIp, IsFakeDiscordIpv6);
+
+        /// <summary>Roblox'un adresleri 128.116.0.0/16 bloğunda (Roblox AS22697).</summary>
+        internal static bool IsRobloxIp(string ip) =>
+            IPAddress.TryParse(ip, out var a) && a.AddressFamily == AddressFamily.InterNetwork &&
+            a.GetAddressBytes() is var b && b[0] == 128 && b[1] == 116;
+
+        /// <summary>Roblox'un web/API adlarının AAAA kaydı yok; her IPv6 cevabı İSS'nin engel sayfasıdır.</summary>
+        internal static bool IsFakeRobloxIpv6(string ip) =>
+            IPAddress.TryParse(ip, out var a) && a.AddressFamily == AddressFamily.InterNetworkV6;
+
+        internal static async Task<HostDiagnosis> DiagnoseHostAsync(string host, Func<string, bool> isGenuineIpv4, Func<string, bool> isFakeIpv6)
         {
             var (systemIps, systemIpv6) = await ResolveSystemAsync(host);
 
             var dohIps = await ResolveDohAsync(host);
-            var poisoned = systemIps.Length > 0 && systemIps.All(ip => !IsDiscordCloudflareIp(ip));
-            var target = dohIps.FirstOrDefault(IsDiscordCloudflareIp) ?? systemIps.FirstOrDefault(IsDiscordCloudflareIp);
+            var poisoned = systemIps.Length > 0 && systemIps.All(ip => !isGenuineIpv4(ip));
+            var target = dohIps.FirstOrDefault(isGenuineIpv4) ?? systemIps.FirstOrDefault(isGenuineIpv4);
             var tls = target == null ? TlsResult.Error : await TestTlsAsync(host, target);
             // Uygulamaların gerçekte izlediği yol: sistem DNS'inin verdiği adres, sertifika doğrulamalı.
             // TUN çalışıyorsa sahte adres de doğru sunucuya ulaşır; engel sayfası doğrulamadan geçemez.
             var effective = systemIps.Length == 0 ? TlsResult.Error : await TestTlsAsync(host, systemIps[0], validateCertificate: true);
             // Uygulamalar (Discord/Chromium) IPv6 adresine bağlanabiliyorsa onu tercih eder ve sertifika
             // hatasında IPv4'e dönmez. Bu yüzden IPv6'ya bağlanılabiliyorsa asıl yol odur.
-            var poisoned6 = systemIpv6.Any(IsFakeDiscordIpv6);
+            var poisoned6 = systemIpv6.Any(isFakeIpv6);
             if (systemIpv6.Length > 0 && await CanConnectAsync(systemIpv6[0]))
                 effective = await TestTlsAsync(host, systemIpv6[0], validateCertificate: true);
             return new HostDiagnosis(host, systemIps, dohIps, poisoned, tls, effective, systemIpv6, poisoned6);
@@ -235,7 +248,9 @@ namespace SplitWireTurkey
             string report;
             try
             {
-                var results = await Task.WhenAll(DiagnosedHosts.Select(DiagnoseHostAsync));
+                var robloxTask = DiagnoseHostAsync(RobloxDiagnosedHost, IsRobloxIp, IsFakeRobloxIpv6);
+                var results = await Task.WhenAll(DiagnosedHosts.Select(h => DiagnoseHostAsync(h)));
+                var roblox = await robloxTask;
                 var dnsServers = GetSystemDnsServers();
                 var dnsServers6 = GetSystemDnsServers(AddressFamily.InterNetworkV6).Where(a => !a.StartsWith("fec0:", StringComparison.OrdinalIgnoreCase)).ToArray();
                 var running = await Task.Run(GetRunningBypassMethods);
@@ -244,7 +259,7 @@ namespace SplitWireTurkey
                 sb.AppendLine(string.Format(Diag("dns_servers"), dnsServers.Length > 0 ? string.Join(", ", dnsServers) : "-")
                     + (dnsServers6.Length > 0 ? "  |  IPv6: " + string.Join(", ", dnsServers6) : ""));
                 sb.AppendLine();
-                foreach (var r in results)
+                void AppendHost(HostDiagnosis r)
                 {
                     var sys = r.SystemIps.Length > 0 ? r.SystemIps[0] : Diag("not_resolved");
                     var dnsState = r.SystemIps.Length == 0 ? Diag("dns_failed") : r.DnsPoisoned ? Diag("dns_poisoned") : Diag("dns_ok");
@@ -255,6 +270,7 @@ namespace SplitWireTurkey
                     sb.AppendLine($"   TLS: {DescribeTls(r.Tls)}");
                     sb.AppendLine($"   {Diag("effective")}: {DescribeTls(r.Effective)}");
                 }
+                foreach (var r in results) AppendHost(r);
                 sb.AppendLine();
                 sb.AppendLine(string.Format(Diag("running_methods"), running.Count > 0 ? string.Join(", ", running) : Diag("none")));
                 sb.AppendLine();
@@ -274,6 +290,14 @@ namespace SplitWireTurkey
                 else if (dnsBad) sb.AppendLine(Diag("advice_dns_only"));
                 else if (tlsBad) sb.AppendLine(Diag("advice_dpi_only"));
                 else sb.AppendLine(Diag("advice_ok"));
+
+                // Roblox ayrı değerlendirilir; Discord önerisini etkilemez.
+                sb.AppendLine();
+                sb.AppendLine(Diag("roblox_header"));
+                AppendHost(roblox);
+                sb.AppendLine(roblox.Effective == TlsResult.Ok ? Diag("roblox_ok")
+                    : roblox.DohIps.Length == 0 && roblox.Tls != TlsResult.Ok ? Diag("advice_no_doh")
+                    : Diag("roblox_blocked"));
 
                 report = sb.ToString();
                 AppendLogSafe(Path.Combine(GetAppDataLogsDirectory(), "discord_test.log"), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}]\n{report}\n");
