@@ -420,7 +420,11 @@
         "profile_delete_confirm": "Delete profile '{0}'?",
         "profile_error": "Profile operation failed: {0}",
         "service_toggle_failed": "The state of the '{0}' service could not be changed (state: {1}). See the log file for details.",
-        "warp_plus_failed": "The WARP+ key could not be applied; continued with free WARP.\n\nDetails: {0}\n\nCheck the key and the number of devices linked to your account (at most 5)."
+        "warp_plus_failed": "The WARP+ key could not be applied; continued with free WARP.\n\nDetails: {0}\n\nCheck the key and the number of devices linked to your account (at most 5).",
+        "dns_poisoned_startup_title": "DNS blocking detected",
+        "dns_poisoned_startup": "Your ISP's DNS returns a fake address for '{0}' ({1}).\n\nEven with a working bypass method installed, Discord will get stuck on 'Checking for updates' / 'Update failed'.\n\nApply the DNS settings now? (The DNS method in the Advanced tab is used.)\n\nIf you choose No, you will not be asked again for 7 days. The TUN method fixes DNS internally without touching system settings.",
+        "dns_poisoned_fixed": "DNS settings applied; Discord names now resolve to the correct address. Restart Discord.",
+        "dns_poisoned_not_fixed": "DNS settings were applied, but Discord names still resolve to a fake address. Your network may be redirecting DNS queries as well. Change the DNS method in the Advanced tab and try again, or use the TUN method."
     },
     "about": {
         "title": "About - SplitWire-Turkey",

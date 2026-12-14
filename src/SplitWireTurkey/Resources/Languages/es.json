@@ -420,7 +420,11 @@
         "profile_delete_confirm": "¿Eliminar el perfil «{0}»?",
         "profile_error": "Error en la operación de perfil: {0}",
         "service_toggle_failed": "No se pudo cambiar el estado del servicio «{0}» (estado: {1}). Consulte el registro para más detalles.",
-        "warp_plus_failed": "No se pudo aplicar la clave WARP+; se continuó con WARP gratuito.\n\nDetalles: {0}\n\nCompruebe la clave y el número de dispositivos vinculados a su cuenta (máximo 5)."
+        "warp_plus_failed": "No se pudo aplicar la clave WARP+; se continuó con WARP gratuito.\n\nDetalles: {0}\n\nCompruebe la clave y el número de dispositivos vinculados a su cuenta (máximo 5).",
+        "dns_poisoned_startup_title": "Bloqueo de DNS detectado",
+        "dns_poisoned_startup": "El DNS de su proveedor devuelve una dirección falsa para «{0}» ({1}).\n\nAunque el método de evasión instalado funcione, Discord se quedará en «Checking for updates» / «Update failed».\n\n¿Aplicar ahora la configuración de DNS? (Se usa el método DNS de la pestaña Avanzado.)\n\nSi elige No, no se volverá a preguntar durante 7 días. El método TUN corrige el DNS internamente sin tocar la configuración del sistema.",
+        "dns_poisoned_fixed": "Configuración de DNS aplicada; los nombres de Discord ya se resuelven a la dirección correcta. Reinicie Discord.",
+        "dns_poisoned_not_fixed": "Se aplicó la configuración de DNS, pero los nombres de Discord siguen resolviéndose a una dirección falsa. Su red puede estar redirigiendo también las consultas DNS. Cambie el método DNS en la pestaña Avanzado e inténtelo de nuevo, o use el método TUN."
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",

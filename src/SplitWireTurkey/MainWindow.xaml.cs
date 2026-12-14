@@ -484,6 +484,9 @@ namespace SplitWireTurkey
             {
                 chkByeDPIBrowserTunneling.IsChecked = true;
             }
+
+            // #225: Discord adları için DNS engeli varsa kullanıcıya düzeltme öner (arka planda)
+            StartDnsHealthCheck();
             
             // Pencere yüklendikten sonra görev çubuğu karanlık mod ayarını tekrar uygula
             // Bu, pencere handle'ının hazır olmasını sağlar

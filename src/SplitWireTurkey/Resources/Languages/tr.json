@@ -420,7 +420,11 @@
         "profile_delete_confirm": "'{0}' profili silinsin mi?",
         "profile_error": "Profil işlemi başarısız: {0}",
         "service_toggle_failed": "'{0}' hizmetinin durumu değiştirilemedi (durum: {1}). Ayrıntılar için günlük dosyasına bakın.",
-        "warp_plus_failed": "WARP+ anahtarı uygulanamadı, ücretsiz WARP ile devam edildi.\n\nAyrıntı: {0}\n\nAnahtarı ve hesabınıza bağlı cihaz sayısını (en fazla 5) kontrol edin."
+        "warp_plus_failed": "WARP+ anahtarı uygulanamadı, ücretsiz WARP ile devam edildi.\n\nAyrıntı: {0}\n\nAnahtarı ve hesabınıza bağlı cihaz sayısını (en fazla 5) kontrol edin.",
+        "dns_poisoned_startup_title": "DNS engeli tespit edildi",
+        "dns_poisoned_startup": "İnternet servis sağlayıcınızın DNS'i '{0}' için sahte bir adres döndürüyor ({1}).\n\nBu durumda kurulu atlatma yöntemi çalışsa bile Discord 'Checking for updates' / 'Update failed' ekranında takılır.\n\nDNS ayarları şimdi uygulansın mı? (Gelişmiş sekmesindeki DNS Yöntemi kullanılır.)\n\nHayır derseniz 7 gün boyunca tekrar sorulmaz. TUN yöntemi DNS'i sistem ayarlarına dokunmadan kendi içinde düzeltir.",
+        "dns_poisoned_fixed": "DNS ayarları uygulandı; Discord adları artık doğru adrese çözülüyor. Discord'u yeniden başlatın.",
+        "dns_poisoned_not_fixed": "DNS ayarları uygulandı ancak Discord adları hâlâ sahte adrese çözülüyor. Ağınız DNS sorgularını da yönlendiriyor olabilir. Gelişmiş sekmesinde DNS Yöntemi'ni değiştirip tekrar deneyin ya da TUN yöntemini kullanın."
     },
     "about": {
         "title": "Hakkında - SplitWire-Turkey",
