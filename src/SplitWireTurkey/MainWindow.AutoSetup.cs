@@ -577,15 +577,14 @@ namespace SplitWireTurkey
             var isZ2 = engine == AutoEngine.Zapret2;
             var root = isZ2 ? GetLocalAppDataZapret2Path() : GetLocalAppDataZapretPath();
             var bcDir = Path.Combine(root, isZ2 ? "blockcheck2" : "blockcheck");
-            var cmdPath = Path.Combine(bcDir, "blockcheck-hidden.cmd");
             var logPath = Path.Combine(bcDir, "blockcheck.log");
             var killall = Path.Combine(root, isZ2 ? "zapret-winws2" : "zapret-winws", "killall.exe");
             var scanLevel = isZ2 ? GetSelectedScanLevel2() : GetSelectedScanLevel();
             var target = scanLevel switch { "force" => 20, "standard" => 8, _ => 4 };
 
-            if (!File.Exists(cmdPath))
+            if (!File.Exists(Path.Combine(bcDir, "zapret", "blog-hidden.sh")))
             {
-                L($"blockcheck bulunamadı: {cmdPath}");
+                L($"blockcheck bulunamadı: {bcDir}");
                 return new List<AutoCandidate>();
             }
 
@@ -603,37 +602,43 @@ namespace SplitWireTurkey
             var startedAt = DateTime.Now;
             try
             {
+                // blockcheck-hidden.cmd, bash'i elevator ile YENİ ve görünür bir konsolda açıyordu
+                // (sonradan gizlenene kadar pencere görünüyordu). Uygulama zaten yönetici olarak
+                // çalıştığı için bash doğrudan, penceresiz bir konsolla başlatılır; cygwin'in
+                // sh/tee/curl alt süreçleri de bu gizli konsolu devralır ve hiçbir pencere açılmaz.
+                var bashExe = Path.Combine(root, "cygwin", "bin", "bash.exe");
+                if (!File.Exists(bashExe))
+                {
+                    L($"bash bulunamadı: {bashExe}");
+                    return new List<AutoCandidate>();
+                }
                 var psi = new ProcessStartInfo
                 {
-                    FileName = "cmd.exe",
-                    Arguments = $"/c \"{cmdPath}\"",
+                    FileName = bashExe,
+                    Arguments = "-i zapret/blog-hidden.sh",
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     WindowStyle = ProcessWindowStyle.Hidden,
                     WorkingDirectory = bcDir,
+                    // GUI uygulamasının geçerli std tanıtıcıları yok; bunlar olmadan cygwin bash
+                    // betiği hemen bitiriyor. Çıktı okunup atılır (sonuçlar blockcheck.log'da),
+                    // girdi açık tutulur (hiç yazılmaz).
                     RedirectStandardOutput = true,
                     RedirectStandardError = true,
                     RedirectStandardInput = true
                 };
-                using var outer = Process.Start(psi);
-                if (outer == null)
+                psi.Environment["HIDDEN_MODE"] = "1";
+                using var tracked = Process.Start(psi);
+                if (tracked == null)
                 {
                     L("blockcheck başlatılamadı.");
                     return new List<AutoCandidate>();
                 }
-                startedAt = outer.StartTime;
-
-                // Asıl tarama ayrı bir bash.exe'de çalışıyor; onu izle.
-                Process? bash = null;
-                for (int i = 0; i < 50 && bash == null; i++)
-                {
-                    foreach (var b in Process.GetProcessesByName("bash"))
-                    {
-                        try { if (b.StartTime >= startedAt) { bash = b; break; } } catch { }
-                    }
-                    if (bash == null) await Task.Delay(200);
-                }
-                var tracked = bash ?? outer;
+                tracked.OutputDataReceived += (_, _) => { };
+                tracked.ErrorDataReceived += (_, _) => { };
+                tracked.BeginOutputReadLine();
+                tracked.BeginErrorReadLine();
+                startedAt = tracked.StartTime;
 
                 var stopReason = "bitti";
                 while (true)
@@ -752,6 +757,35 @@ namespace SplitWireTurkey
                         catch { }
                         finally { p.Dispose(); }
                     }
+                }
+
+                // blockcheck'in kendi sh.exe/tee.exe/sleep.exe vb. alt süreçleri de kalırsa döngüye girip
+                // sürekli konsol penceresi açıyor. Motorun cygwin ve blockcheck klasörlerinden çalışan her
+                // süreç kapatılır (kurulu hizmetin zapret-winws klasörüne dokunulmaz). Alt süreç yeniden
+                // doğurabildiği için birkaç tur tekrarlanır.
+                var engineRoot = Path.GetDirectoryName(Path.GetDirectoryName(killallPath)!)!;
+                var dirs = new[] { "cygwin", "blockcheck", "blockcheck2" }
+                    .Select(d => Path.Combine(engineRoot, d) + Path.DirectorySeparatorChar).ToArray();
+                for (int round = 0; round < 4; round++)
+                {
+                    int killed = 0;
+                    foreach (var p in Process.GetProcesses())
+                    {
+                        try
+                        {
+                            var exe = p.MainModule?.FileName;
+                            if (exe != null && dirs.Any(d => exe.StartsWith(d, StringComparison.OrdinalIgnoreCase)))
+                            {
+                                p.Kill(true);
+                                killed++;
+                                L($"blockcheck kalıntısı kapatıldı: {p.ProcessName} ({p.Id})");
+                            }
+                        }
+                        catch { }
+                        finally { p.Dispose(); }
+                    }
+                    if (killed == 0) break;
+                    Thread.Sleep(500);
                 }
             }
             catch (Exception ex)
