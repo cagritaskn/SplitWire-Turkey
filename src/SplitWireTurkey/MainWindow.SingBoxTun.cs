@@ -44,9 +44,7 @@ namespace SplitWireTurkey
 
         private static string GetTunDirectory()
         {
-            var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SplitWire-Turkey", "SingBox");
-            Directory.CreateDirectory(dir);
-            return dir;
+            return GetServiceDataDir("SingBox");
         }
 
         private static string GetSingBoxExePath() =>

@@ -299,34 +299,10 @@ var
 begin
   if CurStep = ssInstall then
   begin
-    // Clean up localappdata\SplitWire-Turkey folder before installation
+    // %LOCALAPPDATA%\SplitWire-Turkey is no longer deleted here: services of older versions still
+    // run from it, and the app moves those files to %ProgramData%\SplitWire-Turkey (admin-only)
+    // on its first start without stopping the bypass. Logs and user profiles stay there.
     Log('=== Kurulum öncesi temizlik işlemi başlatılıyor ===');
-    
-    LocalAppDataPath := ExpandConstant('{localappdata}');
-    SplitWireTurkeyPath := LocalAppDataPath + '\SplitWire-Turkey';
-    
-    if DirExists(SplitWireTurkeyPath) then
-    begin
-      Log('localappdata\SplitWire-Turkey klasörü bulundu, siliniyor...');
-      try
-        if DelTree(SplitWireTurkeyPath, True, True, True) then
-        begin
-          Log('localappdata\SplitWire-Turkey klasörü başarıyla silindi');
-        end
-        else
-        begin
-          Log('Uyarı: localappdata\SplitWire-Turkey klasörü tamamen silinemedi (bazı dosyalar kullanımda olabilir)');
-                        // Continue with installation even if cleanup is incomplete
-        end;
-      except
-        Log('HATA: localappdata\SplitWire-Turkey klasörü silinirken exception oluştu, kurulum devam ediyor');
-      end;
-    end
-    else
-    begin
-      Log('localappdata\SplitWire-Turkey klasörü bulunamadı, temizlik gerekmiyor');
-    end;
-    
     Log('=== Kurulum öncesi temizlik işlemi tamamlandı ===');
   end;
 end;
@@ -930,6 +906,15 @@ begin
     else
     begin
       Log('SplitWire-Turkey klasörü bulunamadı');
+    end;
+
+    // Service files (Zapret, Zapret2, GoodbyeDPI, dnscrypt-proxy, sing-box config)
+    if DirExists(ExpandConstant('{commonappdata}\SplitWire-Turkey')) then
+    begin
+      if DelTree(ExpandConstant('{commonappdata}\SplitWire-Turkey'), True, True, True) then
+        Log('ProgramData\SplitWire-Turkey klasörü silindi')
+      else
+        Log('Uyarı: ProgramData\SplitWire-Turkey klasörü silinemedi');
     end;
 
     Log('2. Aşama tamamlandı - İlerleme: %40');

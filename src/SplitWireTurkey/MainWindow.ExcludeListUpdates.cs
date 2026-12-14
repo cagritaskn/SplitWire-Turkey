@@ -136,7 +136,7 @@ namespace SplitWireTurkey
         {
             try
             {
-                var root = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SplitWire-Turkey");
+                var root = ServiceDataRoot;
                 foreach (var dir in new[] { Path.Combine(root, "Zapret", "zapret-winws"), Path.Combine(root, "Zapret2", "zapret-winws2") })
                 {
                     AddMissingExcludeDomains(Path.Combine(dir, "splitwire-exclude.txt"));

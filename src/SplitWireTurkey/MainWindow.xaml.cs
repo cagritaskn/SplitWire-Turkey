@@ -468,6 +468,9 @@ namespace SplitWireTurkey
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
+            // Eski sürümlerin %LOCALAPPDATA% altındaki hizmet dosyalarını korumalı klasöre taşı
+            // (yalnızca ilk açılışta iş yapar; hizmetler yeniden başlatılır).
+            try { MigrateLegacyServiceData(); } catch (Exception ex) { Debug.WriteLine($"Taşıma hatası: {ex.Message}"); }
             // Yıldızlı hazır ayarlar ve hızlı geçiş satırları (#233)
             InitStarredPresets();
 
@@ -475,7 +478,7 @@ namespace SplitWireTurkey
             if (currentDirRun != null)
                 currentDirRun.Text = $" {CurrentProgramDirectory} ";
             if (localAppDataRun != null)
-                localAppDataRun.Text = $" {LocalAppDataSplitWirePath} ";
+                localAppDataRun.Text = $" {ServiceDataRoot} ";
             
             // Switch'lerin varsayılan durumlarını ayarla
             // #155: kurulumda kapatılan "Blacklist kullan" yeniden açılışta kapalı kalmalı.
@@ -6451,18 +6454,7 @@ try {{
             return logPath;
         }
 
-        private string GetLocalAppDataZapretPath()
-        {
-            var localAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var zapretPath = Path.Combine(localAppDataPath, "SplitWire-Turkey", "Zapret");
-            
-            if (!Directory.Exists(zapretPath))
-            {
-                Directory.CreateDirectory(zapretPath);
-            }
-            
-            return zapretPath;
-        }
+        private string GetLocalAppDataZapretPath() => GetServiceDataDir("Zapret"); // %ProgramData% (korumalı), bkz. MainWindow.ServiceData.cs
 
         /// <summary>
         /// Discord işlemleri için repair.log dosyasının yolunu döndürür
@@ -7118,16 +7110,7 @@ Write-Host ""DNS ayarları tamamlandı.""
 
         #region DnscryptProxy
 
-        private string GetLocalAppDataDnscryptProxyPath()
-        {
-            var localAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var path = Path.Combine(localAppDataPath, "SplitWire-Turkey", "dnscrypt-proxy");
-            if (!Directory.Exists(path))
-            {
-                Directory.CreateDirectory(path);
-            }
-            return path;
-        }
+        private string GetLocalAppDataDnscryptProxyPath() => GetServiceDataDir("dnscrypt-proxy");
 
         /// <summary>
         /// dnscrypt-proxy'yi (kurulu değilse) kurar, otomatik başlangıç + çökerse otomatik
@@ -12031,18 +12014,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             return logPath;
         }
 
-        private string GetLocalAppDataZapret2Path()
-        {
-            var localAppDataPath = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            var zapret2Path = Path.Combine(localAppDataPath, "SplitWire-Turkey", "Zapret2");
-            
-            if (!Directory.Exists(zapret2Path))
-            {
-                Directory.CreateDirectory(zapret2Path);
-            }
-            
-            return zapret2Path;
-        }
+        private string GetLocalAppDataZapret2Path() => GetServiceDataDir("Zapret2");
 
         private bool CheckZapret2FilesExist()
         {
@@ -15807,8 +15779,8 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private string GetLocalAppDataGoodbyeDPIPath()
         {
-            var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-            return Path.Combine(localAppData, "SplitWire-Turkey", "GoodbyeDPI");
+            EnsureProtectedServiceRoot();
+            return Path.Combine(ServiceDataRoot, "GoodbyeDPI");
         }
 
         private async Task<bool> CheckServiceInstalled(string serviceName)
@@ -17046,6 +17018,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     {
                         //File.AppendAllText(logPath, "4.5. %localappdata%/SplitWire-Turkey klasörü bulunamadı.\n");
                     }
+                    // Hizmet dosyaları (%ProgramData%\SplitWire-Turkey)
+                    try { if (Directory.Exists(ServiceDataRoot)) Directory.Delete(ServiceDataRoot, true); } catch { }
                 }
                 catch (Exception)
                 {
