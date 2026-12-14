@@ -280,15 +280,15 @@ namespace SplitWireTurkey
         private double _mainPageAdvancedSettingsHeight = 920;
         private double _byeDPIHeight = 640;
         private double _discordHeight = 865; // +65: Discord bağlantı testi butonu (#212)
-        private double _zapretBaseHeight = 715; // +45: Hızlı geçiş satırı (#233)
+        private double _zapretBaseHeight = 670;
         private double _zapretManualParamsHeight = 765;
         private double _zapretUseHostlistHeight = 55;
         private double _zapretEditHostlistHeight = 140;
-        private double _zapret2BaseHeight = 715; // +45: Hızlı geçiş satırı (#233)
+        private double _zapret2BaseHeight = 670;
         private double _zapret2ManualParamsHeight = 765;
         private double _zapret2UseHostlistHeight = 55;
         private double _zapret2EditHostlistHeight = 140;
-        private double _goodbyeDPIBaseHeight = 690; // +95: Otomatik Kurulum butonu, +45: Hızlı geçiş satırı (#233)
+        private double _goodbyeDPIBaseHeight = 645; // +95: Otomatik Kurulum butonu
         private double _goodbyeDPIManualParamsHeight = 80;
         private double _goodbyeDPIUseBlacklistHeight = 55;
         private double _goodbyeDPIEditBlacklistHeight = 120;
@@ -12006,6 +12006,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             var animationDuration = TimeSpan.FromMilliseconds(400);
             var totalHeight = _zapretManualParamsActive ? _zapretManualParamsHeight : _zapretBaseHeight;
+            totalHeight += QuickSwitchExtraHeight("zapret");
 
             if (_zapretUseHostlistActive)
                 totalHeight += _zapretUseHostlistHeight;
@@ -14468,6 +14469,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             var animationDuration = TimeSpan.FromMilliseconds(400);
             var totalHeight = _zapret2ManualParamsActive ? _zapret2ManualParamsHeight : _zapret2BaseHeight;
+            totalHeight += QuickSwitchExtraHeight("zapret2");
 
             if (_zapret2UseHostlistActive)
                 totalHeight += _zapret2UseHostlistHeight;
@@ -14485,7 +14487,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         private void UpdateGoodbyeDPIWindowSize()
         {
             var animationDuration = TimeSpan.FromMilliseconds(400);
-            var totalHeight = _goodbyeDPIBaseHeight;
+            var totalHeight = _goodbyeDPIBaseHeight + QuickSwitchExtraHeight("goodbyedpi");
             
             // Aktif switch'lere göre boyut hesapla
             if (_goodbyeDPIManualParamsActive)
@@ -15371,6 +15373,12 @@ echo Hizmet kurulum işlemi tamamlandı.
                             cmbGoodbyeDPIPresets.Items.Add(presetItem);
                         }
                     }
+
+                    // Kullanıcı profilleri (ör. otomatik kurulumun bulduğu ayarlar)
+                    foreach (var profile in ReadZapretProfiles(GetZapretProfilesPath("goodbyedpi")))
+                    {
+                        cmbGoodbyeDPIPresets.Items.Add(new ComboBoxItem { Content = UserProfilePrefix + profile.Key, ToolTip = profile.Value });
+                    }
                     
                     if (cmbGoodbyeDPIPresets.Items.Count > 0)
                     {
@@ -15414,6 +15422,14 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             try
             {
+                if (presetName != null && presetName.StartsWith(UserProfilePrefix))
+                {
+                    var profileName = presetName.Substring(UserProfilePrefix.Length);
+                    var profile = ReadZapretProfiles(GetZapretProfilesPath("goodbyedpi"))
+                        .FirstOrDefault(p => string.Equals(p.Key, profileName, StringComparison.OrdinalIgnoreCase));
+                    if (profile.Value != null) return profile.Value;
+                }
+
                 var localGoodbyeDPIPath = GetLocalAppDataGoodbyeDPIPath();
                 var presetsPath = Path.Combine(localGoodbyeDPIPath, "presets.txt");
                 

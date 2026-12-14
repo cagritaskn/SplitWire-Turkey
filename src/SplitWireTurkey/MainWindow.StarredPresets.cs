@@ -158,6 +158,7 @@ namespace SplitWireTurkey
             var ui = new QuickSwitchUi();
             ui.Star = new Button
             {
+                Visibility = Visibility.Collapsed,
                 Content = StarOff,
                 Width = 28,
                 Height = 26,
@@ -171,7 +172,7 @@ namespace SplitWireTurkey
             ui.Star.Click += (_, _) => ToggleStar(engine);
             presetPanel.Children.Add(ui.Star);
 
-            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = outerRow.HorizontalAlignment };
+            var row = new StackPanel { Visibility = Visibility.Collapsed, Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = outerRow.HorizontalAlignment };
             ui.Label = new TextBlock { FontWeight = FontWeights.Bold, FontFamily = font, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
             ui.Combo = new ComboBox { MinWidth = 155, MaxWidth = 260, FontFamily = font };
             ui.Switch = new Button { Height = 26, Padding = new Thickness(12, 0, 12, 0), Margin = new Thickness(8, 0, 0, 0), FontFamily = font, Style = outlined };
@@ -264,9 +265,15 @@ namespace SplitWireTurkey
 
                 var service = EngineServiceNameOf(engine);
                 var installed = _serviceStatusCache.TryGetValue(service, out var inst) && inst;
+                // Motor kurulu değilken yıldız ve hızlı geçiş hiç gösterilmez. Kuruluyken yıldız
+                // görünür; hızlı geçiş satırı en az bir yıldızlı ayar varsa görünür.
                 var enabled = installed && starred.Count > 0;
                 ui.Combo.IsEnabled = enabled;
                 ui.Switch.IsEnabled = enabled;
+                ui.Star.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+                var rowWasVisible = ui.Row.Visibility == Visibility.Visible;
+                ui.Row.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
+                if (rowWasVisible != enabled) ResizeEngineTabIfSelected(engine);
 
                 var hint = starred.Count == 0
                     ? LanguageManager.GetText("ui_texts", "tooltip_quick_switch_no_stars")
@@ -317,6 +324,71 @@ namespace SplitWireTurkey
             }
             catch { }
             return false;
+        }
+
+        /// <summary>Hızlı geçiş satırı görünürken sekme yüksekliğine eklenen pay.</summary>
+        private double QuickSwitchExtraHeight(string engine) =>
+            _quickSwitch.TryGetValue(engine, out var ui) && ui.Row.Visibility == Visibility.Visible ? 45 : 0;
+
+        private void ResizeEngineTabIfSelected(string engine)
+        {
+            try
+            {
+                if (engine == "zapret" && tabZapret.IsSelected) UpdateZapretWindowSize();
+                else if (engine == "zapret2" && tabZapret2.IsSelected) UpdateZapret2WindowSize();
+                else if (engine == "goodbyedpi" && tabGoodbyeDPI.IsSelected) UpdateGoodbyeDPIWindowSize();
+            }
+            catch { }
+        }
+
+        /// <summary>
+        /// Otomatik kurulumun bulduğu ayarı "Otomatik Kurulum Ayarı N" adlı kullanıcı profili olarak
+        /// kaydeder, yıldızlar ve hızlı geçişte etkin ayar yapar. Aynı parametreler zaten bir profilde
+        /// varsa yenisi açılmaz. Combo'daki görünen adı döndürür.
+        /// </summary>
+        private string? SaveAutoSetupResultAsStarred(AutoEngine autoEngine, AutoCandidate winner)
+        {
+            var engine = autoEngine switch { AutoEngine.Zapret => "zapret", AutoEngine.Zapret2 => "zapret2", _ => "goodbyedpi" };
+            var parameters = winner.Parameters.Replace("\r", " ").Replace("\n", " ").Trim();
+            if (engine == "goodbyedpi")
+                parameters = System.Text.RegularExpressions.Regex.Replace(parameters, @"\s*--blacklist\s+(""[^""]*""|\S+)", "").Trim();
+            if (parameters.Length == 0) return null;
+
+            static string Norm(string s) => System.Text.RegularExpressions.Regex.Replace(s.Trim(), @"\s+", " ");
+            var path = GetZapretProfilesPath(engine);
+            var profiles = ReadZapretProfiles(path);
+            var name = profiles.FirstOrDefault(p => Norm(p.Value) == Norm(parameters)).Key;
+            if (name == null)
+            {
+                var template = LanguageManager.GetText("auto_setup", "starred_profile_name");
+                if (string.IsNullOrWhiteSpace(template) || !template.Contains("{0}")) template = "Otomatik Kurulum Ayarı {0}";
+                var pattern = "^" + System.Text.RegularExpressions.Regex.Escape(template).Replace("\\{0}", @"(\d+)") + "$";
+                var next = profiles
+                    .Select(p => System.Text.RegularExpressions.Regex.Match(p.Key, pattern))
+                    .Where(m => m.Success)
+                    .Select(m => int.Parse(m.Groups[1].Value))
+                    .DefaultIfEmpty(0).Max() + 1;
+                name = SanitizeProfileName(template.Replace("{0}", next.ToString()));
+                profiles.Add(new KeyValuePair<string, string>(name, parameters));
+                WriteZapretProfiles(path, profiles);
+            }
+
+            var display = UserProfilePrefix + name;
+            if (engine == "goodbyedpi")
+            {
+                LoadGoodbyeDPIPresets();
+            }
+            else
+            {
+                ReloadPresetsAndSelect(engine, display);
+            }
+
+            var starred = ReadStarredPresets(engine);
+            if (!starred.Contains(display)) { starred.Add(display); WriteStarredPresets(engine, starred); }
+            WriteActiveQuickPreset(engine, display);
+            UpdateStarButton(engine);
+            RefreshQuickSwitch(engine);
+            return display;
         }
 
         private string? GetPresetParameters(string engine, string name)

@@ -34,7 +34,7 @@ namespace SplitWireTurkey
         {
             var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
                 "SplitWire-Turkey", "Profiles");
-            return Path.Combine(dir, engine == "zapret2" ? "zapret2-profiles.txt" : "zapret-profiles.txt");
+            return Path.Combine(dir, engine switch { "zapret2" => "zapret2-profiles.txt", "goodbyedpi" => "goodbyedpi-profiles.txt", _ => "zapret-profiles.txt" });
         }
 
         internal static List<KeyValuePair<string, string>> ReadZapretProfiles(string path)

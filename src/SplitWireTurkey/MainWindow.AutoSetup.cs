@@ -533,6 +533,9 @@ namespace SplitWireTurkey
         private async Task AfterAutoSetupSuccessAsync(AutoEngine engine, AutoCandidate winner)
         {
             await Task.Yield();
+            string? savedProfile = null;
+            try { savedProfile = SaveAutoSetupResultAsStarred(engine, winner); }
+            catch (Exception ex) { Debug.WriteLine($"Otomatik kurulum ayarı kaydedilemedi: {ex.Message}"); }
             try
             {
                 switch (engine)
@@ -547,7 +550,7 @@ namespace SplitWireTurkey
                         // Arayüz kurulan hazır ayarı göstersin ve açılışta geri yüklensin (#175)
                         foreach (var item in cmbGoodbyeDPIPresets.Items)
                         {
-                            if (item is System.Windows.Controls.ComboBoxItem ci && ci.Content?.ToString() == winner.Name)
+                            if (item is System.Windows.Controls.ComboBoxItem ci && ci.Content?.ToString() == (savedProfile ?? winner.Name))
                             {
                                 cmbGoodbyeDPIPresets.SelectedItem = ci;
                                 break;

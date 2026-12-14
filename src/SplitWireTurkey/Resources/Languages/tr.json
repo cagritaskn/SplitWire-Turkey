@@ -739,7 +739,8 @@
         "result_none": "Discord ve Roblox'a erişim sağlayan bir {0} ayarı bulunamadı.\n\nHiçbir hizmet kurulmadı, DNS/DoH ayarlarınız kurulumdan önceki haline döndürüldü.\n\nBaşka bir yöntemi (ör. TUN ya da diğer otomatik kurulumlar) deneyebilirsiniz.",
         "result_error": "{0} otomatik kurulumu sırasında hata oluştu: {1}\n\nHiçbir hizmet bırakılmadı, DNS/DoH ayarlarınız eski haline döndürüldü.",
         "result_not_blocked": "Discord ve Roblox'a şu anda ek bir ayar olmadan erişilebiliyor. {0} hizmetinin kurulmasına gerek yok.",
-        "result_dns_only": "Discord ve Roblox'a yalnızca DNS ayarıyla erişim sağlandı. {0} hizmetinin kurulmasına gerek kalmadı."
+        "result_dns_only": "Discord ve Roblox'a yalnızca DNS ayarıyla erişim sağlandı. {0} hizmetinin kurulmasına gerek kalmadı.",
+        "starred_profile_name": "Otomatik Kurulum Ayarı {0}"
     },
     "progress": {
         "cleanup": "Diğer yöntemler kaldırılıyor...",

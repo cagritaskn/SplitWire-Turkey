@@ -1803,7 +1803,7 @@
                         <StackPanel Orientation="Horizontal" Margin="0,15,0,0" HorizontalAlignment="Center">
                             <ToggleButton x:Name="chkTunRoblox"
                                           Style="{StaticResource ModernToggleSwitchStyle}"
-                                          IsChecked="False"/>
+                                          IsChecked="True"/>
                             <TextBlock x:Name="txtTunRoblox" Text="Geniş kapsamlı kurulum yap"
                                        FontFamily="{StaticResource PoppinsRegular}"
                                        FontSize="12"

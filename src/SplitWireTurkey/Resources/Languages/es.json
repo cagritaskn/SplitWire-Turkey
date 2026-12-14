@@ -739,7 +739,8 @@
         "result_none": "No se encontró ningún ajuste de {0} que dé acceso a Discord y Roblox.\n\nNo se instaló ningún servicio y la configuración DNS/DoH se restauró a su estado anterior.\n\nPuede probar otro método (p. ej. TUN u otras configuraciones automáticas).",
         "result_error": "Se produjo un error durante la instalación automática de {0}: {1}\n\nNo quedó ningún servicio instalado y la configuración DNS/DoH se restauró.",
         "result_not_blocked": "Discord y Roblox ya son accesibles sin ningún ajuste adicional. No es necesario instalar el servicio {0}.",
-        "result_dns_only": "Discord y Roblox son accesibles solo con la configuración DNS. No es necesario instalar el servicio {0}."
+        "result_dns_only": "Discord y Roblox son accesibles solo con la configuración DNS. No es necesario instalar el servicio {0}.",
+        "starred_profile_name": "Ajuste de instalación automática {0}"
     },
     "progress": {
         "cleanup": "Eliminando otros métodos...",
