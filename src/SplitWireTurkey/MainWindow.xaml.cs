@@ -4491,7 +4491,7 @@ namespace SplitWireTurkey
                             File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 3.5. WireSock Refresh görevi oluşturulmayacak (switch kapalı).\n");
                         }
                         
-                        // Standart Kurulum: WireSock 3.4.8.1 + ByeDPI-Drover
+                        // Standart Kurulum: WireSock 3.8.2.1 + ByeDPI-Drover
                         // 1. ByeDPI hizmetini kur
                         File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 3.6. ByeDPI hizmeti kuruluyor...\n");
                         await InstallByeDPIServiceAsync();
@@ -4695,7 +4695,7 @@ namespace SplitWireTurkey
             ShowLoading(true);
             
             var logPath = GetLogPath();
-            File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Alternatif kurulum başlatılıyor (Saf WireSock 3.4.8.1 - ByeDPI/Drover olmadan)...\n");
+            File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Alternatif kurulum başlatılıyor (Saf WireSock 3.8.2.1 - ByeDPI/Drover olmadan)...\n");
             
             try
             {
@@ -4736,7 +4736,7 @@ namespace SplitWireTurkey
                 // olup, kuruluysa DownloadAndInstallWireSock()'u TEKRAR çağırıyordu -- ama bu
                 // fonksiyonu zaten çağıran BtnAlternativeSetup_Click AYNI kontrolü ve kurulumu
                 // bu fonksiyonu çağırmadan HEMEN ÖNCE yapıyor. WireSock'un WiX Burn tabanlı
-                // installer'ı (wiresock-secure-connect-x64-3.4.8.1.exe) ilk çalıştırmada bir
+                // installer'ı (wiresock-secure-connect-x64-3.8.2.1.exe) ilk çalıştırmada bir
                 // sürücü değişikliği için "reboot pending" durumu bırakırsa, installer'ın AYNI
                 // oturumda İKİNCİ kez /S /norestart ile çalıştırılması Windows Installer'ın kendi
                 // bekleyen-yeniden-başlatma kontrolünü tetikleyip /norestart'ı görmezden gelerek
@@ -5122,7 +5122,7 @@ try {{
                 File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 2.2.1. WireSock kurulum dosyası kontrol ediliyor...\n");
                 
                 // Doğrudan /res klasöründeki dosyayı kullan
-                var localSetupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "wiresock-secure-connect-x64-3.4.8.1.exe");
+                var localSetupPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "wiresock-secure-connect-x64-3.8.2.1.exe");
                 
                 if (!File.Exists(localSetupPath))
                 {
@@ -5141,7 +5141,7 @@ try {{
 
                 // ÖNEMLİ (kullanıcının "WireSock hizmeti yine kurulmadı" bildirimiyle canlı testte
                 // bulunan GERÇEK kök sebep -- internet araştırmasıyla ve WiX Burn loglarıyla
-                // doğrulandı): "wiresock-secure-connect-x64-3.4.8.1.exe /S /norestart" HER ZAMAN
+                // doğrulandı): "wiresock-secure-connect-x64-3.8.2.1.exe /S /norestart" HER ZAMAN
                 // exit code 0 ("başarılı") dönüyor, AMA WireSock zaten bir kere kurulmuş VE bizim
                 // (ya da başka bir motorun temiz kurulumunun) sonradan ham "sc delete
                 // WireSockAppService/WireSockConnectService" ile servisleri SİLMİŞ olması durumunda,
@@ -17006,7 +17006,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 File.AppendAllText(logPath, "4. WireSock'un her iki sürümü sessiz kaldırılıyor...\n");
                 
                 // 4.1/4.2. Kurulu WireSock sürümlerini kendi kaldırıcılarıyla sessizce kaldır (#220).
-                // Eskiden res\ içindeki 3.4.8.1 kurulum dosyası ve 1.4.7.1 MSI her durumda
+                // Eskiden res\ içindeki 3.8.2.1 kurulum dosyası ve 1.4.7.1 MSI her durumda
                 // çalıştırılıyordu; farklı bir sürüm kuruluyken bu, WireSock kurulum ekranını açıp
                 // kaldırmayı yarıda bırakabiliyordu.
                 try

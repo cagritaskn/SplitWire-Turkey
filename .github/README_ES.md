@@ -49,9 +49,9 @@
 
 **Nota:** Las instalaciones en esta sección funcionan solo para la aplicación Discord (los navegadores también están incluidos si ha habilitado el túnel de navegadores). Después de realizar estas instalaciones, el método relevante comenzará a funcionar automáticamente cada vez que reinicie su sistema.
 
-- **Instalación Estándar WS:** Instala WireSock 3.4.8.1 junto con ByeDPI-Drover; los canales de texto pasan por ByeDPI, los de voz por WireSock. (Si la opción "Túnel también para navegadores" está habilitada, también se realiza túnel para navegadores de internet)
+- **Instalación Estándar WS:** Instala WireSock 3.8.2.1 junto con ByeDPI-Drover; los canales de texto pasan por ByeDPI, los de voz por WireSock. (Si la opción "Túnel también para navegadores" está habilitada, también se realiza túnel para navegadores de internet)
 
-- **Instalación Alternativa WS:** Instala solo WireSock 3.4.8.1 independiente (sin ByeDPI ni Drover); todo el tráfico se tuneliza directamente a través de WireSock. (Si la opción "Túnel también para navegadores" está habilitada, también se realiza túnel para navegadores de internet)
+- **Instalación Alternativa WS:** Instala solo WireSock 3.8.2.1 independiente (sin ByeDPI ni Drover); todo el tráfico se tuneliza directamente a través de WireSock. (Si la opción "Túnel también para navegadores" está habilitada, también se realiza túnel para navegadores de internet)
 
 - **Túnel también para navegadores:** Además de la aplicación Discord; se realiza túnel para navegadores de internet populares como Chrome, Firefox, Opera, OperaGX, Brave, Vivaldi, Zen, Chromium y Edge.
 

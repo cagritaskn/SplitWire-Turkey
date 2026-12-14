@@ -55,9 +55,9 @@
 
 **Not:** Bu bölümdeki kurulumlar, yalnızca Discord uygulaması için (Eğer tarayıcı tünellemesini aktifleştirdiyseniz tarayıcılar da dahil) çalışır. Bu kurulumları gerçekleştirdikten sonra sisteminizi her yeniden başlatışınızda ilgili yöntem otomatik olarak çalışmaya başlar.
 
-- **WS Standart Kurulum:** WireSock 3.4.8.1 ve ByeDPI-Drover birlikte kurulur; metin kanalları ByeDPI, sesli kanallar WireSock üzerinden tünellenir. (Tarayıcılar için de tünelleme yap seçeneği açık ise internet tarayıcılarında da tünelleme yapılır)
+- **WS Standart Kurulum:** WireSock 3.8.2.1 ve ByeDPI-Drover birlikte kurulur; metin kanalları ByeDPI, sesli kanallar WireSock üzerinden tünellenir. (Tarayıcılar için de tünelleme yap seçeneği açık ise internet tarayıcılarında da tünelleme yapılır)
 
-- **WS Alternatif Kurulum:** Yalnızca saf WireSock 3.4.8.1 kurulur (ByeDPI ve Drover olmadan), tüm trafik doğrudan WireSock üzerinden tünellenir. (Tarayıcılar için de tünelleme yap seçeneği açık ise internet tarayıcılarında da tünelleme yapılır)
+- **WS Alternatif Kurulum:** Yalnızca saf WireSock 3.8.2.1 kurulur (ByeDPI ve Drover olmadan), tüm trafik doğrudan WireSock üzerinden tünellenir. (Tarayıcılar için de tünelleme yap seçeneği açık ise internet tarayıcılarında da tünelleme yapılır)
 
 - **Tarayıcılar için de tünelleme yap:** Discord uygulaması yanında; Chrome, Firefox, Opera, OperaGX, Brave, Vivaldi, Zen, Chromium ve Edge gibi popüler internet tarayıcıları için de tünelleme yapılır.
 

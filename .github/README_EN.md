@@ -49,9 +49,9 @@ You can follow the installation and usage instructions from the video guide prep
 
 **Note:** The installations in this section work only for the Discord application (browsers are also included if you have enabled browser tunneling). After performing these installations, the relevant method will automatically start working every time you restart your system.
 
-- **WS Standard Installation:** Installs WireSock 3.4.8.1 together with ByeDPI-Drover; text channels are routed via ByeDPI, voice channels via WireSock. (If the "Tunnel for browsers too" option is enabled, tunneling is also performed for internet browsers)
+- **WS Standard Installation:** Installs WireSock 3.8.2.1 together with ByeDPI-Drover; text channels are routed via ByeDPI, voice channels via WireSock. (If the "Tunnel for browsers too" option is enabled, tunneling is also performed for internet browsers)
 
-- **WS Alternative Installation:** Installs standalone WireSock 3.4.8.1 only (without ByeDPI and Drover); all traffic is tunneled directly through WireSock. (If the "Tunnel for browsers too" option is enabled, tunneling is also performed for internet browsers)
+- **WS Alternative Installation:** Installs standalone WireSock 3.8.2.1 only (without ByeDPI and Drover); all traffic is tunneled directly through WireSock. (If the "Tunnel for browsers too" option is enabled, tunneling is also performed for internet browsers)
 
 - **Tunnel for browsers too:** In addition to the Discord application; tunneling is performed for popular internet browsers such as Chrome, Firefox, Opera, OperaGX, Brave, Vivaldi, Zen, Chromium and Edge.
 

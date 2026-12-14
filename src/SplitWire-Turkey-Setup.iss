@@ -132,6 +132,10 @@ ShowLanguageDialog=yes
 Name: "desktopicon"; Description: "{cm:CreateDesktopShortcut}"; GroupDescription: "{cm:AdditionalIcons}"
 Name: "quicklaunchicon"; Description: "{cm:CreateQuickLaunchShortcut}"; GroupDescription: "{cm:AdditionalIcons}"; Check: not IsAdminInstallMode
 
+[InstallDelete]
+; WireSock 3.8.2.1 replaced the 3.4.8.1 installer; remove the old copy on upgrade.
+Type: files; Name: "{app}\res\wiresock-secure-connect-x64-3.4.8.1.exe"
+
 [Files]
 Source: "SplitWire-Turkey.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "SplitWire-Turkey.dll"; DestDir: "{app}"; Flags: ignoreversion
