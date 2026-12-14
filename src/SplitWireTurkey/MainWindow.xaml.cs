@@ -1364,6 +1364,9 @@ namespace SplitWireTurkey
 
             if (_serviceStatusCache.TryGetValue("dnscrypt-proxy", out bool dnscryptProxyInstalled))
                 UpdateServiceUI(dnscryptProxyInstalled, dnscryptProxyStatus, dnscryptProxyStatusText, btnDnscryptProxyRemove);
+
+            // Kurulu ama durdurulmuş zapret/zapret2 hizmetlerini işaretle, Durdur/Başlat düğmesini güncelle
+            _ = RefreshPausableServiceStatesAsync();
         }
 
         private async Task RefreshServiceStatusesAsync()
@@ -2045,6 +2048,7 @@ namespace SplitWireTurkey
                 UpdateTunTexts();
                 UpdateZapret2DiscordOnlyTexts();
                 UpdateDiscordConnectionTestTexts();
+                UpdateZapretProfileTexts();
                 try
                 {
                     txtZapretAutoHostlist.Text = LanguageManager.GetText("ui_texts", "zapret_auto_hostlist");
@@ -8758,6 +8762,8 @@ Get-DnsClientDohServerAddress
                     }
                 }
 
+                AppendUserProfiles("zapret", _zapretPresets, cmbZapretPresets);
+
                 if (cmbZapretPresets.Items.Count > 0)
                 {
                     cmbZapretPresets.SelectedIndex = 0;
@@ -8979,6 +8985,7 @@ Get-DnsClientDohServerAddress
 
         private void CmbZapretPresets_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            UpdateProfileDeleteButton("zapret");
             if (cmbZapretPresets.SelectedIndex >= 0 && cmbZapretPresets.SelectedIndex < _zapretPresets.Count)
             {
                 // Önayar değiştiğinde textbox içeriğini güncelle
@@ -12269,6 +12276,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     }
                 }
 
+                AppendUserProfiles("zapret2", _zapret2Presets, cmbZapret2Presets);
+
                 if (cmbZapret2Presets.Items.Count > 0)
                 {
                     cmbZapret2Presets.SelectedIndex = 0;
@@ -12446,6 +12455,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private void CmbZapret2Presets_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            UpdateProfileDeleteButton("zapret2");
             if (cmbZapret2Presets.SelectedIndex >= 0 && cmbZapret2Presets.SelectedIndex < _zapret2Presets.Count)
             {
                 // Önayar değiştiğinde textbox içeriğini güncelle
@@ -14844,7 +14854,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             try
             {
                 var allHelpButtons = new[] { btnHelpMainPage, btnHelpByeDPI, btnHelpZapret, btnHelpZapret2, btnHelpGoodbyeDPI, btnHelpDiscord, btnHelpAdvanced };
-                System.Windows.Controls.Button? activeButton =
+                System.Windows.Controls.Button activeButton =
                     TabControl.SelectedItem == tabByeDPI ? btnHelpByeDPI :
                     TabControl.SelectedItem == tabZapret ? btnHelpZapret :
                     TabControl.SelectedItem == tabZapret2 ? btnHelpZapret2 :

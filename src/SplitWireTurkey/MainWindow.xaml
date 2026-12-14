@@ -996,6 +996,16 @@
                                       Width="155"
                                       FontFamily="{StaticResource PoppinsRegular}"
                                       SelectionChanged="CmbZapretPresets_SelectionChanged"/>
+                            <Button x:Name="btnZapretProfileSave" Content="+" Width="28" Height="26" Padding="0" Margin="6,0,0,0"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" Click="BtnZapretProfileSave_Click"
+                                    ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="8000">
+                                <Button.ToolTip><ToolTip x:Name="tooltipZapretProfileSave" FontFamily="Poppins Regular" FontSize="12" Placement="Mouse"/></Button.ToolTip>
+                            </Button>
+                            <Button x:Name="btnZapretProfileDelete" Content="−" Width="28" Height="26" Padding="0" Margin="4,0,0,0" IsEnabled="False"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" Click="BtnZapretProfileDelete_Click"
+                                    ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="8000" ToolTipService.ShowOnDisabled="True">
+                                <Button.ToolTip><ToolTip x:Name="tooltipZapretProfileDelete" FontFamily="Poppins Regular" FontSize="12" Placement="Mouse"/></Button.ToolTip>
+                            </Button>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal"
@@ -1293,6 +1303,16 @@
                                       Width="155"
                                       FontFamily="{StaticResource PoppinsRegular}"
                                       SelectionChanged="CmbZapret2Presets_SelectionChanged"/>
+                            <Button x:Name="btnZapret2ProfileSave" Content="+" Width="28" Height="26" Padding="0" Margin="6,0,0,0"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" Click="BtnZapret2ProfileSave_Click"
+                                    ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="8000">
+                                <Button.ToolTip><ToolTip x:Name="tooltipZapret2ProfileSave" FontFamily="Poppins Regular" FontSize="12" Placement="Mouse"/></Button.ToolTip>
+                            </Button>
+                            <Button x:Name="btnZapret2ProfileDelete" Content="−" Width="28" Height="26" Padding="0" Margin="4,0,0,0" IsEnabled="False"
+                                    Style="{StaticResource MaterialDesignOutlinedButton}" Click="BtnZapret2ProfileDelete_Click"
+                                    ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="8000" ToolTipService.ShowOnDisabled="True">
+                                <Button.ToolTip><ToolTip x:Name="tooltipZapret2ProfileDelete" FontFamily="Poppins Regular" FontSize="12" Placement="Mouse"/></Button.ToolTip>
+                            </Button>
                         </StackPanel>
                         
                         <StackPanel Orientation="Horizontal"
@@ -2466,11 +2486,17 @@
                                        FontFamily="{StaticResource PoppinsRegular}"/>
                         </StackPanel>
                         
-                        <Button Grid.Column="2"
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="btnZapretServiceToggle" Content="Durdur" Style="{StaticResource AdvancedRemoveButtonStyle}"
+                                    Background="#5A4A00" BorderBrush="#E0B000" Margin="0,0,6,0" Visibility="Collapsed"
+                                    Click="BtnZapretServiceToggle_Click" ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="8000">
+                                <Button.ToolTip><ToolTip x:Name="tooltipZapretServiceToggle" FontFamily="Poppins Regular" FontSize="12" Placement="Mouse"/></Button.ToolTip>
+                            </Button>
+                        <Button 
                                 x:Name="btnZapretServiceRemove" 
                                 Content="Kaldır" 
                                 Style="{StaticResource AdvancedRemoveButtonStyle}"
-                                HorizontalAlignment="Right"
+                                
                                 Visibility="Collapsed"
                                 Click="BtnZapretServiceRemove_Click"
                                 ToolTipService.InitialShowDelay="1000"
@@ -2482,6 +2508,7 @@
                                          Placement="Mouse"/>
                             </Button.ToolTip>
                         </Button>
+                        </StackPanel>
                     </Grid>
 
                     <!-- Zapret2 Hizmeti -->
@@ -2511,11 +2538,17 @@
                                        FontFamily="{StaticResource PoppinsRegular}"/>
                         </StackPanel>
 
-                        <Button Grid.Column="2"
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="btnZapret2ServiceToggle" Content="Durdur" Style="{StaticResource AdvancedRemoveButtonStyle}"
+                                    Background="#5A4A00" BorderBrush="#E0B000" Margin="0,0,6,0" Visibility="Collapsed"
+                                    Click="BtnZapret2ServiceToggle_Click" ToolTipService.InitialShowDelay="500" ToolTipService.ShowDuration="8000">
+                                <Button.ToolTip><ToolTip x:Name="tooltipZapret2ServiceToggle" FontFamily="Poppins Regular" FontSize="12" Placement="Mouse"/></Button.ToolTip>
+                            </Button>
+                        <Button 
                                 x:Name="btnZapret2ServiceRemove"
                                 Content="Kaldır"
                                 Style="{StaticResource AdvancedRemoveButtonStyle}"
-                                HorizontalAlignment="Right"
+                                
                                 Visibility="Collapsed"
                                 Click="BtnZapret2ServiceRemove_Click"
                                 ToolTipService.InitialShowDelay="1000"
@@ -2527,6 +2560,7 @@
                                          Placement="Mouse"/>
                             </Button.ToolTip>
                         </Button>
+                        </StackPanel>
                     </Grid>
 
                     <!-- GoodbyeDPI Hizmeti -->

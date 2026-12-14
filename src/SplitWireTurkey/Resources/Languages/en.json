@@ -41,7 +41,10 @@
         "remove_zapret2": "Remove Zapret2",
         "tun_install": "Install TUN Service",
         "tun_remove": "Remove TUN Service",
-        "discord_connection_test": "Test Discord Connection"
+        "discord_connection_test": "Test Discord Connection",
+        "service_stop": "Stop",
+        "service_start": "Start",
+        "cancel": "Cancel"
     },
     "combobox_items": {
         "fast": "Fast",
@@ -126,7 +129,13 @@
         "tooltip_zapret2_discord_only": "When on, the DPI bypass is applied only to connections of the Discord app (Discord.exe, PTB, Canary and its updater). Browsers and other programs are not affected; Discord in a web browser is not covered either.",
         "tooltip_discord_connection_test": "Checks the Discord connection without changing any settings: compares the system DNS answer with encrypted DNS (DoH), tries a TLS connection to the real server, lists the running methods and suggests what to do.",
         "zapret_auto_hostlist": "Apply only to blocked sites (automatic list)",
-        "tooltip_zapret_auto_hostlist": "When on, Zapret applies the bypass only to domains that are actually blocked. winws detects domains whose connections fail several times and adds them to the list, so a blocked site may fail on the first few attempts and then open. Other sites are not affected at all."
+        "tooltip_zapret_auto_hostlist": "When on, Zapret applies the bypass only to domains that are actually blocked. winws detects domains whose connections fail several times and adds them to the list, so a blocked site may fail on the first few attempts and then open. Other sites are not affected at all.",
+        "profile_title": "Profile",
+        "profile_name_prompt": "Which name should these parameters be saved under? (e.g. Home, School, Mobile data)",
+        "tooltip_profile_save": "Saves the parameters in the box as a named profile. Profiles appear in the list with ★; on different networks pick one and apply it with 'Install Preset Service'.",
+        "tooltip_profile_delete": "Deletes the selected ★ profile (built-in presets cannot be deleted).",
+        "tooltip_service_toggle": "Temporarily stops or restarts the service without removing it (e.g. to open corporate/university sites). The service starts again automatically after a restart.",
+        "service_stopped": "Stopped"
     },
     "messages": {
         "update_available": "A new version of SplitWire-Turkey is available.\n\nCurrent version: {0}\nNew version: {1}\n\nClick Yes to go to the download page.",
@@ -403,7 +412,12 @@
         "tun_install_success": "The TUN service is installed and the connection to Discord was verified. Restart Discord.",
         "tun_install_failed": "The TUN service was installed but the connection to Discord could not be verified. See tun.log and sing-box.log in the Logs folder.",
         "tun_singbox_missing": "sing-box was not found (res\\singbox\\sing-box.exe). Please reinstall the application.",
-        "wgcf_error_detail": "wgcf error: {0}\n\nDetails are in wgcf.log in the Logs folder."
+        "wgcf_error_detail": "wgcf error: {0}\n\nDetails are in wgcf.log in the Logs folder.",
+        "profile_overwrite_confirm": "A profile named '{0}' already exists. Overwrite it?",
+        "profile_saved": "Profile '{0}' saved. To use it, select it in the list and install the service.",
+        "profile_delete_confirm": "Delete profile '{0}'?",
+        "profile_error": "Profile operation failed: {0}",
+        "service_toggle_failed": "The state of the '{0}' service could not be changed (state: {1}). See the log file for details."
     },
     "about": {
         "title": "About - SplitWire-Turkey",

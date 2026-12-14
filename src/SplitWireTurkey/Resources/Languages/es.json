@@ -41,7 +41,10 @@
         "remove_zapret2": "Eliminar Zapret2",
         "tun_install": "Instalar servicio TUN",
         "tun_remove": "Quitar servicio TUN",
-        "discord_connection_test": "Probar conexión de Discord"
+        "discord_connection_test": "Probar conexión de Discord",
+        "service_stop": "Detener",
+        "service_start": "Iniciar",
+        "cancel": "Cancelar"
     },
     "combobox_items": {
         "fast": "Rápido",
@@ -126,7 +129,13 @@
         "tooltip_zapret2_discord_only": "Si está activado, la evasión de DPI solo se aplica a las conexiones de la aplicación de Discord (Discord.exe, PTB, Canary y su actualizador). Los navegadores y otros programas no se ven afectados; Discord en el navegador tampoco.",
         "tooltip_discord_connection_test": "Comprueba la conexión con Discord sin cambiar ninguna configuración: compara la respuesta del DNS del sistema con DNS cifrado (DoH), intenta una conexión TLS con el servidor real, muestra los métodos en ejecución y sugiere qué hacer.",
         "zapret_auto_hostlist": "Aplicar solo a sitios bloqueados (lista automática)",
-        "tooltip_zapret_auto_hostlist": "Si está activado, Zapret aplica la evasión solo a los dominios realmente bloqueados. winws detecta los dominios cuyas conexiones fallan varias veces y los añade a la lista, por lo que un sitio bloqueado puede fallar en los primeros intentos y luego abrirse. Los demás sitios no se ven afectados."
+        "tooltip_zapret_auto_hostlist": "Si está activado, Zapret aplica la evasión solo a los dominios realmente bloqueados. winws detecta los dominios cuyas conexiones fallan varias veces y los añade a la lista, por lo que un sitio bloqueado puede fallar en los primeros intentos y luego abrirse. Los demás sitios no se ven afectados.",
+        "profile_title": "Perfil",
+        "profile_name_prompt": "¿Con qué nombre desea guardar estos parámetros? (p. ej. Casa, Escuela, Datos móviles)",
+        "tooltip_profile_save": "Guarda los parámetros del cuadro como un perfil con nombre. Los perfiles aparecen en la lista con ★; en otras redes selecciónelo y aplíquelo con «Instalar servicio con preajuste».",
+        "tooltip_profile_delete": "Elimina el perfil ★ seleccionado (los preajustes incluidos no se pueden eliminar).",
+        "tooltip_service_toggle": "Detiene o vuelve a iniciar el servicio temporalmente sin quitarlo (p. ej. para abrir sitios corporativos o universitarios). Tras reiniciar el equipo, el servicio vuelve a iniciarse automáticamente.",
+        "service_stopped": "Detenido"
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",
@@ -403,7 +412,12 @@
         "tun_install_success": "El servicio TUN está instalado y se verificó la conexión con Discord. Reinicie Discord.",
         "tun_install_failed": "El servicio TUN se instaló, pero no se pudo verificar la conexión con Discord. Consulte tun.log y sing-box.log en la carpeta Logs.",
         "tun_singbox_missing": "No se encontró sing-box (res\\singbox\\sing-box.exe). Vuelva a instalar la aplicación.",
-        "wgcf_error_detail": "Error de wgcf: {0}\n\nLos detalles están en wgcf.log, en la carpeta Logs."
+        "wgcf_error_detail": "Error de wgcf: {0}\n\nLos detalles están en wgcf.log, en la carpeta Logs.",
+        "profile_overwrite_confirm": "Ya existe un perfil llamado «{0}». ¿Sobrescribirlo?",
+        "profile_saved": "Perfil «{0}» guardado. Para usarlo, selecciónelo en la lista e instale el servicio.",
+        "profile_delete_confirm": "¿Eliminar el perfil «{0}»?",
+        "profile_error": "Error en la operación de perfil: {0}",
+        "service_toggle_failed": "No se pudo cambiar el estado del servicio «{0}» (estado: {1}). Consulte el registro para más detalles."
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",
