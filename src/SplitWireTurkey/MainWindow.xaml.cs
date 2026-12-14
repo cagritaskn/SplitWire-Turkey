@@ -6293,22 +6293,18 @@ try {{
                     var startResult = ExecuteCommandString("net", "start ProxiFyreService");
                     File.AppendAllText(logPath, $"ProxiFyreService başlatma sonucu: {startResult}\n");
 
-                    // Başarı kontrolü - birden fazla başarı göstergesi kontrol et
-                    var success = startResult.Contains("başlatıldı") || 
-                                 startResult.Contains("started") || 
-                                 startResult.Contains("SUCCESS") ||
-                                 startResult.Contains("service is already running") ||
-                                 startResult.Contains("hizmet zaten çalışıyor");
-
-                    // Hizmetin gerçekten çalışıp çalışmadığını kontrol et
-                    if (success)
+                    // The result is read from the service state: "net start" prints its message in the
+                    // console code page, which garbled Turkish text ("baŸlatld") and made a running
+                    // service look failed.
+                    // "sc query" prints the state number (4 = RUNNING) in every language.
+                    var success = false;
+                    for (var i = 0; i < 20 && !success; i++)
                     {
-                        var queryResult = ExecuteCommandString("sc", "query ProxiFyreService");
-                        File.AppendAllText(logPath, $"ProxiFyreService durum kontrolü: {queryResult}\n");
-                        
-                        // Hizmet durumunu kontrol et
-                        success = queryResult.Contains("RUNNING") || queryResult.Contains("ÇALIŞIYOR");
+                        var query = ExecuteCommandString("sc", "query ProxiFyreService");
+                        success = System.Text.RegularExpressions.Regex.IsMatch(query, @"STATE\s*:\s*4\b");
+                        if (!success) System.Threading.Thread.Sleep(1000);
                     }
+                    File.AppendAllText(logPath, $"ProxiFyreService çalışıyor: {(success ? "evet" : "hayır")}\n");
 
                     return success;
                 }
