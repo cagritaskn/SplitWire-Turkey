@@ -12290,6 +12290,18 @@ echo Hizmet kurulum işlemi tamamlandı.
             ("Vodafone Mobil", "--payload=tls_client_hello --lua-desync=multidisorder:pos=2:seqovl=1"),
         };
 
+        // QUINRY/Zapret4Discord profiles.json'daki (2026-11-08.3) Türkiye stratejileri; ilki
+        // (multidisorder:pos=2:seqovl=1) ISS ayarlarında zaten var, kalan beşi burada. ISS
+        // ayarlarının aksine en başa taşınmaz: eksikse listenin EN SONUNA eklenir.
+        private static readonly (string Name, string Args)[] _zapret2ExtraPresets = new[]
+        {
+            ("Sahte MD5 + Bolme", "--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_md5:repeats=1 --lua-desync=fake:blob=fake_default_tls:tcp_md5:tls_mod=rnd,dupsid:repeats=1 --lua-desync=multisplit:pos=2"),
+            ("TLS Ortusme", "--payload=tls_client_hello --lua-desync=multisplit:pos=2,sniext+1:seqovl=679:seqovl_pattern=fake_default_tls:tcp_ts_up"),
+            ("Sahte TLS Ters Sira", "--payload=tls_client_hello --lua-desync=fake:blob=fake_default_tls:tcp_md5:tcp_seq=-10000:repeats=6 --lua-desync=multidisorder:pos=1,midsld"),
+            ("Sahte TLS Bolme", "--payload=tls_client_hello --lua-desync=fake:blob=fake_default_tls:tcp_md5:repeats=6 --lua-desync=multisplit:pos=1,midsld"),
+            ("MD5 Sahte Bolme", "--payload=tls_client_hello --lua-desync=fakedsplit:pos=1,midsld:tcp_md5"),
+        };
+
         private void EnsureZapret2IspPresets(string presetsPath)
         {
             try
@@ -12319,6 +12331,17 @@ echo Hizmet kurulum işlemi tamamlandı.
                     newLines.Add($"{p.Name}:{p.Args}");
                 }
                 newLines.AddRange(otherLines);
+
+                var presentNames = new HashSet<string>(
+                    newLines.Where(l => l.Contains(":")).Select(l => l.Split(new[] { ':' }, 2)[0].Trim()),
+                    StringComparer.OrdinalIgnoreCase);
+                foreach (var p in _zapret2ExtraPresets)
+                {
+                    if (!presentNames.Contains(p.Name))
+                    {
+                        newLines.Add($"{p.Name}:{p.Args}");
+                    }
+                }
 
                 if (!newLines.SequenceEqual(lines))
                 {
