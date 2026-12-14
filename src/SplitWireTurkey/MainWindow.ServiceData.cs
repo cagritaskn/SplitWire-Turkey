@@ -116,12 +116,10 @@ namespace SplitWireTurkey
                 EnsureProtectedServiceRoot();
 
                 var services = FindServicesUsingPath(legacyRoot);
-                // The task's command line is not read back (schtasks output uses the console code page,
-                // which can garble non-ASCII user names); an installed task with the config still in the
-                // old folder is created again with the new paths instead.
-                var taskUsesLegacy = IsTunTaskInstalled() &&
-                    File.Exists(Path.Combine(legacyRoot, "SingBox", "config.json")) &&
-                    !File.Exists(Path.Combine(newRoot, "SingBox", "config.json"));
+                // The task's command line is read through the Task Scheduler COM API (schtasks output uses
+                // the console code page, which garbles non-ASCII user names).
+                var taskCommand = ReadTaskCommandLine(TunTaskName);
+                var taskUsesLegacy = taskCommand != null && taskCommand.IndexOf(legacyRoot, StringComparison.OrdinalIgnoreCase) >= 0;
                 L($"Eski klasörü kullanan hizmetler: {(services.Count == 0 ? "yok" : string.Join(", ", services.Select(s => s.Name)))}; TUN görevi: {(taskUsesLegacy ? "evet" : "hayır")}");
 
                 // 1) Stop what runs from the old folder (programs first, then drivers such as WinDivert)
@@ -203,6 +201,29 @@ namespace SplitWireTurkey
             finally
             {
                 try { File.AppendAllLines(Path.Combine(GetAppDataLogsDirectory(), "service-data-migration.log"), log); } catch { }
+            }
+        }
+
+        /// <summary>Program and arguments of every action of a scheduled task, or null.</summary>
+        internal static string? ReadTaskCommandLine(string taskName)
+        {
+            try
+            {
+                var type = Type.GetTypeFromProgID("Schedule.Service");
+                if (type == null) return null;
+                dynamic service = Activator.CreateInstance(type)!;
+                service.Connect();
+                dynamic task = service.GetFolder("\\").GetTask(taskName);
+                var sb = new System.Text.StringBuilder();
+                foreach (dynamic action in task.Definition.Actions)
+                {
+                    try { sb.Append((string)action.Path).Append(' ').Append((string)action.Arguments).Append('\n'); } catch { }
+                }
+                return sb.ToString();
+            }
+            catch
+            {
+                return null; // no such task
             }
         }
 

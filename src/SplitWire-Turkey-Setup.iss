@@ -172,6 +172,8 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchAfterInstall}"; Flags
 // Global değişkenler
 var
   UninstallLanguage: String;
+  // Programs that run from {app} and lock their files during an upgrade
+  TunWasRunning, ByeDPIWasRunning, ProxiFyreWasRunning: Boolean;
 
 // Forward declarations
 function IsServiceInstalled(ServiceName: String): Boolean; forward;
@@ -292,11 +294,58 @@ begin
   Result := UninstallLanguage;
 end;
 
-procedure CurStepChanged(CurStep: TSetupStep);
+function IsProcessRunning(const ExeName: String): Boolean;
 var
-  LocalAppDataPath: String;
-  SplitWireTurkeyPath: String;
+  ResultCode: Integer;
 begin
+  // tasklist | find returns 0 when the process is listed; runs hidden (no console window).
+  Result := Exec(ExpandConstant('{cmd}'), '/C tasklist /NH /FI "IMAGENAME eq ' + ExeName + '" | find /I "' + ExeName + '"',
+    '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0);
+end;
+
+procedure RunHiddenWait(const FileName, Params: String);
+var
+  ResultCode: Integer;
+begin
+  Exec(FileName, Params, '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Log(FileName + ' ' + Params + ' -> ' + IntToStr(ResultCode));
+end;
+
+// sing-box (TUN), ciadpi (ByeDPI) and ProxiFyre run from {app}\res and keep their files locked,
+// so an upgrade failed with "file in use" while they were running. They are stopped here and
+// started again after the files are replaced, so the bypass keeps working after the upgrade.
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+begin
+  Result := '';
+  TunWasRunning := IsProcessRunning('sing-box.exe');
+  ByeDPIWasRunning := IsProcessRunning('ciadpi.exe');
+  ProxiFyreWasRunning := IsProcessRunning('ProxiFyre.exe');
+  if TunWasRunning then
+  begin
+    RunHiddenWait('schtasks.exe', '/End /TN "SplitWire-Turkey TUN"');
+    RunHiddenWait('taskkill.exe', '/F /IM sing-box.exe');
+  end;
+  if ProxiFyreWasRunning then
+  begin
+    RunHiddenWait('sc.exe', 'stop ProxiFyreService');
+    RunHiddenWait('taskkill.exe', '/F /IM ProxiFyre.exe');
+  end;
+  if ByeDPIWasRunning then
+  begin
+    RunHiddenWait('sc.exe', 'stop ByeDPI');
+    RunHiddenWait('taskkill.exe', '/F /IM ciadpi.exe');
+  end;
+  Sleep(1500);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep = ssPostInstall then
+  begin
+    if ByeDPIWasRunning then RunHiddenWait('sc.exe', 'start ByeDPI');
+    if ProxiFyreWasRunning then RunHiddenWait('sc.exe', 'start ProxiFyreService');
+    if TunWasRunning then RunHiddenWait('schtasks.exe', '/Run /TN "SplitWire-Turkey TUN"');
+  end;
   if CurStep = ssInstall then
   begin
     // %LOCALAPPDATA%\SplitWire-Turkey is no longer deleted here: services of older versions still
