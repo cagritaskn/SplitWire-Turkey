@@ -3,8 +3,8 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
         Title="SplitWire-Turkey" 
-        Height="640" Width="680"
-        MinHeight="640" MinWidth="680"
+        Height="640" Width="780"
+        MinHeight="640" MinWidth="780"
         WindowStartupLocation="CenterScreen"
         ResizeMode="CanMinimize"
         Background="{DynamicResource MaterialDesignPaper}"
@@ -1758,14 +1758,6 @@
             <TabItem x:Name="tabTun" Header="TUN" FontFamily="{StaticResource PoppinsBold}">
                 <Grid Margin="16">
                     <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
-                        <TextBlock x:Name="txtTunDescription"
-                                   Text="Engellenen Discord bağlantılarını sanal bir ağ bağdaştırıcısı üzerinden geçirir. DNS ve proxy ayarlarını değiştirmez, Discord'a DLL eklemez."
-                                   FontFamily="{StaticResource PoppinsRegular}"
-                                   FontSize="12"
-                                   TextWrapping="Wrap"
-                                   TextAlignment="Center"
-                                   MaxWidth="460"
-                                   Margin="0,0,0,15"/>
                         <Button x:Name="btnTunInstall"
                                 Content="TUN Hizmetini Kur"
                                 Style="{StaticResource MaterialDesignOutlinedButton}"
@@ -3023,6 +3015,16 @@
                 Margin="0,0,20,20"
                 Visibility="Collapsed"
                 Click="BtnHelpAdvanced_Click"/>
+
+        <Button x:Name="btnHelpTun"
+                Grid.RowSpan="3"
+                Content="?"
+                Style="{StaticResource InfoButtonStyle}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Margin="0,0,20,20"
+                Visibility="Collapsed"
+                Click="BtnHelpTun_Click"/>
 
         <!-- Loading Overlay -->
         <Grid x:Name="loadingOverlay" 

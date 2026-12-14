@@ -119,7 +119,6 @@
         "tooltip_reset_dns_doh": "Restablece los cambios DNS y DoH realizados con SplitWire-Turkey. La configuración DNS se establece en Automático(DHCP).",
         "tooltip_uninstall_splitwire": "Elimina los servicios instalados con SplitWire-Turkey, revierte los cambios y desinstala el programa de su sistema.",
         "tooltip_discord_remove": "Elimina la aplicación relevante.",
-        "tun_description": "Envía las conexiones bloqueadas de Discord a través de un adaptador de red virtual (sing-box). No cambia la configuración de DNS ni de proxy de Windows y no inyecta una DLL en Discord. Solo las direcciones de Discord (opcionalmente Roblox) se resuelven con DNS cifrado; los demás sitios y programas no se ven afectados.",
         "tun_roblox": "Incluir también las conexiones de Roblox",
         "tooltip_tun_install": "Instala un adaptador TUN de sing-box que solo cubre las conexiones de Discord (opcionalmente Roblox) y lo inicia al arrancar. Estos dominios se resuelven con DNS cifrado (DoH) y el saludo TLS se fragmenta para evitar el DPI. Las demás consultas DNS y conexiones funcionan como antes.",
         "tun_status_running": "Estado: TUN en ejecución",
@@ -424,7 +423,9 @@
         "dns_poisoned_startup_title": "Bloqueo de DNS detectado",
         "dns_poisoned_startup": "El DNS de su proveedor devuelve una dirección falsa para «{0}» ({1}).\n\nAunque el método de evasión instalado funcione, Discord se quedará en «Checking for updates» / «Update failed».\n\n¿Aplicar ahora la configuración de DNS? (Se usa el método DNS de la pestaña Avanzado.)\n\nSi elige No, no se volverá a preguntar durante 7 días. El método TUN corrige el DNS internamente sin tocar la configuración del sistema.",
         "dns_poisoned_fixed": "Configuración de DNS aplicada; los nombres de Discord ya se resuelven a la dirección correcta. Reinicie Discord.",
-        "dns_poisoned_not_fixed": "Se aplicó la configuración de DNS, pero los nombres de Discord siguen resolviéndose a una dirección falsa. Su red puede estar redirigiendo también las consultas DNS. Cambie el método DNS en la pestaña Avanzado e inténtelo de nuevo, o use el método TUN."
+        "dns_poisoned_not_fixed": "Se aplicó la configuración de DNS, pero los nombres de Discord siguen resolviéndose a una dirección falsa. Su red puede estar redirigiendo también las consultas DNS. Cambie el método DNS en la pestaña Avanzado e inténtelo de nuevo, o use el método TUN.",
+        "tun_install_title": "Instalación de TUN",
+        "confirm_tun_install": "Se instalará TUN. Antes de la instalación se eliminarán los demás métodos de evasión (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) y se cerrará Discord. ¿Desea continuar?"
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",
@@ -691,5 +692,23 @@
         "roblox_header": "Roblox:",
         "roblox_ok": "La conexión con Roblox parece correcta.",
         "roblox_blocked": "Roblox está bloqueado (DNS y/o DPI). Instale el método TUN con la opción de Roblox activada, o añada Roblox a la lista en otros métodos y active la opción de cambio de DNS."
+    },
+    "tun_help": {
+        "title": "Ayuda de TUN - SplitWire-Turkey",
+        "page_title": "Uso de TUN",
+        "note": "Nota: ",
+        "note_text": "TUN envía las conexiones bloqueadas de Discord (y opcionalmente de Roblox) a través de un adaptador de red virtual. No cambia la configuración de DNS ni de proxy y no añade ninguna DLL a Discord; los demás sitios y aplicaciones no se ven afectados. Una vez instalado sigue funcionando con SplitWire-Turkey cerrado y se inicia automáticamente cada vez que se enciende el equipo.",
+        "what_title": "Cómo funciona: ",
+        "what_text": "Los nombres de Discord se resuelven internamente con DNS cifrado (DoH), lo que evita el bloqueo DNS del proveedor. El primer paquete de la conexión (TLS ClientHello) se divide en partes para evitar el DPI.",
+        "install_title": "Instalar servicio TUN: ",
+        "install_text": "Primero elimina los demás métodos de evasión (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) y cierra Discord; después instala TUN. La instalación elige un método que funcione en su red y prueba la conexión con Discord.",
+        "roblox_title": "Roblox: ",
+        "roblox_text": "Si está activado, las conexiones de roblox.com también pasan por TUN. El tráfico de los servidores de juego no entra en TUN, por lo que no añade latencia. Reinstale TUN después de cambiarlo.",
+        "status_title": "Estado: ",
+        "status_text": "Muestra si TUN está instalado y en ejecución. También puede detenerlo e iniciarlo desde la pestaña Avanzado.",
+        "remove_title": "Quitar TUN: ",
+        "remove_text": "Detiene TUN e impide que se inicie al arrancar.",
+        "note2": "Nota 2: ",
+        "note2_text": "Si Discord no se abre, use el botón 'Probar conexión de Discord' de la pestaña Reparar y comparta el informe con nosotros."
     }
 }

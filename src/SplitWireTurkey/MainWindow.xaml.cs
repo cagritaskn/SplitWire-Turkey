@@ -5382,7 +5382,7 @@ try {{
                 // Merkezi boyut hesaplama ve güncelleme
                 AnimateWindowHeight(_byeDPIHeight, TimeSpan.FromMilliseconds(400));
                 
-                this.Width = 680;
+                this.Width = MainWindowWidth;
                 
                 // Cache'den hızlı kontrol yap
                 CheckByeDPIRemoveButtonVisibilityFromCache();
@@ -5399,7 +5399,7 @@ try {{
                 // Merkezi boyut hesaplama ve güncelleme
                 AnimateWindowHeight(_discordHeight, TimeSpan.FromMilliseconds(400));
                 
-                this.Width = 680;
+                this.Width = MainWindowWidth;
                 
                 // Discord durumunu kontrol et
                 CheckDiscordStatus();
@@ -5416,7 +5416,7 @@ try {{
                 // Merkezi boyut hesaplama ve güncelleme
                 UpdateZapretWindowSize();
                 
-                this.Width = 680;
+                this.Width = MainWindowWidth;
                 
                 // Cache'den hızlı kontrol yap
                 CheckZapretRemoveButtonVisibilityFromCache();
@@ -5433,7 +5433,7 @@ try {{
                 // Merkezi boyut hesaplama ve güncelleme
                 UpdateZapret2WindowSize();
 
-                this.Width = 680;
+                this.Width = MainWindowWidth;
 
                 // Cache'den hızlı kontrol yap
                 CheckZapret2RemoveButtonVisibilityFromCache();
@@ -5450,7 +5450,7 @@ try {{
                 // Switch durumlarını kontrol et ve boyutu hesapla
                 UpdateGoodbyeDPIWindowSize();
                 
-                this.Width = 680;
+                this.Width = MainWindowWidth;
                 
                 // Cache'den hızlı kontrol yap
                 CheckGoodbyeDPIRemoveButtonVisibilityFromCache();
@@ -5464,7 +5464,7 @@ try {{
                 // Merkezi boyut hesaplama ve güncelleme
                 AnimateWindowHeight(_advancedHeight, TimeSpan.FromMilliseconds(400));
                 
-                    this.Width = 680;
+                    this.Width = MainWindowWidth;
                 
                 // Cache'den hızlı güncelleme yap
                 if (_serviceStatusCache.Count > 0)
@@ -5481,7 +5481,7 @@ try {{
             {
                 this.BeginAnimation(HeightProperty, null);
                 AnimateWindowHeight(_tunHeight, TimeSpan.FromMilliseconds(400));
-                this.Width = 680;
+                this.Width = MainWindowWidth;
                 UpdateTunStatus();
             }
             else // Ana Sayfa sekmesi
@@ -5493,7 +5493,7 @@ try {{
                 // Merkezi boyut hesaplama ve güncelleme
                 UpdateMainPageWindowSize();
                 
-                this.Width = 680;
+                this.Width = MainWindowWidth;
             }
             
             // Overlay görünürlüğünü sekmeye göre güncelle
@@ -8041,6 +8041,12 @@ $dohResults | ConvertTo-Json
                     {
                         File.AppendAllText(logPath, "1.5. WireSock kaldırma adımı atlandı (bu akış WireSock'un kendisini kuruyor).\n");
                     }
+
+                    // 1.6. TUN (sing-box) — Windows hizmeti değil, zamanlanmış görev olduğu için aşağıdaki
+                    // hizmet listesinde yer almıyordu; başka bir yöntemle aynı anda çalışmasın.
+                    // TUN'un kendi kurulumu da bu temizliği çağırır, ardından görevi yeniden oluşturur.
+                    File.AppendAllText(logPath, "1.6. TUN (sing-box) kaldırılıyor...\n");
+                    RemoveTunCore(m => File.AppendAllText(logPath, m + "\n"));
 
                                 // 2. Hizmetleri sırayla durdur ve kaldır
             // NOT: dnscrypt-proxy KASITLI olarak bu listede yok -- sistem geneli DNS sunucusu
@@ -14880,7 +14886,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             try
             {
-                var allHelpButtons = new[] { btnHelpMainPage, btnHelpByeDPI, btnHelpZapret, btnHelpZapret2, btnHelpGoodbyeDPI, btnHelpDiscord, btnHelpAdvanced };
+                var allHelpButtons = new[] { btnHelpMainPage, btnHelpByeDPI, btnHelpZapret, btnHelpZapret2, btnHelpGoodbyeDPI, btnHelpDiscord, btnHelpAdvanced, btnHelpTun };
                 System.Windows.Controls.Button activeButton =
                     TabControl.SelectedItem == tabByeDPI ? btnHelpByeDPI :
                     TabControl.SelectedItem == tabZapret ? btnHelpZapret :
@@ -14888,7 +14894,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                     TabControl.SelectedItem == tabGoodbyeDPI ? btnHelpGoodbyeDPI :
                     TabControl.SelectedItem == tabRepair ? btnHelpDiscord :
                     TabControl.SelectedItem == tabAdvanced ? btnHelpAdvanced :
-                    TabControl.SelectedItem == tabTun ? null :
+                    TabControl.SelectedItem == tabTun ? btnHelpTun :
                     btnHelpMainPage;
 
                 foreach (var btn in allHelpButtons)
@@ -16050,6 +16056,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                         btnHelpAdvanced.Style = darkStyle;
                         Debug.WriteLine("btnHelpAdvanced karanlık mod stili uygulandı");
                     }
+                    if (btnHelpTun != null) btnHelpTun.Style = darkStyle;
                 }
                 else
                 {
@@ -16084,6 +16091,11 @@ echo Hizmet kurulum işlemi tamamlandı.
                     {
                         AnimateBackgroundColor(btnHelpAdvanced, infoButtonColor, animationDuration);
                         AnimateForegroundColor(btnHelpAdvanced, Colors.White, animationDuration);
+                    }
+                    if (btnHelpTun != null)
+                    {
+                        AnimateBackgroundColor(btnHelpTun, infoButtonColor, animationDuration);
+                        AnimateForegroundColor(btnHelpTun, Colors.White, animationDuration);
                     }
                 }
 
@@ -16248,6 +16260,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                         btnHelpAdvanced.Style = lightStyle;
                         Debug.WriteLine("btnHelpAdvanced aydınlık mod stili uygulandı");
                     }
+                    if (btnHelpTun != null) btnHelpTun.Style = lightStyle;
                 }
                 else
                 {
@@ -16287,6 +16300,11 @@ echo Hizmet kurulum işlemi tamamlandı.
                     {
                         AnimateBackgroundColor(btnHelpAdvanced, defaultInfoColor, animationDuration);
                         AnimateForegroundColor(btnHelpAdvanced, defaultInfoTextColor, animationDuration);
+                    }
+                    if (btnHelpTun != null)
+                    {
+                        AnimateBackgroundColor(btnHelpTun, defaultInfoColor, animationDuration);
+                        AnimateForegroundColor(btnHelpTun, defaultInfoTextColor, animationDuration);
                     }
                 }
                 

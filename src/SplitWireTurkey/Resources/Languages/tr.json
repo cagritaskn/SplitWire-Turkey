@@ -119,7 +119,6 @@
         "tooltip_reset_dns_doh": "SplitWire-Turkey ile düzenlenmiş DNS ve DoH değişikliklerini sıfırlar. DNS ayarları Otomatik(DHCP) olarak ayarlanır.",
         "tooltip_uninstall_splitwire": "SplitWire-Turkey ile yüklenmiş hizmetleri kaldırır, değişiklikleri geri alır ve programı sisteminizden kaldırır.",
         "tooltip_discord_remove": "İlgili uygulamayı kaldırır.",
-        "tun_description": "Engellenen Discord bağlantılarını sanal bir ağ bağdaştırıcısı (sing-box) üzerinden geçirir. Windows'un DNS ve proxy ayarlarını değiştirmez, Discord'a DLL eklemez. Yalnızca Discord (isteğe bağlı Roblox) adresleri şifreli DNS ile çözülür; diğer siteler ve programlar etkilenmez.",
         "tun_roblox": "Roblox bağlantılarını da kapsa",
         "tooltip_tun_install": "sing-box ile yalnızca Discord (isteğe bağlı Roblox) bağlantılarını kapsayan bir TUN bağdaştırıcısı kurar ve bilgisayar açılışında otomatik başlatır. Bu alan adları şifreli DNS (DoH) ile çözülür ve TLS el sıkışması parçalanarak DPI atlatılır. Diğer tüm DNS sorguları ve bağlantılar eskisi gibi çalışır.",
         "tun_status_running": "Durum: TUN çalışıyor",
@@ -424,7 +423,9 @@
         "dns_poisoned_startup_title": "DNS engeli tespit edildi",
         "dns_poisoned_startup": "İnternet servis sağlayıcınızın DNS'i '{0}' için sahte bir adres döndürüyor ({1}).\n\nBu durumda kurulu atlatma yöntemi çalışsa bile Discord 'Checking for updates' / 'Update failed' ekranında takılır.\n\nDNS ayarları şimdi uygulansın mı? (Gelişmiş sekmesindeki DNS Yöntemi kullanılır.)\n\nHayır derseniz 7 gün boyunca tekrar sorulmaz. TUN yöntemi DNS'i sistem ayarlarına dokunmadan kendi içinde düzeltir.",
         "dns_poisoned_fixed": "DNS ayarları uygulandı; Discord adları artık doğru adrese çözülüyor. Discord'u yeniden başlatın.",
-        "dns_poisoned_not_fixed": "DNS ayarları uygulandı ancak Discord adları hâlâ sahte adrese çözülüyor. Ağınız DNS sorgularını da yönlendiriyor olabilir. Gelişmiş sekmesinde DNS Yöntemi'ni değiştirip tekrar deneyin ya da TUN yöntemini kullanın."
+        "dns_poisoned_not_fixed": "DNS ayarları uygulandı ancak Discord adları hâlâ sahte adrese çözülüyor. Ağınız DNS sorgularını da yönlendiriyor olabilir. Gelişmiş sekmesinde DNS Yöntemi'ni değiştirip tekrar deneyin ya da TUN yöntemini kullanın.",
+        "tun_install_title": "TUN Kurulumu",
+        "confirm_tun_install": "TUN kurulacak. Kurulumdan önce diğer aşım yöntemleri (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) kaldırılacak ve Discord kapatılacak. Devam etmek istiyor musunuz?"
     },
     "about": {
         "title": "Hakkında - SplitWire-Turkey",
@@ -691,5 +692,23 @@
         "roblox_header": "Roblox:",
         "roblox_ok": "Roblox bağlantısı sorunsuz görünüyor.",
         "roblox_blocked": "Roblox engelli (DNS ve/veya DPI). TUN sekmesinde 'Roblox bağlantılarını da kapsa' seçeneğiyle kurun ya da diğer yöntemlerde Roblox'u listeye ekleyip DNS değiştirme seçeneğini açın."
+    },
+    "tun_help": {
+        "title": "TUN Yardımı - SplitWire-Turkey",
+        "page_title": "TUN Kullanımı",
+        "note": "Not: ",
+        "note_text": "TUN, engellenen Discord (isteğe bağlı olarak Roblox) bağlantılarını sanal bir ağ bağdaştırıcısı üzerinden geçirir. DNS ve proxy ayarlarını değiştirmez, Discord'a DLL eklemez; diğer siteler ve uygulamalar etkilenmez. Kurulduktan sonra SplitWire-Turkey kapalıyken de ve bilgisayar her açıldığında otomatik olarak çalışır.",
+        "what_title": "Nasıl çalışır: ",
+        "what_text": "Discord adları içeride şifreli DNS (DoH) ile çözülür, böylece İSS'nin DNS engeli aşılır. Bağlantının ilk paketi (TLS ClientHello) parçalara bölünerek DPI engeli aşılır.",
+        "install_title": "TUN Hizmetini Kur: ",
+        "install_text": "Önce diğer aşım yöntemlerini (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) kaldırır ve Discord'u kapatır, ardından TUN'u kurar. Kurulum ağınızda çalışan bir yöntemi kendisi seçer ve Discord'a bağlantıyı test eder.",
+        "roblox_title": "Roblox: ",
+        "roblox_text": "Açıksa roblox.com bağlantıları da TUN'dan geçer. Oyun sunucularının trafiği TUN'a girmez, gecikme oluşmaz. Değiştirdikten sonra TUN'u yeniden kurun.",
+        "status_title": "Durum: ",
+        "status_text": "TUN'un kurulu ve çalışır durumda olup olmadığını gösterir. Gelişmiş sekmesinden de durdurup başlatabilirsiniz.",
+        "remove_title": "TUN'u Kaldır: ",
+        "remove_text": "TUN'u durdurur ve açılışta başlamasını engeller.",
+        "note2": "Not 2: ",
+        "note2_text": "Discord açılmazsa Onarım sekmesindeki 'Discord Bağlantısını Test Et' butonunu kullanın ve raporu bizimle paylaşın."
     }
 }

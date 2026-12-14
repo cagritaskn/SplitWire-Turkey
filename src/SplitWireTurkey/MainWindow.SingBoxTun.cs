@@ -288,7 +288,6 @@ namespace SplitWireTurkey
             {
                 btnTunInstall.Content = LanguageManager.GetText("buttons", "tun_install");
                 btnTunRemove.Content = LanguageManager.GetText("buttons", "tun_remove");
-                txtTunDescription.Text = LanguageManager.GetText("ui_texts", "tun_description");
                 txtTunRoblox.Text = LanguageManager.GetText("ui_texts", "tun_roblox");
                 tooltipTunInstall.Content = LanguageManager.GetText("ui_texts", "tooltip_tun_install");
                 UpdateTunStatus();
@@ -386,6 +385,9 @@ namespace SplitWireTurkey
             }
         }
 
+        /// <summary>Tüm sekmelerde aynı pencere genişliği. 8 sekme başlığı ~736 birim tutuyor; 680'de alt kenarda yatay kaydırma çubuğu çıkıyordu.</summary>
+        internal const double MainWindowWidth = 780;
+
         private async void BtnTunInstall_Click(object sender, RoutedEventArgs e)
         {
             var exe = GetSingBoxExePath();
@@ -397,10 +399,22 @@ namespace SplitWireTurkey
                 return;
             }
 
+            // Diğer yöntemlerin kurulumlarıyla aynı kural: önce onay, sonra ortak temizlik (WireSock,
+            // GoodbyeDPI, Zapret, Zapret2, ByeDPI, ProxiFyre, Drover kaldırılır, Discord kapatılır).
+            // Aksi halde TUN ile başka bir yöntem aynı Discord bağlantısını ikinci kez işler.
+            if (System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "confirm_tun_install"),
+                    LanguageManager.GetText("messages", "tun_install_title"),
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+                return;
+
             var includeRoblox = chkTunRoblox.IsChecked == true;
             ShowLoading(true);
             try
             {
+                TunLog("Kurulum öncesi temizlik (diğer yöntemler kaldırılıyor)...");
+                var cleaned = await PerformPreSetupCleanupAsync();
+                TunLog($"Kurulum öncesi temizlik: {(cleaned ? "tamam" : "hata (devam ediliyor)")}");
+
                 var logsDir = GetAppDataLogsDirectory();
                 var ok = await InstallTunCoreAsync(exe, includeRoblox, logsDir, TunLog);
 

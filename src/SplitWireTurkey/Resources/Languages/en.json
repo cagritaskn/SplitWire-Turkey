@@ -119,7 +119,6 @@
         "tooltip_reset_dns_doh": "Resets DNS and DoH changes made with SplitWire-Turkey. DNS settings are set to Automatic(DHCP).",
         "tooltip_uninstall_splitwire": "Removes services installed with SplitWire-Turkey, reverts changes, and uninstalls the program from your system.",
         "tooltip_discord_remove": "Removes the relevant application.",
-        "tun_description": "Routes blocked Discord connections through a virtual network adapter (sing-box). It does not change Windows DNS or proxy settings and does not inject a DLL into Discord. Only Discord (optionally Roblox) addresses are resolved with encrypted DNS; other sites and programs are not affected.",
         "tun_roblox": "Also cover Roblox connections",
         "tooltip_tun_install": "Installs a sing-box TUN adapter that covers only Discord (optionally Roblox) connections and starts it at boot. These domains are resolved with encrypted DNS (DoH) and the TLS handshake is fragmented to bypass DPI. All other DNS queries and connections work as before.",
         "tun_status_running": "Status: TUN is running",
@@ -424,7 +423,9 @@
         "dns_poisoned_startup_title": "DNS blocking detected",
         "dns_poisoned_startup": "Your ISP's DNS returns a fake address for '{0}' ({1}).\n\nEven with a working bypass method installed, Discord will get stuck on 'Checking for updates' / 'Update failed'.\n\nApply the DNS settings now? (The DNS method in the Advanced tab is used.)\n\nIf you choose No, you will not be asked again for 7 days. The TUN method fixes DNS internally without touching system settings.",
         "dns_poisoned_fixed": "DNS settings applied; Discord names now resolve to the correct address. Restart Discord.",
-        "dns_poisoned_not_fixed": "DNS settings were applied, but Discord names still resolve to a fake address. Your network may be redirecting DNS queries as well. Change the DNS method in the Advanced tab and try again, or use the TUN method."
+        "dns_poisoned_not_fixed": "DNS settings were applied, but Discord names still resolve to a fake address. Your network may be redirecting DNS queries as well. Change the DNS method in the Advanced tab and try again, or use the TUN method.",
+        "tun_install_title": "TUN Setup",
+        "confirm_tun_install": "TUN will be installed. Before setup, the other bypass methods (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) will be removed and Discord will be closed. Do you want to continue?"
     },
     "about": {
         "title": "About - SplitWire-Turkey",
@@ -691,5 +692,23 @@
         "roblox_header": "Roblox:",
         "roblox_ok": "The Roblox connection looks fine.",
         "roblox_blocked": "Roblox is blocked (DNS and/or DPI). Install the TUN method with 'Also cover Roblox connections' enabled, or add Roblox to the list in other methods and enable the DNS change option."
+    },
+    "tun_help": {
+        "title": "TUN Help - SplitWire-Turkey",
+        "page_title": "Using TUN",
+        "note": "Note: ",
+        "note_text": "TUN sends blocked Discord (and optionally Roblox) connections through a virtual network adapter. It does not change DNS or proxy settings and does not add a DLL to Discord; other sites and apps are not affected. Once installed it keeps working while SplitWire-Turkey is closed and starts automatically every time the computer starts.",
+        "what_title": "How it works: ",
+        "what_text": "Discord names are resolved inside with encrypted DNS (DoH), which gets around the ISP's DNS block. The first packet of the connection (TLS ClientHello) is split into pieces to get past DPI.",
+        "install_title": "Install TUN Service: ",
+        "install_text": "First removes the other bypass methods (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) and closes Discord, then installs TUN. Setup picks a method that works on your network and tests the connection to Discord.",
+        "roblox_title": "Roblox: ",
+        "roblox_text": "When on, roblox.com connections also go through TUN. Game server traffic does not enter TUN, so there is no added latency. Reinstall TUN after changing it.",
+        "status_title": "Status: ",
+        "status_text": "Shows whether TUN is installed and running. You can also stop and start it from the Advanced tab.",
+        "remove_title": "Remove TUN: ",
+        "remove_text": "Stops TUN and keeps it from starting at boot.",
+        "note2": "Note 2: ",
+        "note2_text": "If Discord does not open, use the 'Test Discord Connection' button on the Repair tab and share the report with us."
     }
 }
