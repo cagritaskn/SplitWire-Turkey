@@ -688,7 +688,7 @@
         "advice_both": "Hay bloqueo de DNS y de DPI. La pestaña TUN resuelve ambos sin tocar la configuración del sistema. Con los demás métodos, active también el cambio de DNS / DNSCrypt.",
         "advice_no_doh": "Tampoco se puede acceder a los servidores de DNS cifrado (DoH); su red puede estar bloqueándolos. Pruebe primero DNSCrypt y luego el método TUN.",
         "effective": "Como lo ven las aplicaciones",
-        "roblox_header": "Roblox (www.roblox.com):",
+        "roblox_header": "Roblox:",
         "roblox_ok": "La conexión con Roblox parece correcta.",
         "roblox_blocked": "Roblox está bloqueado (DNS y/o DPI). Instale el método TUN con la opción de Roblox activada, o añada Roblox a la lista en otros métodos y active la opción de cambio de DNS."
     }
