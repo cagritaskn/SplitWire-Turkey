@@ -54,6 +54,41 @@ namespace SplitWireTurkey
             }
         }
 
+        // Sonradan eklenen Zapret hazır ayarları. Güncelleyen kullanıcıların LocalAppData'daki
+        // presets.txt yalnızca dosya yoksa kopyalandığı için açılışta sona eklenir.
+        // "Sahte Paketsiz": sahte paket/TTL kullanmaz (TCP sıra örtüşmesi + ters sıra). 14 Ara 2026
+        // TT ölçümü: discord.com, gateway, cdn.discordapp.com, www.roblox.com açıldı; 8 engelsiz
+        // kontrol sitesinde yan etki yok.
+        internal static readonly string[] AddedZapretPresets =
+        {
+            "Türk Telekom Sahte Paketsiz:--wf-tcp=80,443 --dpi-desync=multidisorder --dpi-desync-split-seqovl=1 --dpi-desync-split-pos=2",
+        };
+
+        internal static bool AddMissingZapretPresets(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return false;
+                var text = File.ReadAllText(path);
+                var newline = text.Contains("\r\n") ? "\r\n" : "\n";
+                var names = new HashSet<string>(
+                    text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries)
+                        .Where(l => l.Contains(':'))
+                        .Select(l => l.Substring(0, l.IndexOf(':')).Trim()),
+                    StringComparer.Ordinal);
+                var missing = AddedZapretPresets.Where(p => !names.Contains(p.Substring(0, p.IndexOf(':')))).ToList();
+                if (missing.Count == 0) return false;
+                var sep = text.Length == 0 || text.EndsWith("\n") ? "" : newline;
+                File.WriteAllText(path, text + sep + string.Join(newline, missing) + newline);
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Zapret hazır ayarları eklenemedi ({path}): {ex.Message}");
+                return false;
+            }
+        }
+
         /// <summary>
         /// GoodbyeDPI presets.txt'de "Alternatif 14..17" adları iki kez geçiyordu (--set-ttl 4 ve 7).
         /// Ada göre arama ilk satırı bulduğu için ikinci gruptakiler hiç seçilemiyordu. Tekrarlanan
@@ -109,6 +144,7 @@ namespace SplitWireTurkey
                 }
                 FixDuplicateGoodbyeDPIPresetNames(Path.Combine(root, "GoodbyeDPI", "presets.txt"));
                 FixGoodbyeDPIDnsForExistingUsers(Path.Combine(root, "GoodbyeDPI"));
+                AddMissingZapretPresets(Path.Combine(root, "Zapret", "zapret-winws", "presets.txt"));
             }
             catch (Exception ex)
             {
