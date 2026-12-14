@@ -45,7 +45,8 @@
         "service_stop": "Detener",
         "service_start": "Iniciar",
         "cancel": "Cancelar",
-        "goodbyedpi_auto": "Instalación automática de GoodbyeDPI"
+        "goodbyedpi_auto": "Instalación automática de GoodbyeDPI",
+        "quick_switch": "Cambiar"
     },
     "combobox_items": {
         "fast": "Rápido",
@@ -120,7 +121,7 @@
         "tooltip_reset_dns_doh": "Restablece los cambios DNS y DoH realizados con SplitWire-Turkey. La configuración DNS se establece en Automático(DHCP).",
         "tooltip_uninstall_splitwire": "Elimina los servicios instalados con SplitWire-Turkey, revierte los cambios y desinstala el programa de su sistema.",
         "tooltip_discord_remove": "Elimina la aplicación relevante.",
-        "tun_roblox": "Incluir también las conexiones de Roblox",
+        "tun_roblox": "Instalación de alcance amplio",
         "tooltip_tun_install": "Instala un adaptador TUN de sing-box que solo cubre las conexiones de Discord (opcionalmente Roblox) y lo inicia al arrancar. Estos dominios se resuelven con DNS cifrado (DoH) y el saludo TLS se fragmenta para evitar el DPI. Las demás consultas DNS y conexiones funcionan como antes.",
         "tun_status_running": "Estado: TUN en ejecución",
         "tun_status_installed_stopped": "Estado: TUN instalado pero detenido",
@@ -132,13 +133,23 @@
         "tooltip_zapret_auto_hostlist": "Si está activado, Zapret aplica la evasión solo a los dominios realmente bloqueados. winws detecta los dominios cuyas conexiones fallan varias veces y los añade a la lista, por lo que un sitio bloqueado puede fallar en los primeros intentos y luego abrirse. Los demás sitios no se ven afectados.",
         "profile_title": "Perfil",
         "profile_name_prompt": "¿Con qué nombre desea guardar estos parámetros? (p. ej. Casa, Escuela, Datos móviles)",
-        "tooltip_profile_save": "Guarda los parámetros del cuadro como un perfil con nombre. Los perfiles aparecen en la lista con ★; en otras redes selecciónelo y aplíquelo con «Instalar servicio con preajuste».",
-        "tooltip_profile_delete": "Elimina el perfil ★ seleccionado (los preajustes incluidos no se pueden eliminar).",
+        "tooltip_profile_save": "Guarda los parámetros del cuadro como un perfil con nombre. Los perfiles aparecen en la lista con ✎; en otras redes selecciónelo y aplíquelo con «Instalar servicio con preajuste».",
+        "tooltip_profile_delete": "Elimina el perfil ✎ seleccionado (los preajustes incluidos no se pueden eliminar).",
         "tooltip_service_toggle": "Detiene o vuelve a iniciar el servicio temporalmente sin quitarlo (p. ej. para abrir sitios corporativos o universitarios). Tras reiniciar el equipo, el servicio vuelve a iniciarse automáticamente.",
         "service_stopped": "Detenido",
         "warp_plus_key": "Clave WARP+ (opcional):",
         "tooltip_warp_plus_key": "Si introduce su clave de licencia WARP+ de la aplicación 1.1.1.1 (xxxxxxxx-xxxxxxxx-xxxxxxxx), el nuevo perfil creado en la instalación de WireSock/WARP se vincula a esa cuenta y se usa WARP+ en lugar del plan gratuito. Se pueden vincular como máximo 5 dispositivos a una cuenta. Déjelo vacío para usar WARP gratuito. La clave solo se guarda en este equipo.",
-        "tooltip_goodbyedpi_auto": "Se prueban los ajustes uno a uno; el primero que da acceso a Discord y Roblox se instala como servicio. Si ninguno funciona, no se instala nada."
+        "tooltip_goodbyedpi_auto": "Se prueban los ajustes uno a uno; el primero que da acceso a Discord y Roblox se instala como servicio. Si ninguno funciona, no se instala nada.",
+        "tun_status_wide": "TUN está instalado con alcance amplio.\nPara hacer cambios, primero desinstale TUN.",
+        "tun_status_narrow": "TUN está instalado con alcance reducido.\nPara hacer cambios, primero desinstale TUN.",
+        "tooltip_tun_scope": "Activado (alcance amplio): Discord y Roblox se abren a través de TUN, en las aplicaciones y en los navegadores.\nDesactivado (alcance reducido): solo Discord.",
+        "quick_switch_label": "Cambio rápido:",
+        "quick_switch_active": "Activo: {0}",
+        "tooltip_star_add": "Marcar este ajuste con una estrella. Puede cambiar entre los ajustes con estrella con un clic en la fila Cambio rápido de abajo.",
+        "tooltip_star_remove": "Quitar la estrella.",
+        "tooltip_quick_switch_no_stars": "Aún no hay ajustes con estrella. Marque un ajuste con ☆ junto a la lista de ajustes.",
+        "tooltip_quick_switch_not_installed": "Instale primero el servicio {0} para cambiar entre los ajustes con estrella.",
+        "tooltip_quick_switch": "Reinicia el servicio instalado con el ajuste con estrella seleccionado en unos segundos. El resto de su configuración (DNS, lista de exclusión) no cambia."
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",
@@ -427,7 +438,8 @@
         "dns_poisoned_fixed": "Configuración de DNS aplicada; los nombres de Discord ya se resuelven a la dirección correcta. Reinicie Discord.",
         "dns_poisoned_not_fixed": "Se aplicó la configuración de DNS, pero los nombres de Discord siguen resolviéndose a una dirección falsa. Su red puede estar redirigiendo también las consultas DNS. Cambie el método DNS en la pestaña Avanzado e inténtelo de nuevo, o use el método TUN.",
         "tun_install_title": "Instalación de TUN",
-        "confirm_tun_install": "Se instalará TUN. Antes de la instalación se eliminarán los demás métodos de evasión (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) y se cerrará Discord. ¿Desea continuar?"
+        "confirm_tun_install": "Se instalará TUN. Antes de la instalación se eliminarán los demás métodos de evasión (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) y se cerrará Discord. ¿Desea continuar?",
+        "quick_switch_failed": "No se pudo cambiar a '{0}'. Se restauró el ajuste anterior; consulte el registro para más detalles."
     },
     "about": {
         "title": "Acerca de - SplitWire-Turkey",
@@ -728,5 +740,26 @@
         "result_error": "Se produjo un error durante la instalación automática de {0}: {1}\n\nNo quedó ningún servicio instalado y la configuración DNS/DoH se restauró.",
         "result_not_blocked": "Discord y Roblox ya son accesibles sin ningún ajuste adicional. No es necesario instalar el servicio {0}.",
         "result_dns_only": "Discord y Roblox son accesibles solo con la configuración DNS. No es necesario instalar el servicio {0}."
+    },
+    "progress": {
+        "cleanup": "Eliminando otros métodos...",
+        "discord_close": "Cerrando Discord...",
+        "dns_apply": "Aplicando la configuración de DNS y DNS cifrado (DoH)...",
+        "dnscrypt_install": "Instalando DNS cifrado (dnscrypt-proxy)...",
+        "dnscrypt_verify": "Comprobando el DNS cifrado...",
+        "dns_reset": "Restableciendo la configuración de DNS...",
+        "wiresock_install": "Descargando e instalando WireSock...",
+        "prerequisites": "Instalando los componentes necesarios...",
+        "service_install": "Instalando el servicio {0}...",
+        "proxifyre_start": "Iniciando el servicio ProxiFyre...",
+        "drover_install": "Copiando los archivos de Drover para Discord...",
+        "firewall_add": "Añadiendo reglas del firewall...",
+        "firewall_remove": "Eliminando reglas del firewall...",
+        "files_prepare": "Preparando los archivos de {0}...",
+        "service_remove": "Eliminando {0}...",
+        "remove_all": "Eliminando todos los servicios...",
+        "app_install": "Descargando e instalando {0}...",
+        "tun_install": "Instalando TUN, probando la conexión con Discord...",
+        "quick_switch": "Cambiando a '{0}'..."
     }
 }

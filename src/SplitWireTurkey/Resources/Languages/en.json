@@ -45,7 +45,8 @@
         "service_stop": "Stop",
         "service_start": "Start",
         "cancel": "Cancel",
-        "goodbyedpi_auto": "GoodbyeDPI Automatic Setup"
+        "goodbyedpi_auto": "GoodbyeDPI Automatic Setup",
+        "quick_switch": "Switch"
     },
     "combobox_items": {
         "fast": "Fast",
@@ -120,7 +121,7 @@
         "tooltip_reset_dns_doh": "Resets DNS and DoH changes made with SplitWire-Turkey. DNS settings are set to Automatic(DHCP).",
         "tooltip_uninstall_splitwire": "Removes services installed with SplitWire-Turkey, reverts changes, and uninstalls the program from your system.",
         "tooltip_discord_remove": "Removes the relevant application.",
-        "tun_roblox": "Also cover Roblox connections",
+        "tun_roblox": "Wide-scope setup",
         "tooltip_tun_install": "Installs a sing-box TUN adapter that covers only Discord (optionally Roblox) connections and starts it at boot. These domains are resolved with encrypted DNS (DoH) and the TLS handshake is fragmented to bypass DPI. All other DNS queries and connections work as before.",
         "tun_status_running": "Status: TUN is running",
         "tun_status_installed_stopped": "Status: TUN is installed but not running",
@@ -132,13 +133,23 @@
         "tooltip_zapret_auto_hostlist": "When on, Zapret applies the bypass only to domains that are actually blocked. winws detects domains whose connections fail several times and adds them to the list, so a blocked site may fail on the first few attempts and then open. Other sites are not affected at all.",
         "profile_title": "Profile",
         "profile_name_prompt": "Which name should these parameters be saved under? (e.g. Home, School, Mobile data)",
-        "tooltip_profile_save": "Saves the parameters in the box as a named profile. Profiles appear in the list with ★; on different networks pick one and apply it with 'Install Preset Service'.",
-        "tooltip_profile_delete": "Deletes the selected ★ profile (built-in presets cannot be deleted).",
+        "tooltip_profile_save": "Saves the parameters in the box as a named profile. Profiles appear in the list with ✎; on different networks pick one and apply it with 'Install Preset Service'.",
+        "tooltip_profile_delete": "Deletes the selected ✎ profile (built-in presets cannot be deleted).",
         "tooltip_service_toggle": "Temporarily stops or restarts the service without removing it (e.g. to open corporate/university sites). The service starts again automatically after a restart.",
         "service_stopped": "Stopped",
         "warp_plus_key": "WARP+ key (optional):",
         "tooltip_warp_plus_key": "If you enter your WARP+ license key from the 1.1.1.1 app (xxxxxxxx-xxxxxxxx-xxxxxxxx), the new profile created during the WireSock/WARP setup is bound to that account and WARP+ is used instead of the free tier. At most 5 devices can be linked to one account. Leave empty to use free WARP. The key is stored only on this computer.",
-        "tooltip_goodbyedpi_auto": "Presets are tried one by one; the first one that gives access to Discord and Roblox is installed as a service. If none works, nothing is installed."
+        "tooltip_goodbyedpi_auto": "Presets are tried one by one; the first one that gives access to Discord and Roblox is installed as a service. If none works, nothing is installed.",
+        "tun_status_wide": "TUN is installed with the wide scope.\nRemove TUN first to make changes.",
+        "tun_status_narrow": "TUN is installed with the narrow scope.\nRemove TUN first to make changes.",
+        "tooltip_tun_scope": "On (wide scope): Discord and Roblox are opened through TUN, in the apps and in browsers.\nOff (narrow scope): Discord only.",
+        "quick_switch_label": "Quick switch:",
+        "quick_switch_active": "Active: {0}",
+        "tooltip_star_add": "Star this preset. You can switch between starred presets with one click in the Quick switch row below.",
+        "tooltip_star_remove": "Remove the star.",
+        "tooltip_quick_switch_no_stars": "No starred presets yet. Star a preset with ☆ next to the preset list.",
+        "tooltip_quick_switch_not_installed": "Install the {0} service first to switch between starred presets.",
+        "tooltip_quick_switch": "Restarts the installed service with the selected starred preset in a few seconds. Your other settings (DNS, exclusion list) stay the same."
     },
     "messages": {
         "update_available": "A new version of SplitWire-Turkey is available.\n\nCurrent version: {0}\nNew version: {1}\n\nClick Yes to go to the download page.",
@@ -427,7 +438,8 @@
         "dns_poisoned_fixed": "DNS settings applied; Discord names now resolve to the correct address. Restart Discord.",
         "dns_poisoned_not_fixed": "DNS settings were applied, but Discord names still resolve to a fake address. Your network may be redirecting DNS queries as well. Change the DNS method in the Advanced tab and try again, or use the TUN method.",
         "tun_install_title": "TUN Setup",
-        "confirm_tun_install": "TUN will be installed. Before setup, the other bypass methods (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) will be removed and Discord will be closed. Do you want to continue?"
+        "confirm_tun_install": "TUN will be installed. Before setup, the other bypass methods (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) will be removed and Discord will be closed. Do you want to continue?",
+        "quick_switch_failed": "Could not switch to '{0}'. The previous preset was restored; see the log for details."
     },
     "about": {
         "title": "About - SplitWire-Turkey",
@@ -728,5 +740,26 @@
         "result_error": "An error occurred during {0} automatic setup: {1}\n\nNo service was left installed and your DNS/DoH settings were restored.",
         "result_not_blocked": "Discord and Roblox are already reachable without any extra setting. There is no need to install the {0} service.",
         "result_dns_only": "Discord and Roblox became reachable with the DNS setting alone. There is no need to install the {0} service."
+    },
+    "progress": {
+        "cleanup": "Removing other methods...",
+        "discord_close": "Closing Discord...",
+        "dns_apply": "Applying DNS and encrypted DNS (DoH) settings...",
+        "dnscrypt_install": "Installing encrypted DNS (dnscrypt-proxy)...",
+        "dnscrypt_verify": "Checking encrypted DNS...",
+        "dns_reset": "Resetting DNS settings...",
+        "wiresock_install": "Downloading and installing WireSock...",
+        "prerequisites": "Installing required components...",
+        "service_install": "Installing the {0} service...",
+        "proxifyre_start": "Starting the ProxiFyre service...",
+        "drover_install": "Copying Drover files for Discord...",
+        "firewall_add": "Adding firewall rules...",
+        "firewall_remove": "Removing firewall rules...",
+        "files_prepare": "Preparing {0} files...",
+        "service_remove": "Removing {0}...",
+        "remove_all": "Removing all services...",
+        "app_install": "Downloading and installing {0}...",
+        "tun_install": "Installing TUN, testing the Discord connection...",
+        "quick_switch": "Switching to '{0}'..."
     }
 }

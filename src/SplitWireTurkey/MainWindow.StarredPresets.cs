@@ -1,0 +1,415 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace SplitWireTurkey
+{
+    /// <summary>
+    /// Yıldızlı hazır ayarlar ve hızlı geçiş (#233).
+    ///
+    /// Hazır ayar listesinin yanındaki ☆ ile herhangi bir hazır ayar (veya kullanıcı profili)
+    /// yıldızlanır. Altındaki "Hızlı geçiş" satırında yalnızca yıldızlı ayarlar listelenir;
+    /// "Geçiş Yap" kurulu hizmeti seçilen ayarla yeniden kurar (temizlik, DNS ve dosya kopyalama
+    /// adımları olmadan, birkaç saniyede). Geçiş yalnızca o motorun hizmeti kuruluyken etkindir:
+    /// ilk kurulum her zaman normal kurulum düğmeleriyle yapılır.
+    ///
+    /// Yıldızlar ve en son geçilen ayar HKCU\Software\SplitWire-Turkey altında saklanır.
+    /// Arayüz koddan oluşturulur ve mevcut hazır ayar satırının altına eklenir.
+    /// </summary>
+    public partial class MainWindow
+    {
+        private const string RegistryPath = @"Software\SplitWire-Turkey";
+        internal const string StarOn = "★";
+        internal const string StarOff = "☆";
+
+        private sealed class QuickSwitchUi
+        {
+            public Button Star = null!;
+            public ComboBox Combo = null!;
+            public Button Switch = null!;
+            public TextBlock Label = null!;
+            public TextBlock Active = null!;
+            public FrameworkElement Row = null!;
+        }
+
+        private readonly Dictionary<string, QuickSwitchUi> _quickSwitch = new();
+        private static readonly string[] StarEngines = { "zapret", "zapret2", "goodbyedpi" };
+
+        private static string EngineServiceNameOf(string engine) => engine switch
+        {
+            "zapret2" => "zapret2",
+            "goodbyedpi" => "GoodbyeDPI",
+            _ => "zapret"
+        };
+
+        private static string EngineTitleOf(string engine) => engine switch
+        {
+            "zapret2" => "Zapret2",
+            "goodbyedpi" => "GoodbyeDPI",
+            _ => "Zapret"
+        };
+
+        private ComboBox PresetComboOf(string engine) => engine switch
+        {
+            "zapret2" => cmbZapret2Presets,
+            "goodbyedpi" => cmbGoodbyeDPIPresets,
+            _ => cmbZapretPresets
+        };
+
+        private static string? ItemName(object? item) => item switch
+        {
+            string s => s,
+            ComboBoxItem ci => ci.Content?.ToString(),
+            _ => null
+        };
+
+        // ------------------------------------------------------------------
+        // Kayıt defteri
+        // ------------------------------------------------------------------
+
+        internal static List<string> ReadStarredPresets(string engine)
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(RegistryPath);
+                if (key?.GetValue($"StarredPresets_{engine}") is string[] values)
+                    return values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct().ToList();
+            }
+            catch { }
+            return new List<string>();
+        }
+
+        private static void WriteStarredPresets(string engine, IEnumerable<string> names)
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.CreateSubKey(RegistryPath);
+                key.SetValue($"StarredPresets_{engine}", names.Distinct().ToArray(), RegistryValueKind.MultiString);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"Yıldızlı ayarlar kaydedilemedi: {ex.Message}");
+            }
+        }
+
+        private static string? ReadActiveQuickPreset(string engine)
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(RegistryPath);
+                return key?.GetValue($"QuickSwitchActive_{engine}") as string;
+            }
+            catch { return null; }
+        }
+
+        private static void WriteActiveQuickPreset(string engine, string? name)
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.CreateSubKey(RegistryPath);
+                if (name == null) key.DeleteValue($"QuickSwitchActive_{engine}", false);
+                else key.SetValue($"QuickSwitchActive_{engine}", name);
+            }
+            catch { }
+        }
+
+        // ------------------------------------------------------------------
+        // Arayüz
+        // ------------------------------------------------------------------
+
+        /// <summary>MainWindow_Loaded'dan bir kez çağrılır.</summary>
+        private void InitStarredPresets()
+        {
+            foreach (var engine in StarEngines)
+            {
+                try
+                {
+                    BuildQuickSwitchUi(engine);
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine($"{engine} hızlı geçiş arayüzü oluşturulamadı: {ex.Message}");
+                }
+            }
+            UpdateStarredPresetTexts();
+            RefreshQuickSwitchAll();
+        }
+
+        private void BuildQuickSwitchUi(string engine)
+        {
+            var combo = PresetComboOf(engine);
+            if (combo.Parent is not Panel presetPanel) return;
+            // Hazır ayar satırı: presetPanel (etiket + liste + profil düğmeleri) onun da üstünde,
+            // Grid'e yerleşmiş yatay satır var. Satır dikey bir kabın içine alınır, altına
+            // hızlı geçiş satırı eklenir.
+            if (presetPanel.Parent is not StackPanel outerRow || outerRow.Parent is not Grid grid) return;
+
+            var font = TryFindResource("PoppinsRegular") as FontFamily ?? FontFamily;
+            var outlined = TryFindResource("MaterialDesignOutlinedButton") as Style;
+
+            var ui = new QuickSwitchUi();
+            ui.Star = new Button
+            {
+                Content = StarOff,
+                Width = 28,
+                Height = 26,
+                Padding = new Thickness(0),
+                Margin = new Thickness(6, 0, 0, 0),
+                FontSize = 15,
+                Style = outlined
+            };
+            ToolTipService.SetInitialShowDelay(ui.Star, 500);
+            ToolTipService.SetShowOnDisabled(ui.Star, true);
+            ui.Star.Click += (_, _) => ToggleStar(engine);
+            presetPanel.Children.Add(ui.Star);
+
+            var row = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 10, 0, 0), HorizontalAlignment = outerRow.HorizontalAlignment };
+            ui.Label = new TextBlock { FontWeight = FontWeights.Bold, FontFamily = font, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 10, 0) };
+            ui.Combo = new ComboBox { MinWidth = 155, MaxWidth = 260, FontFamily = font };
+            ui.Switch = new Button { Height = 26, Padding = new Thickness(12, 0, 12, 0), Margin = new Thickness(8, 0, 0, 0), FontFamily = font, Style = outlined };
+            ToolTipService.SetShowOnDisabled(ui.Switch, true);
+            ToolTipService.SetShowOnDisabled(ui.Combo, true);
+            ui.Switch.Click += async (_, _) => await QuickSwitchAsync(engine);
+            ui.Active = new TextBlock { FontFamily = font, FontSize = 12, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(10, 0, 0, 0), Foreground = Brushes.Green };
+            row.Children.Add(ui.Label);
+            row.Children.Add(ui.Combo);
+            row.Children.Add(ui.Switch);
+            row.Children.Add(ui.Active);
+            ui.Row = row;
+
+            var rowIndex = Grid.GetRow(outerRow);
+            var wrapper = new StackPanel { Orientation = Orientation.Vertical, Margin = outerRow.Margin, HorizontalAlignment = outerRow.HorizontalAlignment };
+            Grid.SetRow(wrapper, rowIndex);
+            var index = grid.Children.IndexOf(outerRow);
+            grid.Children.Remove(outerRow);
+            outerRow.Margin = new Thickness(0);
+            wrapper.Children.Add(outerRow);
+            wrapper.Children.Add(row);
+            grid.Children.Insert(index, wrapper);
+
+            var id = EngineTitleOf(engine);
+            System.Windows.Automation.AutomationProperties.SetAutomationId(ui.Star, $"btn{id}Star");
+            System.Windows.Automation.AutomationProperties.SetAutomationId(ui.Combo, $"cmb{id}QuickSwitch");
+            System.Windows.Automation.AutomationProperties.SetAutomationId(ui.Switch, $"btn{id}QuickSwitch");
+            System.Windows.Automation.AutomationProperties.SetAutomationId(ui.Active, $"txt{id}QuickSwitchActive");
+
+            combo.SelectionChanged += (_, _) => { UpdateStarButton(engine); RefreshQuickSwitch(engine); };
+            _quickSwitch[engine] = ui;
+        }
+
+        private void UpdateStarredPresetTexts()
+        {
+            foreach (var (engine, ui) in _quickSwitch)
+            {
+                ui.Label.Text = LanguageManager.GetText("ui_texts", "quick_switch_label");
+                ui.Switch.Content = LanguageManager.GetText("buttons", "quick_switch");
+                UpdateStarButton(engine);
+                RefreshQuickSwitch(engine);
+            }
+        }
+
+        private void UpdateStarButton(string engine)
+        {
+            if (!_quickSwitch.TryGetValue(engine, out var ui)) return;
+            var name = ItemName(PresetComboOf(engine).SelectedItem);
+            var starred = name != null && ReadStarredPresets(engine).Contains(name);
+            ui.Star.Content = starred ? StarOn : StarOff;
+            ui.Star.Foreground = starred ? Brushes.Goldenrod : (TryFindResource("MaterialDesignBody") as Brush ?? Foreground);
+            ui.Star.IsEnabled = name != null;
+            ui.Star.ToolTip = LanguageManager.GetText("ui_texts", starred ? "tooltip_star_remove" : "tooltip_star_add");
+        }
+
+        private void ToggleStar(string engine)
+        {
+            var name = ItemName(PresetComboOf(engine).SelectedItem);
+            if (name == null) return;
+            var starred = ReadStarredPresets(engine);
+            if (!starred.Remove(name)) starred.Add(name);
+            WriteStarredPresets(engine, starred);
+            UpdateStarButton(engine);
+            RefreshQuickSwitch(engine);
+        }
+
+        /// <summary>Hizmet durumları yenilendiğinde (UpdateAllServiceUIFromCache) çağrılır.</summary>
+        private void RefreshQuickSwitchAll()
+        {
+            foreach (var engine in _quickSwitch.Keys.ToList()) RefreshQuickSwitch(engine);
+        }
+
+        private void RefreshQuickSwitch(string engine)
+        {
+            if (!_quickSwitch.TryGetValue(engine, out var ui)) return;
+            try
+            {
+                var available = PresetComboOf(engine).Items.Cast<object>().Select(ItemName).Where(n => n != null).ToHashSet();
+                var starred = ReadStarredPresets(engine).Where(available.Contains).ToList();
+
+                var previous = ItemName(ui.Combo.SelectedItem);
+                ui.Combo.Items.Clear();
+                foreach (var name in starred) ui.Combo.Items.Add(name);
+
+                var active = ReadActiveQuickPreset(engine);
+                var select = previous != null && starred.Contains(previous) ? previous
+                    : active != null && starred.Contains(active) ? active
+                    : starred.FirstOrDefault();
+                if (select != null) ui.Combo.SelectedItem = select;
+
+                var service = EngineServiceNameOf(engine);
+                var installed = _serviceStatusCache.TryGetValue(service, out var inst) && inst;
+                var enabled = installed && starred.Count > 0;
+                ui.Combo.IsEnabled = enabled;
+                ui.Switch.IsEnabled = enabled;
+
+                var hint = starred.Count == 0
+                    ? LanguageManager.GetText("ui_texts", "tooltip_quick_switch_no_stars")
+                    : !installed
+                        ? LanguageManager.GetText("ui_texts", "tooltip_quick_switch_not_installed").Replace("{0}", EngineTitleOf(engine))
+                        : LanguageManager.GetText("ui_texts", "tooltip_quick_switch");
+                ui.Switch.ToolTip = hint;
+                ui.Combo.ToolTip = hint;
+                ui.Row.Opacity = enabled ? 1.0 : 0.55;
+
+                ui.Active.Text = installed && active != null && starred.Contains(active)
+                    ? LanguageManager.GetText("ui_texts", "quick_switch_active").Replace("{0}", active)
+                    : string.Empty;
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"{engine} hızlı geçiş yenilenemedi: {ex.Message}");
+            }
+        }
+
+        private static string? ReadServiceImagePath(string service)
+        {
+            try
+            {
+                using var key = Registry.LocalMachine.OpenSubKey($@"SYSTEM\CurrentControlSet\Services\{service}");
+                return key?.GetValue("ImagePath", null, RegistryValueOptions.DoNotExpandEnvironmentNames) as string;
+            }
+            catch { return null; }
+        }
+
+        /// <summary>Hizmeti kayıtlı komut satırıyla yeniden oluşturup başlatır.</summary>
+        private static bool RestoreServiceFromImagePath(string service, string imagePath)
+        {
+            try
+            {
+                RunHidden("sc.exe", $"stop \"{service}\"", 10000);
+                RunHidden("sc.exe", $"delete \"{service}\"", 10000);
+                System.Threading.Thread.Sleep(1500);
+                var bin = imagePath.Replace("\"", "\\\"");
+                var create = RunHidden("sc.exe", $"create \"{service}\" binPath= \"{bin}\" start= auto DisplayName= \"{service}\"", 15000);
+                if (create.ExitCode != 0) return false;
+                RunHidden("sc.exe", $"start \"{service}\"", 15000);
+                for (int i = 0; i < 10; i++)
+                {
+                    if (RunHidden("sc.exe", $"query \"{service}\"", 5000).Output.Contains("RUNNING")) return true;
+                    System.Threading.Thread.Sleep(500);
+                }
+            }
+            catch { }
+            return false;
+        }
+
+        private string? GetPresetParameters(string engine, string name)
+        {
+            var combo = PresetComboOf(engine);
+            if (engine == "goodbyedpi")
+            {
+                var p = GetGoodbyeDPIPresetParameters(name);
+                return string.IsNullOrWhiteSpace(p) ? null : p.Trim();
+            }
+            var list = engine == "zapret2" ? _zapret2Presets : _zapretPresets;
+            var idx = combo.Items.Cast<object>().Select(ItemName).ToList().IndexOf(name);
+            return idx >= 0 && idx < list.Count ? list[idx] : null;
+        }
+
+        private async Task QuickSwitchAsync(string engine)
+        {
+            if (!_quickSwitch.TryGetValue(engine, out var ui)) return;
+            var name = ItemName(ui.Combo.SelectedItem);
+            if (name == null) return;
+            var parameters = GetPresetParameters(engine, name);
+            var logPath = engine switch
+            {
+                "zapret2" => GetZapret2LogPath(),
+                "goodbyedpi" => GetGoodbyeDPILogPath(),
+                _ => GetZapretLogPath()
+            };
+            if (string.IsNullOrWhiteSpace(parameters))
+            {
+                AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Hızlı geçiş: '{name}' ayarının parametreleri bulunamadı.\n");
+                return;
+            }
+
+            // Geçiş eski hizmeti silip yenisini kurar. Yeni ayar başlamazsa kullanıcı atlatmasız
+            // kalmasın: eski hizmetin komut satırı saklanır ve gerekirse aynen geri kurulur.
+            var service = EngineServiceNameOf(engine);
+            var previousImagePath = ReadServiceImagePath(service);
+
+            ShowLoading(true);
+            ProgressStep("quick_switch", name);
+            _progressPinned = true;
+            var ok = false;
+            try
+            {
+                AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Hızlı geçiş: '{name}' -> {parameters}\n");
+                switch (engine)
+                {
+                    case "zapret2":
+                        ok = await InstallZapret2ServiceDirectly(parameters, logPath);
+                        break;
+                    case "goodbyedpi":
+                        if (chkGoodbyeDPIUseBlacklist.IsChecked == true)
+                            parameters += $" --blacklist \"{Path.Combine(GetLocalAppDataGoodbyeDPIPath(), "blacklist.txt")}\"";
+                        ok = await InstallGoodbyeDPIService(parameters, logPath);
+                        if (ok)
+                        {
+                            foreach (var item in cmbGoodbyeDPIPresets.Items)
+                            {
+                                if (ItemName(item) == name) { cmbGoodbyeDPIPresets.SelectedItem = item; break; }
+                            }
+                            SaveGoodbyeDPIInstalledState();
+                        }
+                        break;
+                    default:
+                        ok = await InstallZapretServiceDirectly(parameters, logPath);
+                        break;
+                }
+                AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Hızlı geçiş sonucu: {(ok ? "başarılı" : "başarısız")}\n");
+                if (ok) WriteActiveQuickPreset(engine, name);
+                else if (previousImagePath != null)
+                {
+                    var restored = await Task.Run(() => RestoreServiceFromImagePath(service, previousImagePath));
+                    AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Önceki hizmet geri kuruldu: {(restored ? "evet" : "hayır")}\n");
+                }
+            }
+            catch (Exception ex)
+            {
+                AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Hızlı geçiş hatası: {ex.Message}\n");
+            }
+            finally
+            {
+                _progressPinned = false;
+                ShowLoading(false);
+                CheckAllServices();
+            }
+
+            if (!ok)
+            {
+                System.Windows.MessageBox.Show(
+                    LanguageManager.GetText("messages", "quick_switch_failed").Replace("{0}", name),
+                    LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+            RefreshQuickSwitch(engine);
+        }
+    }
+}

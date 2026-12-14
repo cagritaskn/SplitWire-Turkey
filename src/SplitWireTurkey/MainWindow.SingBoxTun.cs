@@ -289,6 +289,11 @@ namespace SplitWireTurkey
                 btnTunInstall.Content = LanguageManager.GetText("buttons", "tun_install");
                 btnTunRemove.Content = LanguageManager.GetText("buttons", "tun_remove");
                 txtTunRoblox.Text = LanguageManager.GetText("ui_texts", "tun_roblox");
+                if (txtTunRoblox.Parent is FrameworkElement scopeRow)
+                {
+                    scopeRow.ToolTip = LanguageManager.GetText("ui_texts", "tooltip_tun_scope");
+                    System.Windows.Controls.ToolTipService.SetShowOnDisabled(scopeRow, true);
+                }
                 tooltipTunInstall.Content = LanguageManager.GetText("ui_texts", "tooltip_tun_install");
                 UpdateTunStatus();
             }
@@ -298,17 +303,51 @@ namespace SplitWireTurkey
             }
         }
 
+        /// <summary>Kurulu yapılandırma Roblox'u (fakeip aralığını) da kapsıyorsa geniş kapsamlıdır.</summary>
+        private static bool IsInstalledTunWideScope()
+        {
+            try
+            {
+                var config = Path.Combine(GetTunDirectory(), "config.json");
+                return File.Exists(config) && File.ReadAllText(config).Contains(FakeIpRange);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private void UpdateTunStatus()
         {
             try
             {
                 var installed = IsTunTaskInstalled();
                 var running = IsSingBoxRunning();
-                lblTunStatus.Text = installed && running
-                    ? LanguageManager.GetText("ui_texts", "tun_status_running")
-                    : installed
-                        ? LanguageManager.GetText("ui_texts", "tun_status_installed_stopped")
-                        : LanguageManager.GetText("ui_texts", "tun_status_not_installed");
+
+                // Kurulu değilse durum satırı hiç gösterilmez. Kuruluysa hangi kapsamla kurulduğu
+                // yazılır (ByeDPI sekmesindeki tarayıcı tünelleme satırı gibi): geniş = yeşil,
+                // dar = turuncu. Kapsam anahtarı kurulu TUN'u değiştirmediği için kilitlenir.
+                if (installed || running)
+                {
+                    var wide = IsInstalledTunWideScope();
+                    var key = !installed ? "tun_status_running"
+                        : !running ? "tun_status_installed_stopped"
+                        : wide ? "tun_status_wide" : "tun_status_narrow";
+                    lblTunStatus.Text = LanguageManager.GetText("ui_texts", key);
+                    lblTunStatus.Foreground = installed && running
+                        ? (wide ? System.Windows.Media.Brushes.Green : System.Windows.Media.Brushes.DarkOrange)
+                        : System.Windows.Media.Brushes.DarkOrange;
+                    lblTunStatus.Visibility = Visibility.Visible;
+                    chkTunRoblox.IsChecked = wide;
+                    chkTunRoblox.IsEnabled = false;
+                    txtTunRoblox.Opacity = 0.5;
+                }
+                else
+                {
+                    lblTunStatus.Visibility = Visibility.Collapsed;
+                    chkTunRoblox.IsEnabled = true;
+                    txtTunRoblox.Opacity = 1.0;
+                }
                 btnTunRemove.Visibility = installed || running ? Visibility.Visible : Visibility.Collapsed;
                 UpdateTunAdvancedRow(installed, running);
             }
@@ -416,6 +455,7 @@ namespace SplitWireTurkey
                 TunLog($"Kurulum öncesi temizlik: {(cleaned ? "tamam" : "hata (devam ediliyor)")}");
 
                 var logsDir = GetAppDataLogsDirectory();
+                ProgressStep("tun_install");
                 var ok = await InstallTunCoreAsync(exe, includeRoblox, logsDir, TunLog);
 
                 System.Windows.MessageBox.Show(
@@ -548,6 +588,7 @@ namespace SplitWireTurkey
 
         internal void RemoveTun()
         {
+            ProgressStep("service_remove", "TUN");
             RemoveTunCore(TunLog);
         }
     }

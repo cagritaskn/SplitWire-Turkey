@@ -280,15 +280,15 @@ namespace SplitWireTurkey
         private double _mainPageAdvancedSettingsHeight = 920;
         private double _byeDPIHeight = 640;
         private double _discordHeight = 865; // +65: Discord bağlantı testi butonu (#212)
-        private double _zapretBaseHeight = 670;
+        private double _zapretBaseHeight = 715; // +45: Hızlı geçiş satırı (#233)
         private double _zapretManualParamsHeight = 765;
         private double _zapretUseHostlistHeight = 55;
         private double _zapretEditHostlistHeight = 140;
-        private double _zapret2BaseHeight = 670;
+        private double _zapret2BaseHeight = 715; // +45: Hızlı geçiş satırı (#233)
         private double _zapret2ManualParamsHeight = 765;
         private double _zapret2UseHostlistHeight = 55;
         private double _zapret2EditHostlistHeight = 140;
-        private double _goodbyeDPIBaseHeight = 645; // +95: Otomatik Kurulum butonu
+        private double _goodbyeDPIBaseHeight = 690; // +95: Otomatik Kurulum butonu, +45: Hızlı geçiş satırı (#233)
         private double _goodbyeDPIManualParamsHeight = 80;
         private double _goodbyeDPIUseBlacklistHeight = 55;
         private double _goodbyeDPIEditBlacklistHeight = 120;
@@ -468,6 +468,9 @@ namespace SplitWireTurkey
 
         private void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
+            // Yıldızlı hazır ayarlar ve hızlı geçiş satırları (#233)
+            InitStarredPresets();
+
             // Kaspersky overlay metinlerini güncelle
             if (currentDirRun != null)
                 currentDirRun.Text = $" {CurrentProgramDirectory} ";
@@ -1375,6 +1378,9 @@ namespace SplitWireTurkey
 
             // TUN bir Windows hizmeti değil (zamanlanmış görev): durumu ayrıca okunur
             UpdateTunStatus();
+
+            // Yıldızlı ayarlar arasında geçiş yalnızca motorun hizmeti kuruluyken etkin
+            RefreshQuickSwitchAll();
         }
 
         private async Task RefreshServiceStatusesAsync()
@@ -2057,6 +2063,7 @@ namespace SplitWireTurkey
                 UpdateZapret2DiscordOnlyTexts();
                 UpdateDiscordConnectionTestTexts();
                 UpdateZapretProfileTexts();
+            UpdateStarredPresetTexts();
                 UpdateWarpPlusTexts();
                 try
                 {
@@ -4173,6 +4180,7 @@ namespace SplitWireTurkey
 
         private async Task<bool> RemoveGoodbyeDPIServicesAsync()
         {
+            ProgressStep("service_remove", "GoodbyeDPI");
             try
             {
                 var logPath = GetLogPath();
@@ -4265,6 +4273,7 @@ namespace SplitWireTurkey
 
         private async Task<bool> RemoveAllServicesAsync()
         {
+            ProgressStep("remove_all");
             try
             {
                 var logPath = GetLogPath();
@@ -5104,6 +5113,7 @@ try {{
 
         private async Task DownloadAndInstallWireSock()
         {
+            ProgressStep("wiresock_install");
             var standardLogPath = GetStandardSetupLogPath();
             
             try
@@ -5989,6 +5999,7 @@ try {{
 
         private async Task<bool> InstallPrerequisitesAsync()
         {
+            ProgressStep("prerequisites");
             return await Task.Run(() =>
             {
                 try
@@ -6090,6 +6101,7 @@ try {{
 
         private async Task<bool> InstallProxiFyreAsync()
         {
+            ProgressStep("service_install", "ProxiFyre");
             return await Task.Run(() =>
             {
                 try
@@ -6196,6 +6208,7 @@ try {{
 
         private async Task<bool> StartProxiFyreServiceAsync()
         {
+            ProgressStep("proxifyre_start");
             return await Task.Run(() =>
             {
                 try
@@ -6715,6 +6728,7 @@ try {{
 
         private async Task<bool> InstallByeDPIServiceAsync()
         {
+            ProgressStep("service_install", "ByeDPI");
             return await Task.Run(() =>
             {
                 try
@@ -6866,6 +6880,7 @@ try {{
         // kapalıysa SADECE native DoH ayarlanır, dnscrypt-proxy'ye hiç dokunulmaz.
         private async Task<bool> SetModernDNSSettingsAsync()
         {
+            ProgressStep("dns_apply");
             var enableDnscryptProxy = Dispatcher.Invoke(() => chkDnscryptProxyEveryInstall?.IsChecked == true);
             var dnscryptLogPath = GetStandardSetupLogPath();
 
@@ -6925,6 +6940,7 @@ try {{
 
         private async Task<bool> SetNativeDoHDnsSettingsAsync()
         {
+            ProgressStep("dns_apply");
             var standardLogPath = GetStandardSetupLogPath();
 
             try
@@ -7123,6 +7139,7 @@ Write-Host ""DNS ayarları tamamlandı.""
         /// </summary>
         private async Task<bool> InstallAndStartDnscryptProxyAsync(string logPath)
         {
+            ProgressStep("dnscrypt_install");
             try
             {
                 if (IsServiceInstalled("dnscrypt-proxy"))
@@ -7195,6 +7212,7 @@ Write-Host ""DNS ayarları tamamlandı.""
 
         private async Task<bool> VerifyDnscryptProxyRespondingAsync(string logPath)
         {
+            ProgressStep("dnscrypt_verify");
             for (int attempt = 1; attempt <= 6; attempt++)
             {
                 var result = await Task.Run(() => ExecuteCommandString("nslookup", "discord.com 127.0.0.1"));
@@ -7276,6 +7294,7 @@ ipconfig /flushdns
 
         private async Task<bool> ResetModernDNSSettingsAsync()
         {
+            ProgressStep("dns_reset");
             var standardLogPath = GetStandardSetupLogPath();
             
             try
@@ -7596,6 +7615,7 @@ $dohResults | ConvertTo-Json
         /// </summary>
         private async Task<bool> AddFirewallRulesAsync()
         {
+            ProgressStep("firewall_add");
             return await Task.Run(() =>
             {
                 try
@@ -7920,6 +7940,7 @@ $dohResults | ConvertTo-Json
         /// </summary>
         private async Task<bool> StopDiscordProcessAsync()
         {
+            ProgressStep("discord_close");
             return await Task.Run(() =>
             {
                 try
@@ -7979,6 +8000,7 @@ $dohResults | ConvertTo-Json
         // akışları artık bunu çağırıyor.
         private void RemoveWireSockCompletely(string logPath)
         {
+            ProgressStep("service_remove", "WireSock");
             try
             {
                 // _wireSockService.RemoveServiceAsync() zaten HER İKİ servis adını da
@@ -8009,6 +8031,7 @@ $dohResults | ConvertTo-Json
         // Artık WireSock'un kendi kurulum akışları bu parametreyi false geçiyor.
         private async Task<bool> PerformPreSetupCleanupAsync(bool alsoRemoveWireSock = true)
         {
+            ProgressStep("cleanup");
             return await Task.Run(() =>
             {
                 try
@@ -8285,6 +8308,7 @@ $dohResults | ConvertTo-Json
         /// </summary>
         private async Task<bool> AddByeDPIFirewallRulesAsync()
         {
+            ProgressStep("firewall_add");
             return await Task.Run(() =>
             {
                 try
@@ -8347,6 +8371,7 @@ $dohResults | ConvertTo-Json
         /// </summary>
         private async Task<bool> InstallDroverFilesAsync()
         {
+            ProgressStep("drover_install");
             try
             {
                 var logPath = GetLogPath();
@@ -8524,6 +8549,7 @@ $dohResults | ConvertTo-Json
         /// </summary>
         private async Task<bool> RemoveFirewallRulesAsync()
         {
+            ProgressStep("firewall_remove");
             return await Task.Run(() =>
             {
                 try
@@ -8831,6 +8857,7 @@ Get-DnsClientDohServerAddress
 
         private async Task<bool> EnsureZapretFilesExist()
         {
+            ProgressStep("files_prepare", "Zapret");
             try
             {
                 var zapretLogPath = GetZapretLogPath();
@@ -10364,6 +10391,7 @@ Get-DnsClientDohServerAddress
 
         private async Task StopDiscordProcesses()
         {
+            ProgressStep("discord_close");
             try
             {
                 var discordProcesses = Process.GetProcessesByName("Discord");
@@ -11064,6 +11092,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task<bool> InstallZapretServiceDirectly(string parameters, string zapretLogPath)
         {
+            ProgressStep("service_install", "Zapret");
             try
             {
                 AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret hizmeti direkt kurulumu başlatılıyor...\n");
@@ -11340,6 +11369,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task RemoveZapretServices(string zapretLogPath)
         {
+            ProgressStep("service_remove", "Zapret");
             try
             {
                 AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret hizmetleri kaldırılıyor...\n");
@@ -11379,6 +11409,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task StopAndRemoveService(string serviceName, string zapretLogPath)
         {
+            ProgressStep("service_remove", serviceName);
             try
             {
                 // Hizmeti durdur
@@ -11771,6 +11802,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task<bool> RemoveService(string serviceName)
         {
+            ProgressStep("service_remove", serviceName);
             try
             {
                 var displayName = serviceName == "wiresock-client-service" ? "WireSock" : (serviceName == "dnscrypt-proxy" ? "DnsCrypt-Proxy" : serviceName);
@@ -12286,6 +12318,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task<bool> EnsureZapret2FilesExist()
         {
+            ProgressStep("files_prepare", "Zapret2");
             try
             {
                 var zapret2LogPath = GetZapret2LogPath();
@@ -14093,6 +14126,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task<bool> InstallZapret2ServiceDirectly(string parameters, string zapret2LogPath)
         {
+            ProgressStep("service_install", "Zapret2");
             try
             {
                 AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret2 hizmeti direkt kurulumu başlatılıyor...\n");
@@ -14367,6 +14401,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task RemoveZapret2Services(string zapret2LogPath)
         {
+            ProgressStep("service_remove", "Zapret2");
             try
             {
                 AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret2 hizmetleri kaldırılıyor...\n");
@@ -15468,6 +15503,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task<bool> EnsureGoodbyeDPIFilesExist()
         {
+            ProgressStep("files_prepare", "GoodbyeDPI");
             try
             {
                 // Kritik WinDivert dosyaları eksikse kopyalama işlemini başlatma
@@ -15558,6 +15594,7 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private async Task<bool> InstallGoodbyeDPIService(string parameters, string logPath = null)
         {
+            ProgressStep("service_install", "GoodbyeDPI");
             try
             {
                 if (logPath != null)
@@ -17060,6 +17097,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         // WireSock kaldırma yardımcı metodu
         private async Task RemoveWireSockAsync(string logPath)
         {
+            ProgressStep("service_remove", "WireSock");
             try
             {
                 // WireSock hizmetini durdur ve kaldır
@@ -18633,6 +18671,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         /// </summary>
         private async Task UninstallDiscordAsync()
         {
+            ProgressStep("service_remove", "Discord");
             var logPath = GetDiscordRepairLogPath();
             
             try
@@ -18712,6 +18751,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         /// </summary>
         private async Task UninstallDiscordPTBAsync()
         {
+            ProgressStep("service_remove", "Discord PTB");
             var logPath = GetDiscordRepairLogPath();
             
             try
@@ -18770,6 +18810,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         /// </summary>
         private async Task InstallDiscordAsync()
         {
+            ProgressStep("app_install", "Discord");
             var logPath = GetDiscordRepairLogPath();
             
             try
@@ -18955,6 +18996,7 @@ echo Hizmet kurulum işlemi tamamlandı.
         /// </summary>
         private async Task InstallDiscordPTBAsync()
         {
+            ProgressStep("app_install", "Discord PTB");
             var logPath = GetDiscordRepairLogPath();
             
             try

@@ -1804,7 +1804,7 @@
                             <ToggleButton x:Name="chkTunRoblox"
                                           Style="{StaticResource ModernToggleSwitchStyle}"
                                           IsChecked="False"/>
-                            <TextBlock x:Name="txtTunRoblox" Text="Roblox bağlantılarını da kapsa"
+                            <TextBlock x:Name="txtTunRoblox" Text="Geniş kapsamlı kurulum yap"
                                        FontFamily="{StaticResource PoppinsRegular}"
                                        FontSize="12"
                                        VerticalAlignment="Center"
@@ -1817,7 +1817,8 @@
                                    TextAlignment="Center"
                                    TextWrapping="Wrap"
                                    MaxWidth="460"
-                                   Margin="0,15,0,0"/>
+                                   Margin="0,15,0,0"
+                                   Visibility="Collapsed"/>
                         <Button x:Name="btnTunRemove"
                                 Content="TUN Hizmetini Kaldır"
                                 Width="200"

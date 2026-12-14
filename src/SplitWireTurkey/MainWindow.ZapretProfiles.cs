@@ -17,7 +17,7 @@ namespace SplitWireTurkey
     /// başlatma (#82).
     ///
     /// Profiller: farklı ağlarda (ev, okul, mobil veri) çalışan parametreleri isimle saklar.
-    /// Hazır ayar listesine "★ İsim" olarak eklenir; seçilip "Önayarlı Hizmet Kur" ile
+    /// Hazır ayar listesine "✎ İsim" olarak eklenir (★ yıldızlı ayarlar için kullanılıyor, bkz. StarredPresets); seçilip "Önayarlı Hizmet Kur" ile
     /// uygulanır. Dosyalar Zapret klasörlerinin DIŞINDA tutulur
     /// (%LOCALAPPDATA%\SplitWire-Turkey\Profiles), böylece güncellemede Zapret dosyaları
     /// yeniden kopyalansa da kaybolmaz. Biçim hazır ayar dosyalarıyla aynı: "İsim:Parametreler".
@@ -28,7 +28,7 @@ namespace SplitWireTurkey
     /// </summary>
     public partial class MainWindow
     {
-        internal const string UserProfilePrefix = "★ ";
+        internal const string UserProfilePrefix = "✎ ";
 
         internal static string GetZapretProfilesPath(string engine)
         {
@@ -71,8 +71,11 @@ namespace SplitWireTurkey
         {
             if (string.IsNullOrWhiteSpace(name)) return string.Empty;
             var cleaned = new string(name.Where(c => c != ':' && !char.IsControl(c)).ToArray()).Trim();
-            if (cleaned.StartsWith(UserProfilePrefix.Trim()))
-                cleaned = cleaned.Substring(UserProfilePrefix.Trim().Length).Trim();
+            foreach (var prefix in new[] { UserProfilePrefix.Trim(), "★" })
+            {
+                if (cleaned.StartsWith(prefix))
+                    cleaned = cleaned.Substring(prefix.Length).Trim();
+            }
             return cleaned.Length > 40 ? cleaned.Substring(0, 40).Trim() : cleaned;
         }
 
