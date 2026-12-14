@@ -99,7 +99,7 @@ namespace SplitWireTurkey
         /// Windows TUN bağdaştırıcısının DNS'ini (172.19.0.2) kullandığı için bu ayrım şart:
         /// aksi halde bilgisayarın tüm DNS'i DoH'a bağımlı olurdu.
         /// </summary>
-        internal static string BuildSingBoxTunConfig(IEnumerable<string> dnsBlockIps, bool includeRoblox, string logPath, string strategy = "record")
+        internal static string BuildSingBoxTunConfig(IEnumerable<string> dnsBlockIps, bool includeRoblox, string logPath, string strategy = "record", string dohServer = "1.1.1.1")
         {
             var routes = new List<string>(DiscordRanges);
             if (includeRoblox) routes.AddRange(RobloxRanges);
@@ -116,7 +116,7 @@ namespace SplitWireTurkey
                 {
                     ["servers"] = new object[]
                     {
-                        new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-cf", ["server"] = "1.1.1.1" },
+                        new Dictionary<string, object> { ["type"] = "https", ["tag"] = "doh-cf", ["server"] = dohServer },
                         new Dictionary<string, object> { ["type"] = "local", ["tag"] = "system" }
                     },
                     ["rules"] = new object[]
@@ -169,6 +169,35 @@ namespace SplitWireTurkey
         /// Türk Telekom'da "segment" tek başına çalışmıyor; diğer İSS'ler için geri dönüş olarak duruyor.
         /// </summary>
         internal static readonly string[] TunStrategies = { "record", "segment", "both" };
+
+        // TUN içindeki DoH sunucusu adayları (IP ile, çünkü sistem DNS'ine güvenilmiyor). Bazı ağlar
+        // (okul/iş yeri, bazı modemler) 1.1.1.1'i engelliyor; o zaman Google'a geçilir.
+        // Sorgu yolu: Cloudflare JSON'u /dns-query'de, Google JSON'u /resolve'da veriyor; sing-box
+        // her ikisinde de RFC 8484 /dns-query kullanır.
+        private static readonly (string Ip, string JsonUrl)[] TunDohCandidates =
+        {
+            ("1.1.1.1", "https://1.1.1.1/dns-query"),
+            ("1.0.0.1", "https://1.0.0.1/dns-query"),
+            ("8.8.8.8", "https://8.8.8.8/resolve"),
+            ("8.8.4.4", "https://8.8.4.4/resolve")
+        };
+
+        /// <summary>discord.com'u Cloudflare adresine çözebilen ilk DoH sunucusu; hiçbiri yoksa 1.1.1.1.</summary>
+        internal static async Task<string> SelectTunDohServerAsync(Action<string> log)
+        {
+            foreach (var (ip, url) in TunDohCandidates)
+            {
+                var ips = await ResolveDohViaAsync(url, "discord.com", 5);
+                if (ips.Any(IsDiscordCloudflareIp))
+                {
+                    log($"DoH sunucusu: {ip}");
+                    return ip;
+                }
+                log($"DoH sunucusu {ip} kullanılamıyor.");
+            }
+            log("Hiçbir DoH sunucusuna ulaşılamadı; 1.1.1.1 ile devam ediliyor.");
+            return TunDohCandidates[0].Ip;
+        }
 
         private static Dictionary<string, object> BuildFragmentRule(string[] targets, string strategy)
         {
@@ -397,12 +426,13 @@ namespace SplitWireTurkey
             var singBoxLog = Path.Combine(logsDir, "sing-box.log");
             var blockIps = DetectDnsBlockIps();
             log($"DNS engel IP'leri: {string.Join(", ", blockIps)}; Roblox: {includeRoblox}");
+            var doh = await SelectTunDohServerAsync(log);
 
             bool taskCreated = false;
             foreach (var strategy in strategies)
             {
                 if (IsSingBoxRunning()) StopSingBox();
-                File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog, strategy));
+                File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog, strategy, doh));
 
                 var check = RunHidden(exe, $"check -c \"{configPath}\"");
                 if (check.ExitCode != 0)
@@ -429,7 +459,7 @@ namespace SplitWireTurkey
             if (strategies.Length > 1 && strategies[^1] != strategies[0])
             {
                 StopSingBox();
-                File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog, strategies[0]));
+                File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog, strategies[0], doh));
                 await StartTunAndWaitAsync(log);
                 log($"Hiçbir strateji çalışmadı; '{strategies[0]}' ile kurulu bırakıldı.");
             }

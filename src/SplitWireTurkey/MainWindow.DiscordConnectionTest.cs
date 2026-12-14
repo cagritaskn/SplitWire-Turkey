@@ -38,28 +38,34 @@ namespace SplitWireTurkey
         {
             foreach (var server in new[] { "https://1.1.1.1/dns-query", "https://8.8.8.8/resolve" })
             {
-                try
-                {
-                    using var handler = new HttpClientHandler { UseProxy = false };
-                    using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(8) };
-                    using var req = new HttpRequestMessage(HttpMethod.Get, $"{server}?name={Uri.EscapeDataString(host)}&type=A");
-                    req.Headers.Accept.ParseAdd("application/dns-json");
-                    using var resp = await http.SendAsync(req);
-                    if (!resp.IsSuccessStatusCode) continue;
-                    using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
-                    if (!doc.RootElement.TryGetProperty("Answer", out var answers)) continue;
-                    var ips = answers.EnumerateArray()
-                        .Where(a => a.TryGetProperty("type", out var t) && t.GetInt32() == 1)
-                        .Select(a => a.GetProperty("data").GetString() ?? "")
-                        .Where(s => s.Length > 0).ToArray();
-                    if (ips.Length > 0) return ips;
-                }
-                catch
-                {
-                    // sıradaki DoH sunucusunu dene
-                }
+                var ips = await ResolveDohViaAsync(server, host);
+                if (ips.Length > 0) return ips;
             }
             return Array.Empty<string>();
+        }
+
+        /// <summary>Tek bir DoH sunucusuna JSON sorgusu; cevap yoksa ya da hata olursa boş dizi.</summary>
+        internal static async Task<string[]> ResolveDohViaAsync(string serverUrl, string host, int timeoutSeconds = 8)
+        {
+            try
+            {
+                using var handler = new HttpClientHandler { UseProxy = false };
+                using var http = new HttpClient(handler) { Timeout = TimeSpan.FromSeconds(timeoutSeconds) };
+                using var req = new HttpRequestMessage(HttpMethod.Get, $"{serverUrl}?name={Uri.EscapeDataString(host)}&type=A");
+                req.Headers.Accept.ParseAdd("application/dns-json");
+                using var resp = await http.SendAsync(req);
+                if (!resp.IsSuccessStatusCode) return Array.Empty<string>();
+                using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync());
+                if (!doc.RootElement.TryGetProperty("Answer", out var answers)) return Array.Empty<string>();
+                return answers.EnumerateArray()
+                    .Where(a => a.TryGetProperty("type", out var t) && t.GetInt32() == 1)
+                    .Select(a => a.GetProperty("data").GetString() ?? "")
+                    .Where(x => x.Length > 0).ToArray();
+            }
+            catch
+            {
+                return Array.Empty<string>();
+            }
         }
 
         /// <summary>TLS el sıkışmasını verilen IP'ye, SNI = host olacak şekilde dener.</summary>
