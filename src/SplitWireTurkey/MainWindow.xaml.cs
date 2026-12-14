@@ -5464,6 +5464,13 @@ try {{
 
         private void TabControl_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            // SelectionChanged yönlendirilmiş (bubbling) bir olaydır: sekmelerin içindeki
+            // ComboBox'ların (hazır ayar, tarama, hızlı geçiş) seçim değişiklikleri de buraya
+            // ulaşır. Yalnızca sekmenin kendisi değiştiğinde çalış; aksi halde Gelişmiş
+            // sekmesindeki hızlı geçiş yenilemesi bu işleyiciyi tekrar tetikleyip sonsuz
+            // özyinelemeye (donma + stack overflow) yol açıyordu.
+            if (!ReferenceEquals(e.OriginalSource, TabControl)) return;
+
             // Dil menüsünü kapat
             if (_isLanguageMenuOpen)
             {

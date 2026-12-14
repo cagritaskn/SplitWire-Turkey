@@ -245,9 +245,15 @@ namespace SplitWireTurkey
             foreach (var engine in _quickSwitch.Keys.ToList()) RefreshQuickSwitch(engine);
         }
 
+        private bool _refreshingQuickSwitch;
+
         private void RefreshQuickSwitch(string engine)
         {
             if (!_quickSwitch.TryGetValue(engine, out var ui)) return;
+            // Liste temizlenip yeniden seçilirken doğan SelectionChanged olayları tekrar buraya
+            // dönebilir; iç içe çağrıyı yok say.
+            if (_refreshingQuickSwitch) return;
+            _refreshingQuickSwitch = true;
             try
             {
                 var available = PresetComboOf(engine).Items.Cast<object>().Select(ItemName).Where(n => n != null).ToHashSet();
@@ -291,6 +297,10 @@ namespace SplitWireTurkey
             catch (Exception ex)
             {
                 Debug.WriteLine($"{engine} hızlı geçiş yenilenemedi: {ex.Message}");
+            }
+            finally
+            {
+                _refreshingQuickSwitch = false;
             }
         }
 
