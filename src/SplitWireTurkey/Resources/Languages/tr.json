@@ -683,6 +683,7 @@
         "advice_header": "Öneri:",
         "advice_ok": "Bağlantı sorunsuz görünüyor. Discord yine açılmıyorsa 'Discord'u Onar' ile önbelleği temizleyin.",
         "advice_dns_only": "Sorun yalnızca DNS'te: İSS Discord için sahte adres döndürüyor. Bir yöntemi kurarken DNS değiştirme / DNSCrypt seçeneğini açın.",
+        "advice_manual_dns": "DNS'i elle değiştirmişsiniz ama Discord adları hâlâ çözülemiyor ya da sahte adrese gidiyor. Olası nedenler: (1) yalnızca IPv4 DNS'i değiştirildi, Windows modemin IPv6 DNS'ini de kullanıyor ve Discord IPv6 engel sayfasına gidiyor; (2) İSS (ör. Türk Telekom) engelli adlar için şifresiz DNS sorgularını düşürüyor, 1.1.1.1/8.8.8.8 gibi sunucular da şifresiz kullanılınca işe yaramıyor. Çözüm: yöntemi kurarken DNS değiştirme seçeneğini açın (şifreli DNS kullanır, IPv4 ve IPv6'yı birlikte ayarlar) ya da TUN yöntemini kullanın.",
         "advice_dpi_only": "DNS doğru, ancak bağlantı DPI tarafından kesiliyor. Bir atlatma yöntemi (TUN, Zapret, Zapret2, ByeDPI veya GoodbyeDPI) kurun ya da kurulu yöntemin ayarını değiştirin.",
         "advice_both": "Hem DNS hem DPI engeli var. TUN sekmesi ikisini birden, sistem ayarlarına dokunmadan çözer. Diğer yöntemlerde DNS değiştirme / DNSCrypt seçeneğini de açın.",
         "advice_no_doh": "Şifreli DNS (DoH) sunucularına da ulaşılamıyor; ağınız bunları da engelliyor olabilir. Önce DNSCrypt'i, olmazsa TUN yöntemini deneyin.",

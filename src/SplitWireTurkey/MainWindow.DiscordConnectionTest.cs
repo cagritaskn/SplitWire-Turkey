@@ -26,13 +26,54 @@ namespace SplitWireTurkey
     {
         internal enum TlsResult { Ok, Reset, Timeout, Error }
 
-        internal sealed record HostDiagnosis(string Host, string[] SystemIps, string[] DohIps, bool DnsPoisoned, TlsResult Tls, TlsResult Effective);
+        internal sealed record HostDiagnosis(string Host, string[] SystemIps, string[] DohIps, bool DnsPoisoned, TlsResult Tls, TlsResult Effective,
+            string[] SystemIpv6, bool Ipv6Poisoned);
 
         private static readonly string[] DiagnosedHosts = { "discord.com", "updates.discord.com", "gateway.discord.gg" };
 
         private static bool IsDiscordCloudflareIp(string ip) =>
             IPAddress.TryParse(ip, out var a) && a.AddressFamily == AddressFamily.InterNetwork &&
             a.GetAddressBytes() is var b && b[0] == 162 && b[1] == 159;
+
+        /// <summary>
+        /// Discord'un IPv6 (AAAA) kaydı yok; olursa Cloudflare'in 2606:4700::/32 bloğunda olur.
+        /// Bu blok dışındaki her IPv6 cevabı İSS'nin engel sayfasıdır (Türk Telekom: 2a01:358:4014:a00::3).
+        /// </summary>
+        internal static bool IsFakeDiscordIpv6(string ip) =>
+            IPAddress.TryParse(ip, out var a) && a.AddressFamily == AddressFamily.InterNetworkV6 &&
+            a.GetAddressBytes() is var b && !(b[0] == 0x26 && b[1] == 0x06 && b[2] == 0x47 && b[3] == 0x00);
+
+        /// <summary>Sistem DNS'inin IPv4 ve IPv6 cevapları (ayrı ayrı).</summary>
+        internal static async Task<(string[] V4, string[] V6)> ResolveSystemAsync(string host)
+        {
+            try
+            {
+                var all = await Dns.GetHostAddressesAsync(host);
+                return (all.Where(a => a.AddressFamily == AddressFamily.InterNetwork).Select(a => a.ToString()).ToArray(),
+                        all.Where(a => a.AddressFamily == AddressFamily.InterNetworkV6).Select(a => a.ToString()).ToArray());
+            }
+            catch
+            {
+                return (Array.Empty<string>(), Array.Empty<string>());
+            }
+        }
+
+        private static async Task<bool> CanConnectAsync(string ip, int timeoutMs = 3000)
+        {
+            try
+            {
+                var addr = IPAddress.Parse(ip);
+                using var tcp = new TcpClient(addr.AddressFamily);
+                var connect = tcp.ConnectAsync(addr, 443);
+                if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect) return false;
+                await connect;
+                return tcp.Connected;
+            }
+            catch
+            {
+                return false;
+            }
+        }
 
         internal static async Task<string[]> ResolveDohAsync(string host)
         {
@@ -73,8 +114,9 @@ namespace SplitWireTurkey
         {
             try
             {
-                using var tcp = new TcpClient(AddressFamily.InterNetwork);
-                var connect = tcp.ConnectAsync(IPAddress.Parse(ip), 443);
+                var addr = IPAddress.Parse(ip);
+                using var tcp = new TcpClient(addr.AddressFamily);
+                var connect = tcp.ConnectAsync(addr, 443);
                 if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect) return TlsResult.Timeout;
                 await connect;
                 using var ssl = new SslStream(tcp.GetStream(), false, (_, _, _, errors) => !validateCertificate || errors == SslPolicyErrors.None);
@@ -108,17 +150,7 @@ namespace SplitWireTurkey
 
         internal static async Task<HostDiagnosis> DiagnoseHostAsync(string host)
         {
-            string[] systemIps;
-            try
-            {
-                systemIps = (await Dns.GetHostAddressesAsync(host))
-                    .Where(a => a.AddressFamily == AddressFamily.InterNetwork)
-                    .Select(a => a.ToString()).ToArray();
-            }
-            catch
-            {
-                systemIps = Array.Empty<string>();
-            }
+            var (systemIps, systemIpv6) = await ResolveSystemAsync(host);
 
             var dohIps = await ResolveDohAsync(host);
             var poisoned = systemIps.Length > 0 && systemIps.All(ip => !IsDiscordCloudflareIp(ip));
@@ -127,17 +159,33 @@ namespace SplitWireTurkey
             // Uygulamaların gerçekte izlediği yol: sistem DNS'inin verdiği adres, sertifika doğrulamalı.
             // TUN çalışıyorsa sahte adres de doğru sunucuya ulaşır; engel sayfası doğrulamadan geçemez.
             var effective = systemIps.Length == 0 ? TlsResult.Error : await TestTlsAsync(host, systemIps[0], validateCertificate: true);
-            return new HostDiagnosis(host, systemIps, dohIps, poisoned, tls, effective);
+            // Uygulamalar (Discord/Chromium) IPv6 adresine bağlanabiliyorsa onu tercih eder ve sertifika
+            // hatasında IPv4'e dönmez. Bu yüzden IPv6'ya bağlanılabiliyorsa asıl yol odur.
+            var poisoned6 = systemIpv6.Any(IsFakeDiscordIpv6);
+            if (systemIpv6.Length > 0 && await CanConnectAsync(systemIpv6[0]))
+                effective = await TestTlsAsync(host, systemIpv6[0], validateCertificate: true);
+            return new HostDiagnosis(host, systemIps, dohIps, poisoned, tls, effective, systemIpv6, poisoned6);
         }
 
-        private static string[] GetSystemDnsServers()
+        // Elle girilen yaygın genel çözümleyiciler (şifresiz). Türk Telekom engelli adlar için bunlara
+        // giden düz DNS sorgularını düşürüyor; ayrıca yalnızca IPv4 değiştirildiyse Windows modemin
+        // IPv6 DNS'ini kullanmaya devam ediyor. İkisinde de "DNS'i değiştirdim ama olmadı" durumu çıkar.
+        private static readonly string[] PublicResolvers =
+        {
+            "1.1.1.1", "1.0.0.1", "8.8.8.8", "8.8.4.4", "9.9.9.9", "149.112.112.112",
+            "208.67.222.222", "208.67.220.220", "94.140.14.14", "94.140.15.15", "76.76.2.0", "76.76.10.0"
+        };
+
+        private static string[] GetSystemDnsServers() => GetSystemDnsServers(AddressFamily.InterNetwork);
+
+        private static string[] GetSystemDnsServers(AddressFamily family)
         {
             try
             {
                 return NetworkInterface.GetAllNetworkInterfaces()
                     .Where(n => n.OperationalStatus == OperationalStatus.Up && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
                     .SelectMany(n => n.GetIPProperties().DnsAddresses)
-                    .Where(a => a.AddressFamily == AddressFamily.InterNetwork)
+                    .Where(a => a.AddressFamily == family)
                     .Select(a => a.ToString()).Distinct().ToArray();
             }
             catch
@@ -189,10 +237,12 @@ namespace SplitWireTurkey
             {
                 var results = await Task.WhenAll(DiagnosedHosts.Select(DiagnoseHostAsync));
                 var dnsServers = GetSystemDnsServers();
+                var dnsServers6 = GetSystemDnsServers(AddressFamily.InterNetworkV6).Where(a => !a.StartsWith("fec0:", StringComparison.OrdinalIgnoreCase)).ToArray();
                 var running = await Task.Run(GetRunningBypassMethods);
 
                 var sb = new StringBuilder();
-                sb.AppendLine(string.Format(Diag("dns_servers"), dnsServers.Length > 0 ? string.Join(", ", dnsServers) : "-"));
+                sb.AppendLine(string.Format(Diag("dns_servers"), dnsServers.Length > 0 ? string.Join(", ", dnsServers) : "-")
+                    + (dnsServers6.Length > 0 ? "  |  IPv6: " + string.Join(", ", dnsServers6) : ""));
                 sb.AppendLine();
                 foreach (var r in results)
                 {
@@ -200,6 +250,8 @@ namespace SplitWireTurkey
                     var dnsState = r.SystemIps.Length == 0 ? Diag("dns_failed") : r.DnsPoisoned ? Diag("dns_poisoned") : Diag("dns_ok");
                     sb.AppendLine($"{r.Host}");
                     sb.AppendLine($"   DNS: {sys} ({dnsState})" + (r.DohIps.Length > 0 ? $"  |  DoH: {r.DohIps[0]}" : ""));
+                    if (r.SystemIpv6.Length > 0)
+                        sb.AppendLine($"   IPv6 DNS: {r.SystemIpv6[0]} ({(r.Ipv6Poisoned ? Diag("dns_poisoned") : Diag("dns_ok"))})");
                     sb.AppendLine($"   TLS: {DescribeTls(r.Tls)}");
                     sb.AppendLine($"   {Diag("effective")}: {DescribeTls(r.Effective)}");
                 }
@@ -208,12 +260,16 @@ namespace SplitWireTurkey
                 sb.AppendLine();
                 sb.AppendLine(Diag("advice_header"));
 
-                var dnsBad = results.Any(r => r.DnsPoisoned || r.SystemIps.Length == 0);
+                var dns4Bad = results.Any(r => r.DnsPoisoned || r.SystemIps.Length == 0);
+                var dns6Bad = results.Any(r => r.Ipv6Poisoned);
+                var dnsBad = dns4Bad || dns6Bad;
+                var manualPublicDns = dnsServers.Length > 0 && dnsServers.All(s => PublicResolvers.Contains(s));
                 var tlsBad = results.Any(r => r.Tls != TlsResult.Ok);
                 var dohFailed = results.All(r => r.DohIps.Length == 0);
                 var effectiveOk = results.All(r => r.Effective == TlsResult.Ok);
                 if (effectiveOk) sb.AppendLine(Diag("advice_ok"));
                 else if (dohFailed && tlsBad) sb.AppendLine(Diag("advice_no_doh"));
+                else if ((dns6Bad && !dns4Bad) || (dnsBad && manualPublicDns)) sb.AppendLine(Diag("advice_manual_dns"));
                 else if (dnsBad && tlsBad) sb.AppendLine(Diag("advice_both"));
                 else if (dnsBad) sb.AppendLine(Diag("advice_dns_only"));
                 else if (tlsBad) sb.AppendLine(Diag("advice_dpi_only"));

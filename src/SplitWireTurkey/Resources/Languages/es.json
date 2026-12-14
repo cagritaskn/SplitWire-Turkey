@@ -683,6 +683,7 @@
         "advice_header": "Sugerencia:",
         "advice_ok": "La conexión parece correcta. Si Discord sigue sin abrir, borre su caché con «Reparar Discord».",
         "advice_dns_only": "Solo falla el DNS: su proveedor devuelve una dirección falsa para Discord. Active la opción de cambio de DNS / DNSCrypt al instalar un método.",
+        "advice_manual_dns": "Cambió el DNS a mano, pero los nombres de Discord siguen sin resolverse o apuntan a una dirección falsa. Causas probables: (1) solo se cambió el DNS IPv4; Windows también usa el DNS IPv6 del router y Discord llega a la página de bloqueo IPv6; (2) el proveedor (p. ej. Türk Telekom) descarta las consultas DNS sin cifrar de nombres bloqueados, así que servidores como 1.1.1.1/8.8.8.8 no sirven sin cifrado. Solución: active la opción de cambio de DNS al instalar un método (usa DNS cifrado y configura IPv4 e IPv6 juntos) o use el método TUN.",
         "advice_dpi_only": "El DNS es correcto, pero el DPI corta la conexión. Instale un método de evasión (TUN, Zapret, Zapret2, ByeDPI o GoodbyeDPI) o cambie la configuración del instalado.",
         "advice_both": "Hay bloqueo de DNS y de DPI. La pestaña TUN resuelve ambos sin tocar la configuración del sistema. Con los demás métodos, active también el cambio de DNS / DNSCrypt.",
         "advice_no_doh": "Tampoco se puede acceder a los servidores de DNS cifrado (DoH); su red puede estar bloqueándolos. Pruebe primero DNSCrypt y luego el método TUN.",

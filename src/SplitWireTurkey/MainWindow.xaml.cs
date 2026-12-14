@@ -7050,6 +7050,7 @@ Write-Host ""DNS ayarları tamamlandı.""
                     if (result)
                     {
                         File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 3.2.1. DNS ayarları başarıyla tamamlandı.\n");
+                        await WarmUpEncryptedDnsAsync(m => AppendLogSafe(standardLogPath, m));
                         return true;
                     }
                     else

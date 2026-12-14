@@ -46,22 +46,53 @@ namespace SplitWireTurkey
         {
             foreach (var host in DnsCheckHosts)
             {
-                string[] systemIps;
-                try
-                {
-                    systemIps = (await Dns.GetHostAddressesAsync(host))
-                        .Where(a => a.AddressFamily == AddressFamily.InterNetwork)
-                        .Select(a => a.ToString()).ToArray();
-                }
-                catch
-                {
-                    systemIps = Array.Empty<string>();
-                }
+                var (systemIps, systemIpv6) = await ResolveSystemAsync(host);
                 var dohIps = await ResolveDohAsync(host);
                 if (IsPoisoned(systemIps, dohIps))
                     return new DnsPoisonResult(host, systemIps, dohIps, true);
+                // IPv4 DNS'i elle değiştirilmiş ama IPv6 DNS'i hâlâ İSS'ninki olabilir: Discord IPv6'yı
+                // tercih ettiği için engel sayfasına gider. DoH'a ulaşılamıyorsa karar verilmez.
+                if (dohIps.Length > 0 && systemIpv6.Any(IsFakeDiscordIpv6))
+                    return new DnsPoisonResult(host, systemIpv6, dohIps, true);
             }
             return null;
+        }
+
+        /// <summary>
+        /// Windows DoH'a geçildikten hemen sonraki ilk sorgu, şifreli oturum kurulmadan düz UDP ile
+        /// gidebiliyor; Türk Telekom engelli adlara giden düz DNS sorgularını düşürdüğü için bu ilk
+        /// sorgu ~12 sn zaman aşımına uğruyor (sonrakiler DoH ile hemen çözülüyor). Hemen ardından
+        /// başlatılan Discord'un "Update failed" görmemesi için kurulum sırasında bir kez ısındırılır.
+        /// </summary>
+        internal static async Task<bool> WarmUpEncryptedDnsAsync(Action<string> log)
+        {
+            foreach (var timeoutMs in new[] { 15000, 8000 })
+            {
+                try
+                {
+                    var lookup = Dns.GetHostAddressesAsync("discord.com");
+                    if (await Task.WhenAny(lookup, Task.Delay(timeoutMs)) == lookup)
+                    {
+                        var ips = (await lookup).Where(a => a.AddressFamily == AddressFamily.InterNetwork).Select(a => a.ToString()).ToArray();
+                        if (ips.Any(IsDiscordCloudflareIp))
+                        {
+                            log($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] DNS ısındırma: discord.com → {string.Join(",", ips)}\n");
+                            return true;
+                        }
+                        log($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] DNS ısındırma: discord.com → {string.Join(",", ips)} (Discord adresi değil)\n");
+                    }
+                    else
+                    {
+                        log($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] DNS ısındırma: discord.com zaman aşımı ({timeoutMs / 1000} sn)\n");
+                    }
+                }
+                catch (Exception ex)
+                {
+                    log($"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] DNS ısındırma: {ex.Message}\n");
+                }
+                await Task.Delay(1000);
+            }
+            return false;
         }
 
         private static bool IsDnsWarningSnoozed()
