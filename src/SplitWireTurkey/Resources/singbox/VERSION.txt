@@ -1,1 +1,5 @@
-sing-box 1.14.9 (https://github.com/SagerNet/sing-box/releases/tag/v1.14.9), windows-amd64. GPL-3.0-or-later, unmodified upstream binary; source: https://github.com/SagerNet/sing-box
+sing-box 1.14.9 (https://github.com/SagerNet/sing-box/releases/tag/v1.14.9), windows-amd64. GPL-3.0-or-later.
+Built from unmodified upstream source, commit 45705f2fd5aaece9b64ee55802b5ec04e658c6a0, with go1.27.4 and tags: with_gvisor,badlinkname,tfogo_checklinkname0
+(only the features the TUN method uses; the official release has all tags and is about twice the size).
+Rebuild: src\build-singbox.ps1 -Tag v1.14.9 -Commit 45705f2fd5aaece9b64ee55802b5ec04e658c6a0
+SHA256: ECD989C837AFD24A94B7849DF2AF3EB4A18581119CE3B8B86475F82B0ED0187F
