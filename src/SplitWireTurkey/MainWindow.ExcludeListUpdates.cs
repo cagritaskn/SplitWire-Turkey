@@ -144,6 +144,7 @@ namespace SplitWireTurkey
                 }
                 FixDuplicateGoodbyeDPIPresetNames(Path.Combine(root, "GoodbyeDPI", "presets.txt"));
                 FixGoodbyeDPIDnsForExistingUsers(Path.Combine(root, "GoodbyeDPI"));
+                FixByeDPIBindForExistingUsers();
                 AddMissingZapretPresets(Path.Combine(root, "Zapret", "zapret-winws", "presets.txt"));
             }
             catch (Exception ex)
