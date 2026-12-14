@@ -14,21 +14,26 @@
   #define SourceDir SourcePath
 #endif
 
-; Resolve the bundled .NET 8 Desktop Runtime installers (any 8.0.x patch level).
-#define NetDir AddBackslash(SourceDir) + "Prerequisites\.NET 8.0\"
-#define NetX64Handle FindFirst(NetDir + "windowsdesktop-runtime-8.0.*-win-x64.exe", 0)
+; Resolve the bundled .NET Desktop Runtime installers (any patch level of NetMajor;
+; build.ps1 passes /DNetMajor from the csproj TargetFramework).
+#ifndef NetMajor
+  #define NetMajor "8"
+#endif
+#define NetVer NetMajor + ".0"
+#define NetDir AddBackslash(SourceDir) + "Prerequisites\.NET " + NetVer + "\"
+#define NetX64Handle FindFirst(NetDir + "windowsdesktop-runtime-" + NetVer + ".*-win-x64.exe", 0)
 #if NetX64Handle
   #define NetX64File FindGetFileName(NetX64Handle)
   #expr FindClose(NetX64Handle)
 #else
-  #error .NET 8 Desktop Runtime x64 installer not found in Prerequisites\.NET 8.0
+  #error .NET Desktop Runtime x64 installer not found in Prerequisites\.NET <NetMajor>.0
 #endif
-#define NetX86Handle FindFirst(NetDir + "windowsdesktop-runtime-8.0.*-win-x86.exe", 0)
+#define NetX86Handle FindFirst(NetDir + "windowsdesktop-runtime-" + NetVer + ".*-win-x86.exe", 0)
 #if NetX86Handle
   #define NetX86File FindGetFileName(NetX86Handle)
   #expr FindClose(NetX86Handle)
 #else
-  #error .NET 8 Desktop Runtime x86 installer not found in Prerequisites\.NET 8.0
+  #error .NET Desktop Runtime x86 installer not found in Prerequisites\.NET <NetMajor>.0
 #endif
 #define MyAppPublisher "SplitWire-Turkey"
 #define MyAppURL "https://github.com/cagritaskn/SplitWire-Turkey"
@@ -50,7 +55,7 @@ turkish.AdditionalIcons=Ek simgeler:
 turkish.CreateDesktopShortcut=Masaüstünde kısayol oluştur
 turkish.CreateQuickLaunchShortcut=Hızlı başlat çubuğunda kısayol oluştur
 turkish.LaunchAfterInstall=Kurulum tamamlandıktan sonra SplitWire-Turkey'i çalıştır
-turkish.InstallingDotNet=.NET 8.0 Runtime kuruluyor...
+turkish.InstallingDotNet=.NET {#NetVer} Runtime kuruluyor...
 turkish.UninstallProgress=Kaldırma işlemi devam ediyor...
 
 ; İngilizce mesajlar
@@ -61,7 +66,7 @@ english.AdditionalIcons=Additional icons:
 english.CreateDesktopShortcut=Create a desktop shortcut
 english.CreateQuickLaunchShortcut=Create a quick launch shortcut
 english.LaunchAfterInstall=Launch SplitWire-Turkey after installation
-english.InstallingDotNet=Installing .NET 8.0 Runtime...
+english.InstallingDotNet=Installing .NET {#NetVer} Runtime...
 english.UninstallProgress=Uninstall in progress...
 
 ; Rusça mesajlar
@@ -72,7 +77,7 @@ russian.AdditionalIcons=Дополнительные значки:
 russian.CreateDesktopShortcut=Создать ярлык на рабочем столе
 russian.CreateQuickLaunchShortcut=Создать ярлык в панели быстрого запуска
 russian.LaunchAfterInstall=Запустить SplitWire-Turkey после установки
-russian.InstallingDotNet=Установка .NET 8.0 Runtime...
+russian.InstallingDotNet=Установка .NET {#NetVer} Runtime...
 russian.UninstallProgress=Удаление выполняется...
 
 ; İspanyolca mesajlar
@@ -83,7 +88,7 @@ spanish.AdditionalIcons=Iconos adicionales:
 spanish.CreateDesktopShortcut=Crear un acceso directo en el escritorio
 spanish.CreateQuickLaunchShortcut=Crear un acceso directo en la barra de inicio rápido
 spanish.LaunchAfterInstall=Ejecutar SplitWire-Turkey después de la instalación
-spanish.InstallingDotNet=Instalando .NET 8.0 Runtime...
+spanish.InstallingDotNet=Instalando .NET {#NetVer} Runtime...
 spanish.UninstallProgress=Desinstalación en progreso...
 
 
@@ -138,8 +143,8 @@ Source: "res\*"; DestDir: "{app}\res"; Flags: ignoreversion recursesubdirs
 Source: "Prerequisites\VC_redist.x64.exe"; DestDir: "{app}\Prerequisites"; Flags: ignoreversion
 Source: "Prerequisites\Windows.Packet.Filter.3.6.1.1.x64.msi"; DestDir: "{app}\Prerequisites"; Flags: ignoreversion
 ; .NET Framework Runtime Installers
-Source: "Prerequisites\.NET 8.0\{#NetX64File}"; DestDir: "{tmp}"; DestName: "windowsdesktop-runtime-8.0-win-x64.exe"; Flags: deleteafterinstall; Check: Is64BitInstallMode
-Source: "Prerequisites\.NET 8.0\{#NetX86File}"; DestDir: "{tmp}"; DestName: "windowsdesktop-runtime-8.0-win-x86.exe"; Flags: deleteafterinstall; Check: not Is64BitInstallMode
+Source: "Prerequisites\.NET {#NetVer}\{#NetX64File}"; DestDir: "{tmp}"; DestName: "windowsdesktop-runtime-{#NetVer}-win-x64.exe"; Flags: deleteafterinstall; Check: Is64BitInstallMode
+Source: "Prerequisites\.NET {#NetVer}\{#NetX86File}"; DestDir: "{tmp}"; DestName: "windowsdesktop-runtime-{#NetVer}-win-x86.exe"; Flags: deleteafterinstall; Check: not Is64BitInstallMode
 
 [Icons]
 Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
@@ -153,9 +158,9 @@ Root: HKCU; Subkey: "SOFTWARE\SplitWire-Turkey"; ValueType: string; ValueName: "
 Root: HKCU; Subkey: "SOFTWARE\SplitWire-Turkey"; ValueType: string; ValueName: "Language"; ValueData: "{code:GetLanguageCode}"; Flags: uninsdeletekey
 
 [Run]
-; Install .NET 8.0 Runtime if not present
-Filename: "{tmp}\windowsdesktop-runtime-8.0-win-x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: Is64BitInstallMode and not IsDotNetDetected
-Filename: "{tmp}\windowsdesktop-runtime-8.0-win-x86.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: not Is64BitInstallMode and not IsDotNetDetected
+; Install .NET {#NetVer} Runtime if not present
+Filename: "{tmp}\windowsdesktop-runtime-{#NetVer}-win-x64.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: Is64BitInstallMode and not IsDotNetDetected
+Filename: "{tmp}\windowsdesktop-runtime-{#NetVer}-win-x86.exe"; Parameters: "/install /quiet /norestart"; StatusMsg: "{cm:InstallingDotNet}"; Flags: runhidden; Check: not Is64BitInstallMode and not IsDotNetDetected
 ; Launch application after installation (with admin privileges)
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchAfterInstall}"; Flags: nowait postinstall skipifsilent runascurrentuser
 
@@ -180,7 +185,7 @@ var
 begin
   Result := False;
   
-  // Check for .NET 8.0 Desktop Runtime by enumerating uninstall keys
+  // Check for .NET {#NetVer} Desktop Runtime by enumerating uninstall keys
   Key := 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall';
   
   // Check in 64-bit registry
@@ -190,13 +195,13 @@ begin
     begin
       if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayName', DisplayName) then
       begin
-        // Check if it's .NET 8.0 Desktop Runtime
-        if (Pos('Microsoft Windows Desktop Runtime - 8.0', DisplayName) > 0) or
-           (Pos('Microsoft Windows Desktop Runtime 8.0', DisplayName) > 0) then
+        // Check if it's .NET {#NetVer} Desktop Runtime
+        if (Pos('Microsoft Windows Desktop Runtime - {#NetVer}', DisplayName) > 0) or
+           (Pos('Microsoft Windows Desktop Runtime {#NetVer}', DisplayName) > 0) then
         begin
           if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayVersion', Version) then
           begin
-            if Pos('8.0', Version) = 1 then
+            if Pos('{#NetVer}', Version) = 1 then
             begin
               Result := True;
               Exit;
@@ -217,12 +222,12 @@ begin
       begin
         if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayName', DisplayName) then
         begin
-          if (Pos('Microsoft Windows Desktop Runtime - 8.0', DisplayName) > 0) or
-             (Pos('Microsoft Windows Desktop Runtime 8.0', DisplayName) > 0) then
+          if (Pos('Microsoft Windows Desktop Runtime - {#NetVer}', DisplayName) > 0) or
+             (Pos('Microsoft Windows Desktop Runtime {#NetVer}', DisplayName) > 0) then
           begin
             if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayVersion', Version) then
             begin
-              if Pos('8.0', Version) = 1 then
+              if Pos('{#NetVer}', Version) = 1 then
               begin
                 Result := True;
                 Exit;
@@ -239,11 +244,11 @@ function InitializeSetup(): Boolean;
 begin
   Result := True;
   
-  // Check if .NET 8.0 is installed
+  // Check if .NET {#NetVer} is installed
   if not IsDotNetDetected then
   begin
-    // MsgBox('.NET 8.0 Desktop Runtime, SplitWire-Turkey için gereklidir.' + #13#10 + 
-          // 'Kurulum programı şimdi .NET 8.0 Desktop Runtime''ı otomatik olarak kuracaktır.', 
+    // MsgBox('.NET {#NetVer} Desktop Runtime, SplitWire-Turkey için gereklidir.' + #13#10 + 
+          // 'Kurulum programı şimdi .NET {#NetVer} Desktop Runtime''ı otomatik olarak kuracaktır.', 
           // mbInformation, MB_OK);
   end;
 end;
