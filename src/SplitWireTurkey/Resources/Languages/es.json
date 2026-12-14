@@ -115,7 +115,7 @@
         "tooltip_remove": "Elimina la aplicación relevante.",
         "tooltip_install": "Instala la aplicación relevante.",
         "tooltip_remove_service": "Elimina el servicio relevante.",
-        "tooltip_auto_dns_change": "Cuando está habilitado, realiza automáticamente la configuración DNS y DoH en todas las instalaciones. Desactive esta configuración si desea usar su propio DNS.",
+        "tooltip_auto_dns_change": "Cuando está activado, configura DNS y DoH automáticamente en cada instalación. Este ajuste es de todo el sistema: afecta a todas las aplicaciones del equipo, navegadores incluidos, no solo a Discord, por lo que también pueden abrirse sitios bloqueados solo por DNS. Desactívelo si desea usar su propio DNS.",
         "tooltip_dnscrypt_proxy_every_install": "Activado (Predeterminado): Se instala DnsCrypt-Proxy (127.0.0.1 y ::1) y se redirige el DNS del sistema en cada instalación.\nDesactivado: Se utiliza la configuración nativa de Windows DoH (8.8.8.8, 9.9.9.9).",
         "tooltip_remove_all_services": "Elimina todos los servicios instalados con SplitWire-Turkey.",
         "tooltip_reset_dns_doh": "Restablece los cambios DNS y DoH realizados con SplitWire-Turkey. La configuración DNS se establece en Automático(DHCP).",
@@ -705,7 +705,7 @@
         "effective": "Como lo ven las aplicaciones",
         "roblox_header": "Roblox:",
         "roblox_ok": "La conexión con Roblox parece correcta.",
-        "roblox_blocked": "Roblox está bloqueado (DNS y/o DPI). Instale el método TUN con la opción de Roblox activada, o añada Roblox a la lista en otros métodos y active la opción de cambio de DNS."
+        "roblox_blocked": "Roblox está bloqueado (DNS y/o DPI). Instale el método TUN con 'Instalación de alcance amplio' activada, o añada Roblox a la lista en otros métodos y active la opción de cambio de DNS."
     },
     "tun_help": {
         "title": "Ayuda de TUN - SplitWire-Turkey",

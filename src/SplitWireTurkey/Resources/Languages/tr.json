@@ -115,7 +115,7 @@
         "tooltip_remove": "İlgili uygulamayı kaldırır.",
         "tooltip_install": "İlgili uygulamayı yükler.",
         "tooltip_remove_service": "İlgili hizmeti kaldırır.",
-        "tooltip_auto_dns_change": "Aktifleştirildiğinde tüm kurulumlarda DNS ve DoH ayarlarını otomatik olarak yapar. Kendi DNS'inizi kullanmak istiyorsanız bu ayarı kapatın.",
+        "tooltip_auto_dns_change": "Açıkken tüm kurulumlarda DNS ve DoH ayarlarını otomatik yapar. Bu ayar sistem genelidir: yalnızca Discord'u değil, tarayıcılar dahil bilgisayardaki tüm uygulamaları etkiler. Bu yüzden yalnızca DNS ile engellenen siteler de açılabilir. Kendi DNS'inizi kullanmak istiyorsanız bu ayarı kapatın.",
         "tooltip_dnscrypt_proxy_every_install": "Açık (Varsayılan): Her kurulumda DnsCrypt-Proxy (127.0.0.1 ve ::1) kurulur ve sistem DNS'i buna yönlendirilir.\nKapalı: Sistem geneli yerel Windows DoH (8.8.8.8, 9.9.9.9) ayarları kullanılır.",
         "tooltip_remove_all_services": "SplitWire-Turkey ile yüklenmiş tüm hizmetleri kaldırır.",
         "tooltip_reset_dns_doh": "SplitWire-Turkey ile düzenlenmiş DNS ve DoH değişikliklerini sıfırlar. DNS ayarları Otomatik(DHCP) olarak ayarlanır.",
@@ -705,7 +705,7 @@
         "effective": "Uygulamaların kullandığı yol",
         "roblox_header": "Roblox:",
         "roblox_ok": "Roblox bağlantısı sorunsuz görünüyor.",
-        "roblox_blocked": "Roblox engelli (DNS ve/veya DPI). TUN sekmesinde 'Roblox bağlantılarını da kapsa' seçeneğiyle kurun ya da diğer yöntemlerde Roblox'u listeye ekleyip DNS değiştirme seçeneğini açın."
+        "roblox_blocked": "Roblox engelli (DNS ve/veya DPI). TUN sekmesinde 'Geniş kapsamlı kurulum yap' seçeneği açıkken kurun ya da diğer yöntemlerde Roblox'u listeye ekleyip DNS değiştirme seçeneğini açın."
     },
     "tun_help": {
         "title": "TUN Yardımı - SplitWire-Turkey",
