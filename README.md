@@ -13,12 +13,8 @@
 [![RU](https://img.shields.io/badge/README-RU-blue.svg)](https://github.com/cagritaskn/SplitWire-Turkey/blob/main/.github/README_RU.md)
 [![ES](https://img.shields.io/badge/README-ES-blue.svg)](https://github.com/cagritaskn/SplitWire-Turkey/blob/main/.github/README_ES.md)
 
-[![CI Tests](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/ci.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/ci.yml)
-[![PR Validation](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/pr-validation.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/pr-validation.yml)
-[![Nightly Tests](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/nightly-tests.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/nightly-tests.yml)
-[![Windows Tests](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/windows-specific-tests.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/windows-specific-tests.yml)
-[![Manual Tests](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/manual-test-runner.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/manual-test-runner.yml)
-[![Cache Optimization](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/cache-optimization.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/cache-optimization.yml)
+[![Build](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/build.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/build.yml)
+[![Tests](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/ci.yml/badge.svg)](https://github.com/cagritaskn/SplitWire-Turkey/actions/workflows/ci.yml)
 
 </div>
 
@@ -277,10 +273,13 @@ Dilerseniz tüm klasörü, kurulum dosyasını, .zip dosyasını ya da kaynak ko
 > **SmartScreen "Windows kişisel bilgisayarınızı korudu"** uyarısı, imzalanmamış yazılımların tamamında çalıştırmadan önce görünür. Bunun sebebi, yazılımların uluslararası kod imzalama sertifikasına tabi olma zorunluluğudur. Ancak bu imzalama işlemi döviz kuru üzerinden düzenli ödeme gerektirdiğinden ve ben bağımsız, gelir elde etmeyen bir geliştirici olduğumdan dolayı yazılımı imzalama girişiminde bulunamıyorum.
 
 > [!NOTE]
-> **[SplitWire-Turkey Setup dosyası VirusTotal sonuçlarında](https://www.virustotal.com/gui/file-analysis/M2ZhNmIwYmNhODE2ZDdmZTdkY2I1YmJlY2ExNzViMzc6MTc4OTQxODE2NA==)** Dosyalarda küçük bir kullanıcı kesimi tarafından kullanılan antivirüs yazılımları tarafından hatalı algılanmış (false positive) virüs ya da zararlı yazılım bildirimleri algılanabilir ancak bunlar az kullanılan ve tespit yöntemleri güvenilir olmayan yazılımlardır. Algılanma sebebi, SplitWire-Turkey'in tek program içerisinden birden çok uygulama kurması ve sistem üzerinde birçok değişiklik yapmasıdır. (DNS değişikliği hizmet ve program paketi kurma, kaldırma gibi) Kaspersky ile ilgili durum ve tereddütleriniz için aşağıda verilen notları okumanızı tavsiye ederim.
+> **[SplitWire-Turkey Setup dosyası VirusTotal sonuçlarında](https://www.virustotal.com/gui/file/658884c92589c4c396d4ab94337f73201aaf8046099968bb724967c2d3ee99e3)** Dosyalarda küçük bir kullanıcı kesimi tarafından kullanılan antivirüs yazılımları tarafından hatalı algılanmış (false positive) virüs ya da zararlı yazılım bildirimleri algılanabilir ancak bunlar az kullanılan ve tespit yöntemleri güvenilir olmayan yazılımlardır. Algılanma sebebi, SplitWire-Turkey'in tek program içerisinden birden çok uygulama kurması ve sistem üzerinde birçok değişiklik yapmasıdır. (DNS değişikliği hizmet ve program paketi kurma, kaldırma gibi) Kaspersky ile ilgili durum ve tereddütleriniz için aşağıda verilen notları okumanızı tavsiye ederim.
 
 > [!NOTE]
-> **[SplitWire-Turkey ZIP dosyası VirusTotal sonuçlarında](https://www.virustotal.com/gui/file-analysis/OGY5ZGQ1Mzc2MzIzYWE1YzdjNmY2OTEwOTcxMTA1OTg6MTc4OTQxODEwNQ==)** Dosyalarda küçük bir kullanıcı kesimi tarafından kullanılan antivirüs yazılımları tarafından hatalı algılanmış (false positive) virüs ya da zararlı yazılım bildirimleri algılanabilir ancak bunlar az kullanılan ve tespit yöntemleri güvenilir olmayan yazılımlardır. Algılanma sebebi, SplitWire-Turkey'in tek program içerisinden birden çok uygulama kurması ve sistem üzerinde birçok değişiklik yapmasıdır. (DNS değişikliği hizmet ve program paketi kurma, kaldırma gibi) Kaspersky ile ilgili durum ve tereddütleriniz için aşağıda verilen notları okumanızı tavsiye ederim.
+> **[SplitWire-Turkey ZIP dosyası VirusTotal sonuçlarında](https://www.virustotal.com/gui/file/f498231fbf18cae2529fdd245625a9c3749822d7dae53e04f0bb771cf12d18ea)** Dosyalarda küçük bir kullanıcı kesimi tarafından kullanılan antivirüs yazılımları tarafından hatalı algılanmış (false positive) virüs ya da zararlı yazılım bildirimleri algılanabilir ancak bunlar az kullanılan ve tespit yöntemleri güvenilir olmayan yazılımlardır. Algılanma sebebi, SplitWire-Turkey'in tek program içerisinden birden çok uygulama kurması ve sistem üzerinde birçok değişiklik yapmasıdır. (DNS değişikliği hizmet ve program paketi kurma, kaldırma gibi) Kaspersky ile ilgili durum ve tereddütleriniz için aşağıda verilen notları okumanızı tavsiye ederim.
+
+> [!NOTE]
+> **Ikarus "Trojan.Win64.MalwareX" ve Zillya "Trojan.Agent" uyarıları:** Bu adlar belirli bir zararlı yazılım ailesine ait değil; bu antivirüs yazılımlarının dosyanın davranışına bakarak verdiği genel, sezgisel (heuristic) etiketlerdir. SplitWire-Turkey; WinDivert sürücüsü, GoodbyeDPI, Zapret ve ByeDPI gibi ağ trafiğine müdahale eden araçları paketler, hizmet kurar ve DNS ayarlarını değiştirir. Bu davranışlar sezgisel tarama yapan antivirüs yazılımlarında bu tür genel uyarılara yol açabilir. VirusTotal sonuçlarında diğer antivirüs yazılımlarının neredeyse tamamı dosyayı temiz olarak gösterir.
 
 > [!NOTE]
 > **WinDivert** dosyaları Kaspersky ve birkaç antivirüs yazılımı tarafından RiskTool olarak algılanıyor. **not-a-virus:HEUR:RiskTool.Multi.WinDivert.gen** uyarı adından da anlaşılabileceği üzere bu dosyaların; **bir virüs değil**, yanlış kaynaklardan indirilen dosyalar ile kullanıldığında zararlı olabilecek bir araç olduğunu söylüyor. SplitWire-Turkey ve içerisindeki tüm eklentiler açık kaynaklı olduğundan WinDivert kütüphanesinin nasıl kullanıldığını takip edip, anlayabilirsiniz. Tespit açıklamalarına bakarsanız NotAVirus kelimesini görebilirisiniz. Bu tespit türü, GoodbyeDPI ve Zapret'in kullandığı açık kaynak WinDivert kütüphanesinin Windows üzerindeki ağ paketlerini manipüle etmesi sebebiyle bir risk aracı olarak tanımlanmasıdır. Bu kütüphane açık kaynaklı olup [WinDivert Github](https://github.com/basil00/WinDivert) adresinden erişilebilir. Maalesef hem Rus hem Türk yazılım geliştiricilerinin tüm çabalarına rağmen Rus hükümeti yanlısı Kaspersky ve onunla birlikte birkaç antivirüs yazılım şirketi raporları ve itirazları kabul etmediğinden ilgili antivirüs yazılımları sisteminizde yüklü ise WinDivert kullanan yöntemleri çalıştıramazsınız. Kaspersky ve diğer false positive veren antivirüs yazılımlarını sisteminizden kaldırarak tekrar kurulum yapıp WinDivert kullanan yöntemleri çalıştırabilir ya da [SplitWire-Turkey Release 1.0.0](https://github.com/cagritaskn/SplitWire-Turkey/releases/tag/1.0.0) adresinden eski WinDivert içermeyen sürümü indirip kullanabilirsiniz.
@@ -349,50 +348,34 @@ Bu buton, tüm temizlik işlemlerini gerçekleştirip unins000.exe isimli kaldı
 
 ## Tekrar Derleme (Recompiling)
 
-### C# Kullanarak Programı Tekrar Derleme
 Gereksinimler:
-- **.NET 8.0 SDK** veya üzeri
-- **Visual Studio 2022** veya **Visual Studio Code**
-- **Windows 10/11** işletim sistemi
+- **Windows 10/11**
+- **.NET 8.0 SDK**
+- **Inno Setup 6** (yalnızca kurulum dosyası için: `winget install JRSoftware.InnoSetup`)
 
 ### Derleme Adımları
 
-1. **Kaynak Kodu İndirin**
+1. **Kaynak kodu indirin**
    ```bash
    git clone https://github.com/cagritaskn/SplitWire-Turkey.git
-   cd SplitWire-Turkey/src
+   cd SplitWire-Turkey\src
    ```
 
-2. **Bağımlılıkları Yükleyin**
+2. **Derleyin**
    ```bash
-   cd SplitWireTurkey
-   dotnet restore
+   build_simple.bat
    ```
+   Betik uygulamayı derler, gerekli .NET 8 Desktop Runtime kurulum dosyalarını otomatik olarak indirir ve ZIP ile Setup dosyalarını `dist` klasörüne yazar. Çalışmaya hazır klasör `dist\stage` içindedir.
+   - Yalnızca uygulama klasörü için: `build_simple.bat -NoInstaller -NoZip`
+   - Sürüm numarası vererek: `build_version.bat 1.5.8` (sürümü projeye yazar, dosyaları Masaüstüne de kopyalar)
 
-3. **Uygulamayı Derleyin**
+3. **Yalnızca C# projesi ve testler**
    ```bash
-   # Basit derleme
-   dotnet build -c Release
-   
-   # Veya batch script kullanın (Önerilen)
-   ..\build_simple.bat
+   dotnet build SplitWireTurkey -c Release
+   dotnet test SplitWireTurkey.Tests -c Release
    ```
 
-### InnoSetup Kullanarak Kurulum Yürütülebilirini Tekrar Derleme
-Gereksinimler:
-- **InnoSetup 6**
-- **Windows 10/11** işletim sistemi
-
-### Derleme Adımları
-
-1. **C# Programını Derleyin ve Çıktı SplitWire-Turkey.exe'nin Bulunduğu Klasörde Gidin**
-
-2. **Prerequisites Klasörü ile Resources Klasörü ve İçeriklerini Bulunduğunuz Klasöre Kopyalayın** (Desktop Runtime Dosyalarının Prerequisites klasörüne yüklenmesi mümkün değil, çünkü dosya boyut sınırını aşıyor. Bunun yerine manuel olarak windowsdesktop-runtime-6.0.35-win-x64.exe ve windowsdesktop-runtime-6.0.35-win-x86.exe dosyalarını bu klasöre siz yerleştirmelisiniz.)
-
-3. **Bulunduğunuz Klasörde Bir Komut Satırı Açıp Kurulum Yürütülebilirini Derleyin**
-   ```bash
-   iscc "SplitWire-Turkey-Setup.iss"
-   ```
+GitHub Actions üzerinde her push ve pull request'te **Tests** (birim testleri) ve **Build** (ZIP ve Setup derlemesi) iş akışları çalışır; Build, oluşturduğu dosyaları artefakt olarak yükler.
 
 ---
 

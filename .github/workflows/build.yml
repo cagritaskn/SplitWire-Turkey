@@ -3,7 +3,6 @@ name: Build
 on:
   push:
     branches: [main]
-    tags: ['[0-9]+.[0-9]+.[0-9]+']
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -76,27 +75,3 @@ jobs:
             dist/*.exe
           if-no-files-found: error
           retention-days: 14
-
-  release:
-    # Tag pushes (e.g. 1.5.8) create a DRAFT release with the built files.
-    # Nothing is published until the draft is reviewed and published by hand.
-    if: github.ref_type == 'tag'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: SplitWire-Turkey-${{ github.ref_name }}
-          path: dist
-
-      - name: Create draft release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          cd dist
-          sha256sum *.zip *.exe > SHA256SUMS.txt
-          gh release create "${{ github.ref_name }}" *.zip *.exe SHA256SUMS.txt \
-            --repo "${{ github.repository }}" --draft \
-            --title "SplitWire-Turkey Release ${{ github.ref_name }}" --generate-notes

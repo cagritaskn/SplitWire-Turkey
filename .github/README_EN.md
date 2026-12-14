@@ -271,10 +271,13 @@ If you wish, you can scan the entire folder, installation file, .zip file or sou
 > **SmartScreen "Windows protected your personal computer"** warning appears before running all unsigned software. The reason for this is that software must be subject to international code signing certificates. However, since this signing process requires regular payment based on the exchange rate and I am an independent developer who does not earn income, I cannot attempt to sign the software.
 
 > [!NOTE]
-> **[SplitWire-Turkey Setup file VirusTotal results](https://www.virustotal.com/gui/file-analysis/M2ZhNmIwYmNhODE2ZDdmZTdkY2I1YmJlY2ExNzViMzc6MTc4OTQxODE2NA==)** False positive virus or malware reports detected by antivirus software used by a small segment of users may be detected in the files, but these are software with unreliable detection methods. The reason for detection is that SplitWire-Turkey installs multiple applications from a single program and makes many changes on the system. (DNS changes, service and program package installation, removal, etc.) I recommend reading the notes given below for your concerns about Kaspersky.
+> **[SplitWire-Turkey Setup file VirusTotal results](https://www.virustotal.com/gui/file/658884c92589c4c396d4ab94337f73201aaf8046099968bb724967c2d3ee99e3)** False positive virus or malware reports detected by antivirus software used by a small segment of users may be detected in the files, but these are software with unreliable detection methods. The reason for detection is that SplitWire-Turkey installs multiple applications from a single program and makes many changes on the system. (DNS changes, service and program package installation, removal, etc.) I recommend reading the notes given below for your concerns about Kaspersky.
 
 > [!NOTE]
-> **[SplitWire-Turkey ZIP file VirusTotal results](https://www.virustotal.com/gui/file-analysis/OGY5ZGQ1Mzc2MzIzYWE1YzdjNmY2OTEwOTcxMTA1OTg6MTc4OTQxODEwNQ==)** False positive virus or malware reports detected by antivirus software used by a small segment of users may be detected in the files, but these are software with unreliable detection methods. The reason for detection is that SplitWire-Turkey installs multiple applications from a single program and makes many changes on the system. (DNS changes, service and program package installation, removal, etc.) I recommend reading the notes given below for your concerns about Kaspersky.
+> **[SplitWire-Turkey ZIP file VirusTotal results](https://www.virustotal.com/gui/file/f498231fbf18cae2529fdd245625a9c3749822d7dae53e04f0bb771cf12d18ea)** False positive virus or malware reports detected by antivirus software used by a small segment of users may be detected in the files, but these are software with unreliable detection methods. The reason for detection is that SplitWire-Turkey installs multiple applications from a single program and makes many changes on the system. (DNS changes, service and program package installation, removal, etc.) I recommend reading the notes given below for your concerns about Kaspersky.
+
+> [!NOTE]
+> **Ikarus "Trojan.Win64.MalwareX" and Zillya "Trojan.Agent" warnings:** These names do not belong to a specific malware family; they are generic, heuristic labels that these antivirus products give based on how a file behaves. SplitWire-Turkey bundles tools that interfere with network traffic, such as the WinDivert driver, GoodbyeDPI, Zapret and ByeDPI, installs services and changes DNS settings. These behaviours can cause generic warnings like this one in antivirus software that uses heuristic scanning. In the VirusTotal results almost all other antivirus engines report the file as clean.
 
 > [!NOTE]
 > **WinDivert** files are detected as RiskTool by Kaspersky and a few antivirus software. As can be understood from the warning name **not-a-virus:HEUR:RiskTool.Multi.WinDivert.gen**, these files are; **not a virus**, it says it is a tool that can be harmful when used with files downloaded from wrong sources. Since SplitWire-Turkey and all its plugins are open source, you can track and understand how the WinDivert library is used. If you look at the detection descriptions, you can see the word NotAVirus. This detection type is defined as a risk tool because the open source WinDivert library used by GoodbyeDPI and Zapret manipulates network packets on Windows. This library is open source and can be accessed from [WinDivert Github](https://github.com/basil00/WinDivert). Unfortunately, despite all the efforts of both Russian and Turkish software developers, Kaspersky, which is pro-Russian government, and a few antivirus software companies together with it did not accept the reports and objections, so you cannot run methods using WinDivert if the relevant antivirus software is installed on your system. You can remove Kaspersky and other false positive antivirus software from your system and perform installation again to run WinDivert methods, or you can download and use the old version without WinDivert from [SplitWire-Turkey Release 1.0.0](https://github.com/cagritaskn/SplitWire-Turkey/releases/tag/1.0.0).
@@ -343,50 +346,34 @@ This button performs all cleanup operations and runs the unins000.exe removal pa
 
 ## Recompiling
 
-### Recompiling the Program Using C#
 Requirements:
-- **.NET 8.0 SDK** or higher
-- **Visual Studio 2022** or **Visual Studio Code**
-- **Windows 10/11** operating system
+- **Windows 10/11**
+- **.NET 8.0 SDK**
+- **Inno Setup 6** (only for the setup file: `winget install JRSoftware.InnoSetup`)
 
-### Compilation Steps
+### Build Steps
 
-1. **Download Source Code**
+1. **Download the source code**
    ```bash
    git clone https://github.com/cagritaskn/SplitWire-Turkey.git
-   cd SplitWire-Turkey/src
+   cd SplitWire-Turkey\src
    ```
 
-2. **Install Dependencies**
+2. **Build**
    ```bash
-   cd SplitWireTurkey
-   dotnet restore
+   build_simple.bat
    ```
+   The script builds the application, downloads the required .NET 8 Desktop Runtime installers automatically and writes the ZIP and Setup files to the `dist` folder. The ready-to-run folder is `dist\stage`.
+   - Application folder only: `build_simple.bat -NoInstaller -NoZip`
+   - With a version number: `build_version.bat 1.5.8` (writes the version into the project and also copies the files to the Desktop)
 
-3. **Compile the Application**
+3. **C# project and tests only**
    ```bash
-   # Simple compilation
-   dotnet build -c Release
-   
-   # Or use batch script (Recommended)
-   ..\build_simple.bat
+   dotnet build SplitWireTurkey -c Release
+   dotnet test SplitWireTurkey.Tests -c Release
    ```
 
-### Recompiling Installation Executable Using InnoSetup
-Requirements:
-- **InnoSetup 6**
-- **Windows 10/11** operating system
-
-### Compilation Steps
-
-1. **Compile C# Program and Go to the Folder Where Output SplitWire-Turkey.exe is Located**
-
-2. **Copy Prerequisites Folder and Resources Folder and Their Contents to Your Current Folder** (It is not possible to upload Desktop Runtime files to the Prerequisites folder because it exceeds the file size limit. Instead, you must manually place windowsdesktop-runtime-6.0.35-win-x64.exe and windowsdesktop-runtime-6.0.35-win-x86.exe files in this folder.)
-
-3. **Open a Command Line in Your Current Folder and Compile the Installation Executable**
-   ```bash
-   iscc "SplitWire-Turkey-Setup.iss"
-   ```
+On GitHub Actions, the **Tests** (unit tests) and **Build** (ZIP and Setup build) workflows run on every push and pull request; Build uploads the files it creates as artifacts.
 
 ---
 

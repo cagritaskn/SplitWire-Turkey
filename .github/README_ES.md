@@ -271,10 +271,13 @@ Si lo desea, puede escanear toda la carpeta, archivo de instalación, archivo .z
 > La advertencia **SmartScreen "Windows protegió su computadora personal"** aparece antes de ejecutar todo el software no firmado. La razón de esto es que el software debe estar sujeto a certificados internacionales de firma de código. Sin embargo, dado que este proceso de firma requiere pagos regulares basados en el tipo de cambio y soy un desarrollador independiente que no obtiene ingresos, no puedo intentar firmar el software.
 
 > [!NOTE]
-> **[Resultados de VirusTotal del archivo Setup de SplitWire-Turkey](https://www.virustotal.com/gui/file-analysis/M2ZhNmIwYmNhODE2ZDdmZTdkY2I1YmJlY2ExNzViMzc6MTc4OTQxODE2NA==)** Se pueden detectar informes falsos positivos de virus o malware detectados por software antivirus utilizado por un pequeño segmento de usuarios en los archivos, pero estos son software con métodos de detección poco confiables. La razón de la detección es que SplitWire-Turkey instala múltiples aplicaciones desde un solo programa y realiza muchos cambios en el sistema. (Cambios de DNS, instalación y eliminación de servicios y paquetes de programas, etc.) Le recomiendo leer las notas dadas a continuación para sus preocupaciones sobre Kaspersky.
+> **[Resultados de VirusTotal del archivo Setup de SplitWire-Turkey](https://www.virustotal.com/gui/file/658884c92589c4c396d4ab94337f73201aaf8046099968bb724967c2d3ee99e3)** Se pueden detectar informes falsos positivos de virus o malware detectados por software antivirus utilizado por un pequeño segmento de usuarios en los archivos, pero estos son software con métodos de detección poco confiables. La razón de la detección es que SplitWire-Turkey instala múltiples aplicaciones desde un solo programa y realiza muchos cambios en el sistema. (Cambios de DNS, instalación y eliminación de servicios y paquetes de programas, etc.) Le recomiendo leer las notas dadas a continuación para sus preocupaciones sobre Kaspersky.
 
 > [!NOTE]
-> **[Resultados de VirusTotal del archivo ZIP de SplitWire-Turkey](https://www.virustotal.com/gui/file-analysis/OGY5ZGQ1Mzc2MzIzYWE1YzdjNmY2OTEwOTcxMTA1OTg6MTc4OTQxODEwNQ==)** Se pueden detectar informes falsos positivos de virus o malware detectados por software antivirus utilizado por un pequeño segmento de usuarios en los archivos, pero estos son software con métodos de detección poco confiables. La razón de la detección es que SplitWire-Turkey instala múltiples aplicaciones desde un solo programa y realiza muchos cambios en el sistema. (Cambios de DNS, instalación y eliminación de servicios y paquetes de programas, etc.) Le recomiendo leer las notas dadas a continuación para sus preocupaciones sobre Kaspersky.
+> **[Resultados de VirusTotal del archivo ZIP de SplitWire-Turkey](https://www.virustotal.com/gui/file/f498231fbf18cae2529fdd245625a9c3749822d7dae53e04f0bb771cf12d18ea)** Se pueden detectar informes falsos positivos de virus o malware detectados por software antivirus utilizado por un pequeño segmento de usuarios en los archivos, pero estos son software con métodos de detección poco confiables. La razón de la detección es que SplitWire-Turkey instala múltiples aplicaciones desde un solo programa y realiza muchos cambios en el sistema. (Cambios de DNS, instalación y eliminación de servicios y paquetes de programas, etc.) Le recomiendo leer las notas dadas a continuación para sus preocupaciones sobre Kaspersky.
+
+> [!NOTE]
+> **Advertencias de Ikarus "Trojan.Win64.MalwareX" y Zillya "Trojan.Agent":** Estos nombres no pertenecen a una familia de malware concreta; son etiquetas genéricas y heurísticas que estos antivirus asignan según el comportamiento del archivo. SplitWire-Turkey incluye herramientas que intervienen en el tráfico de red, como el controlador WinDivert, GoodbyeDPI, Zapret y ByeDPI, instala servicios y cambia la configuración DNS. Estos comportamientos pueden provocar advertencias genéricas como esta en antivirus que usan análisis heurístico. En los resultados de VirusTotal casi todos los demás antivirus muestran el archivo como limpio.
 
 > [!NOTE]
 > Los archivos **WinDivert** son detectados como RiskTool por Kaspersky y algunos software antivirus. Como se puede entender del nombre de advertencia **not-a-virus:HEUR:RiskTool.Multi.WinDivert.gen**, estos archivos son; **no un virus**, dice que es una herramienta que puede ser dañina cuando se usa con archivos descargados de fuentes incorrectas. Dado que SplitWire-Turkey y todos sus complementos son de código abierto, puede rastrear y entender cómo se usa la biblioteca WinDivert. Si mira las descripciones de detección, puede ver la palabra NotAVirus. Este tipo de detección se define como una herramienta de riesgo porque la biblioteca WinDivert de código abierto utilizada por GoodbyeDPI y Zapret manipula paquetes de red en Windows. Esta biblioteca es de código abierto y se puede acceder desde [WinDivert Github](https://github.com/basil00/WinDivert). Desafortunadamente, a pesar de todos los esfuerzos de los desarrolladores de software tanto rusos como turcos, Kaspersky, que es pro-gobierno ruso, y algunas compañías de software antivirus junto con él no aceptaron los informes y objeciones, por lo que no puede ejecutar métodos que usan WinDivert si el software antivirus relevante está instalado en su sistema. Puede eliminar Kaspersky y otro software antivirus de falsos positivos de su sistema y realizar la instalación nuevamente para ejecutar métodos WinDivert, o puede descargar y usar la versión anterior sin WinDivert desde [SplitWire-Turkey Release 1.0.0](https://github.com/cagritaskn/SplitWire-Turkey/releases/tag/1.0.0).
@@ -343,50 +346,34 @@ Este botón realiza todas las operaciones de limpieza y ejecuta el paquete de el
 
 ## Recompilación
 
-### Recompilar el Programa Usando C#
 Requisitos:
-- **.NET 8.0 SDK** o superior
-- **Visual Studio 2022** o **Visual Studio Code**
-- Sistema operativo **Windows 10/11**
+- **Windows 10/11**
+- **.NET 8.0 SDK**
+- **Inno Setup 6** (solo para el archivo de instalación: `winget install JRSoftware.InnoSetup`)
 
-### Pasos de Compilación
+### Pasos de compilación
 
-1. **Descargar Código Fuente**
+1. **Descargue el código fuente**
    ```bash
    git clone https://github.com/cagritaskn/SplitWire-Turkey.git
-   cd SplitWire-Turkey/src
+   cd SplitWire-Turkey\src
    ```
 
-2. **Instalar Dependencias**
+2. **Compile**
    ```bash
-   cd SplitWireTurkey
-   dotnet restore
+   build_simple.bat
    ```
+   El script compila la aplicación, descarga automáticamente los instaladores necesarios de .NET 8 Desktop Runtime y escribe los archivos ZIP y Setup en la carpeta `dist`. La carpeta lista para usar está en `dist\stage`.
+   - Solo la carpeta de la aplicación: `build_simple.bat -NoInstaller -NoZip`
+   - Con un número de versión: `build_version.bat 1.5.8` (escribe la versión en el proyecto y también copia los archivos al Escritorio)
 
-3. **Compilar la Aplicación**
+3. **Solo el proyecto C# y las pruebas**
    ```bash
-   # Compilación simple
-   dotnet build -c Release
-   
-   # O use el script batch (Recomendado)
-   ..\build_simple.bat
+   dotnet build SplitWireTurkey -c Release
+   dotnet test SplitWireTurkey.Tests -c Release
    ```
 
-### Recompilar el Ejecutable de Instalación Usando InnoSetup
-Requisitos:
-- **InnoSetup 6**
-- Sistema operativo **Windows 10/11**
-
-### Pasos de Compilación
-
-1. **Compilar el Programa C# e Ir a la Carpeta Donde se Encuentra el SplitWire-Turkey.exe de Salida**
-
-2. **Copiar la Carpeta Prerequisites y la Carpeta Resources y Su Contenido a Su Carpeta Actual** (No es posible cargar los archivos Desktop Runtime a la carpeta Prerequisites porque excede el límite de tamaño de archivo. En su lugar, debe colocar manualmente los archivos windowsdesktop-runtime-6.0.35-win-x64.exe y windowsdesktop-runtime-6.0.35-win-x86.exe en esta carpeta.)
-
-3. **Abrir una Línea de Comando en Su Carpeta Actual y Compilar el Ejecutable de Instalación**
-   ```bash
-   iscc "SplitWire-Turkey-Setup.iss"
-   ```
+En GitHub Actions, los flujos de trabajo **Tests** (pruebas unitarias) y **Build** (compilación de ZIP y Setup) se ejecutan en cada push y pull request; Build sube los archivos que crea como artefactos.
 
 ---
 
