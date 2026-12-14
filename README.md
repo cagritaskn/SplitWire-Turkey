@@ -55,6 +55,8 @@
 
 - **WS Alternatif Kurulum:** Yalnızca saf WireSock 3.8.2.1 kurulur (ByeDPI ve Drover olmadan), tüm trafik doğrudan WireSock üzerinden tünellenir. (Tarayıcılar için de tünelleme yap seçeneği açık ise internet tarayıcılarında da tünelleme yapılır)
 
+- **WARP+ anahtarı (isteğe bağlı):** 1.1.1.1 uygulamasındaki WARP+ lisans anahtarınızı girerseniz WireSock/WARP kurulumunda oluşturulan profil bu hesaba bağlanır ve ücretsiz WARP yerine WARP+ kullanılır. Bir hesaba en fazla 5 cihaz bağlanabilir. Boş bırakırsanız ücretsiz WARP kullanılır.
+
 - **Tarayıcılar için de tünelleme yap:** Discord uygulaması yanında; Chrome, Firefox, Opera, OperaGX, Brave, Vivaldi, Zen, Chromium ve Edge gibi popüler internet tarayıcıları için de tünelleme yapılır.
 
 - **WireSock yineleyici kur:** WireSock'u belirli aralıklarla yeniden başlatan WTS görevini oluşturur. Yalnızca sorun yaşarsanız aktifleştirip kurulum yapın. Bu Windows Task Scheduler görevi, WireSock hizmetini belirli aralıklarla yeniden başlatır.
@@ -97,9 +99,9 @@
 
 **Not:** Bu bölümdeki kurulumlar, sistem geneli çalışır. Hız kaybına sebep olmasa da bazı web site ve uygulamalarda bağlantı sorunlarına yol açabilir. Bu kurulumları gerçekleştirdikten sonra sisteminizi her yeniden başlatışınızda ilgili yöntem otomatik olarak çalışmaya başlar.
 
-- **Zapret Otomatik Kurulum:** Zapret'in blockcheck isimli strateji bulma yazılımı ile sisteminiz ve internet servis sağlayıcınız için ideal parametreler bulunur ve bu parametreler ile Zapret kurulumu yapılarak DPI aşımı sağlanır.
+- **Zapret Otomatik Kurulum:** Discord ve Roblox'a erişim sağlayan ayarı sizin için bulup kalıcı hizmet olarak kurar. Önce hazır ayarlar, gerekirse ağ taraması (blockcheck) ile bulunan ayarlar tek tek denenir ve her ayar Discord ve Roblox'a gerçekten bağlanılarak test edilir. İşlem en fazla 30 dakika sürer. Çalışan bir ayar bulunamazsa hiçbir hizmet kurulmaz ve DNS/DoH ayarlarınız eski haline döndürülür. Bulunan ayar **Otomatik Kurulum Ayarı** adıyla profil olarak kaydedilir ve yıldızlanır.
 
-- **Tarama:** İdeal parametreleri bulmak için gerçekleştirilen taramanın hızını seçer.
+- **Tarama:** Hazır ayarlar çalışmazsa yapılan ağ taramasının (blockcheck) hızını seçer.
   - **Hızlı:** 2-10 dakika arası sürebilir.
   - **Standart:** 5-30 dakika arası sürebilir.
   - **Tam:** 10-50 dakika arası sürebilir.
@@ -108,7 +110,13 @@
 
 - **Hazır Ayar:** Zapret için önceden belirlenmiş parametrelerden birini seçer. (Bal Porsuğu'na hazır ayarlar için teşekkürler)
 
+- **Yalnızca engellenen sitelere uygula (otomatik liste):** Açıkken Zapret, atlatmayı yalnızca gerçekten engellenen alan adlarına uygular. Bağlantısı birkaç kez başarısız olan alan adları otomatik olarak listeye eklenir; bu yüzden engellenen bir site ilk birkaç denemede açılmayabilir, sonrasında açılır.
+
 - **Hazır Ayarı Düzenle:** Seçtiğiniz hazır ayar üzerinde ince ayar ya da değişiklik yapmanızı sağlayan metin kutusunu açar. Bu kutuda düzenleme yaptıktan sonra aşağıdaki butonları kullanarak kutudaki parametreler ile kurulum sağlayabilir ya da tek seferlik çalıştırabilirsiniz.
+
+- **Profil (+ / −):** Hazır ayar listesinin yanındaki **+** butonu, kutudaki parametreleri isimli bir profil olarak (ör. Ev, Okul, Mobil veri) kaydeder. Profiller listede hazır ayarlardan sonra görünür; farklı ağlarda tek seçimle geçiş yapıp **Önayarlı Hizmet Kur** ile uygulayabilirsiniz. **−** butonu seçili profili siler (hazır ayarlar silinemez).
+
+- **Yıldız (☆) ve Hızlı geçiş:** Hazır ayar listesinin yanındaki ☆ ile sık kullandığınız ayarları yıldızlayabilirsiniz. Hizmet kuruluyken sayfanın altında görünen **Hızlı geçiş** satırından yıldızlı bir ayar seçip **Geçiş Yap** butonuna tıklarsanız kurulu hizmet birkaç saniye içinde o ayarla yeniden başlatılır. Diğer ayarlarınız (DNS, dışlama listesi) değişmez.
 
 - **Önayarlı Hizmet Kur:** Seçtiğiniz hazır ayar ile (Ya da düzenleme yaptıysanız düzenlenmiş hali ile) Zapret hizmetini kurar.
 
@@ -124,9 +132,9 @@
 
 **Not:** Bu bölümdeki kurulumlar, sistem geneli çalışır. Hız kaybına sebep olmasa da bazı web site ve uygulamalarda bağlantı sorunlarına yol açabilir. Bu kurulumları gerçekleştirdikten sonra sisteminizi her yeniden başlatışınızda ilgili yöntem otomatik olarak çalışmaya başlar.
 
-- **Zapret2 Otomatik Kurulum:** Zapret2'in blockcheck isimli strateji bulma yazılımı ile sisteminiz ve internet servis sağlayıcınız için ideal parametreler bulunur ve bu parametreler ile Zapret2 kurulumu yapılarak DPI aşımı sağlanır.
+- **Zapret2 Otomatik Kurulum:** Discord ve Roblox'a erişim sağlayan ayarı sizin için bulup kalıcı hizmet olarak kurar. Önce hazır ayarlar, gerekirse ağ taraması (blockcheck) ile bulunan ayarlar tek tek denenir ve her ayar Discord ve Roblox'a gerçekten bağlanılarak test edilir. İşlem en fazla 30 dakika sürer. Çalışan bir ayar bulunamazsa hiçbir hizmet kurulmaz ve DNS/DoH ayarlarınız eski haline döndürülür. Bulunan ayar **Otomatik Kurulum Ayarı** adıyla profil olarak kaydedilir ve yıldızlanır.
 
-- **Tarama:** İdeal parametreleri bulmak için gerçekleştirilen taramanın hızını seçer.
+- **Tarama:** Hazır ayarlar çalışmazsa yapılan ağ taramasının (blockcheck) hızını seçer.
   - **Hızlı:** 2-10 dakika arası sürebilir.
   - **Standart:** 5-30 dakika arası sürebilir.
   - **Tam:** 10-50 dakika arası sürebilir.
@@ -136,6 +144,10 @@
 - **Hazır Ayar:** Zapret2 için önceden belirlenmiş parametrelerden birini seçer. Türk Telekom, Superonline, Vodafone, Türksat Kablonet, Telekom Mobil, Turkcell Mobil ve Vodafone Mobil için hazır ayarlar dahildir; bu ayarlar Otomatik Kurulum'da tam taramadan önce otomatik olarak da denenir. (Bal Porsuğu'na hazır ayarlar için teşekkürler)
 
 - **Hazır Ayarı Düzenle:** Seçtiğiniz hazır ayar üzerinde ince ayar ya da değişiklik yapmanızı sağlayan metin kutusunu açar. Bu kutuda düzenleme yaptıktan sonra aşağıdaki butonları kullanarak kutudaki parametreler ile kurulum sağlayabilir ya da tek seferlik çalıştırabilirsiniz.
+
+- **Profil (+ / −):** Hazır ayar listesinin yanındaki **+** butonu, kutudaki parametreleri isimli bir profil olarak (ör. Ev, Okul, Mobil veri) kaydeder. Profiller listede hazır ayarlardan sonra görünür; farklı ağlarda tek seçimle geçiş yapıp **Önayarlı Hizmet Kur** ile uygulayabilirsiniz. **−** butonu seçili profili siler (hazır ayarlar silinemez).
+
+- **Yıldız (☆) ve Hızlı geçiş:** Hazır ayar listesinin yanındaki ☆ ile sık kullandığınız ayarları yıldızlayabilirsiniz. Hizmet kuruluyken sayfanın altında görünen **Hızlı geçiş** satırından yıldızlı bir ayar seçip **Geçiş Yap** butonuna tıklarsanız kurulu hizmet birkaç saniye içinde o ayarla yeniden başlatılır. Diğer ayarlarınız (DNS, dışlama listesi) değişmez.
 
 - **Dışlama Listesi Kullan:** Zapret2'nin DPI aşımı uygulamayacağı (dokunmayacağı) alan adı listesini kullanır. Kapatırsanız liste geçici olarak boşaltılır (Zapret2'i yeniden başlatmaya gerek yoktur, değişikliği otomatik uygular); tekrar açtığınızda aynı liste geri gelir.
 
@@ -155,9 +167,13 @@
 
 **Not:** Bu bölümdeki kurulum, sistem geneli çalışır. Hız kaybına sebep olmasa da bazı web site ve uygulamalarda bağlantı sorunlarına yol açabilir. Bu gibi sorunların önüne geçmek için "Blacklist kullan" seçeneğini aktifleştirebilirsiniz. Bu kurulumu gerçekleştirdikten sonra sisteminizi her yeniden başlatışınızda ilgili yöntem otomatik olarak çalışmaya başlar.
 
+- **GoodbyeDPI Otomatik Kurulum:** Hazır ayarlar sırayla denenir ve Discord ve Roblox'a erişim sağlayan ilk ayar hizmet olarak kurulur. Çalışan bir ayar bulunamazsa hiçbir şey kurulmaz. Bulunan ayar **Otomatik Kurulum Ayarı** adıyla kaydedilir ve yıldızlanır.
+
 - **Hazır Ayar:** GoodbyeDPI için önceden belirlenmiş parametrelerden birini seçer.
 
 - **Hazır Ayarı Düzenle:** Seçtiğiniz hazır ayar üzerinde ince ayar ya da değişiklik yapmanızı sağlayan metin kutusunu açar. Bu kutuda düzenleme yaptıktan sonra aşağıdaki butonları kullanarak kutudaki parametreler ile kurulum sağlayabilir ya da tek seferlik çalıştırabilirsiniz.
+
+- **Yıldız (☆) ve Hızlı geçiş:** Hazır ayar listesinin yanındaki ☆ ile sık kullandığınız ayarları yıldızlayabilirsiniz. Hizmet kuruluyken sayfanın altında görünen **Hızlı geçiş** satırından yıldızlı bir ayar seçip **Geçiş Yap** butonuna tıklarsanız kurulu hizmet birkaç saniye içinde o ayarla yeniden başlatılır. Diğer ayarlarınız (DNS, dışlama listesi) değişmez.
 
 - **Blacklist Kullan:** GoodbyeDPI'ı yalnızca tercih edilen domainler için çalıştırır. Varsayılan olarak Discord, Roblox ve Wattpad için blacklist kullanılır.
 
@@ -173,6 +189,22 @@
 
 ---
 
+## TUN Sayfası Kullanımı
+
+**Not:** TUN, engellenen Discord (isteğe bağlı olarak Roblox) bağlantılarını sing-box ile oluşturulan sanal bir ağ bağdaştırıcısı üzerinden geçirir. Discord adları şifreli DNS (DoH) ile çözülür ve bağlantının ilk paketi parçalanarak DPI engeli aşılır. Proxy ayarı yapmaz, Discord'a DLL eklemez; diğer siteler ve uygulamalar etkilenmez. Kurulduktan sonra SplitWire-Turkey kapalıyken de çalışır ve bilgisayar her açıldığında otomatik olarak başlar.
+
+- **TUN Hizmetini Kur:** Önce diğer aşım yöntemlerini (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) kaldırır ve Discord'u kapatır, ardından TUN'u kurar. Kurulum, ağınızda çalışan yöntemi ve erişilebilen bir DoH sunucusunu kendisi seçer ve Discord'a bağlantıyı test eder. Windows DNS ve DoH ayarlarınız elle değiştirilmişse otomatik (DHCP) haline döndürülür; DnsCrypt-Proxy kuruluysa kaldırılır. Bu değişiklikler yalnızca gerektiğinde yapılır ve kurulumdan önce onay penceresinde belirtilir.
+
+- **Geniş kapsamlı kurulum yap:** Açıkken Discord ve Roblox, uygulamada ve tarayıcıda TUN ile açılır. Kapalıyken yalnızca Discord kapsanır. Roblox oyun sunucularının trafiği TUN'a girmez, gecikme oluşmaz. Değiştirdikten sonra TUN'u yeniden kurmanız gerekir.
+
+- **Durum:** TUN'un kurulu ve çalışır durumda olup olmadığını gösterir. Gelişmiş sekmesinden de durdurup başlatabilirsiniz.
+
+- **TUN Hizmetini Kaldır:** TUN'u durdurur ve açılışta başlamasını engeller.
+
+**Not 2:** Discord açılmazsa Onarım sekmesindeki **Discord Bağlantısını Test Et** butonunu kullanıp raporu bizimle paylaşabilirsiniz.
+
+---
+
 ## Onarım Sayfası Kullanımı
 
 **Not:** Bu sayfadaki butonları kullanarak Discord'un "Checking for updates…" ve "Starting…" ekranlarında takılı kalması sorunlarını çözmeyi deneyebilirsiniz. Önce Discord'u Onar butonunu kullanarak Discord'un sisteminizde yüklü olan standart versiyonunu onarmayı, bu başarısız olursa Discord PTB Yükle butonunu kullanarak alternatif "Public Test Build" versiyonunu indirerek sorununuzu çözmeyi deneyebilirsiniz. Discord PTB versiyonu, stabil genel kanaldan dağıtılan standart Discord versiyonundan güncelleme ve indirme yolları açısından farklı olan resmi bir Discord varyantıdır.
@@ -185,19 +217,21 @@
 
 - **Durum Kontrolleri:** Yüklü Discord sürümlerini gösterir ve yükleme/kaldırma ile çalıştırma işlemlerini yapar.
 
+- **Discord Bağlantısını Test Et:** Hiçbir ayarı değiştirmeden Discord ve Roblox bağlantısını sınar. Sistem DNS'inin cevabını şifreli DNS (DoH) ile karşılaştırarak DNS engelini, gerçek sunucuya TLS bağlantısı deneyerek DPI engelini, ayrıca IPv6 ve elle girilmiş DNS sorunlarını tespit eder; çalışan yöntemleri listeleyip ne yapmanız gerektiğini önerir. Hata bildirirken bu raporu da paylaşmanızı rica ederim.
+
 **Not 2:** Eğer onarım sonucunda da sorun yaşıyorsanız, modeminizi kapatıp 15 saniye bekledikten sonra tekrar açarak sorunun giderilip giderilmediğini test edebilirsiniz. Sorununuz devam ederse Github sayfasının Issues kısmından hata raporu oluşturabilirsiniz. Github sayfasının linki yukarıdaki Hakkında kısmında mevcut.
 
 ---
 
 ## Gelişmiş Sayfası Kullanımı
 
-- **Hizmetler:** SplitWire-Turkey'in kurduğu ya da kullanıcının kurduğu DPI aşma ve tünelleme ile ilgili hizmetlerin listesini gösterir.
+- **Hizmetler:** SplitWire-Turkey'in kurduğu ya da kullanıcının kurduğu DPI aşma ve tünelleme ile ilgili hizmetlerin listesini gösterir. Zapret ve Zapret2 hizmetlerini kaldırmadan geçici olarak durdurup yeniden başlatabilirsiniz (ör. kurum/üniversite sitelerine girerken); bilgisayar yeniden başladığında hizmet otomatik olarak tekrar çalışır. TUN kuruluysa burada da görünür ve durdurulup başlatılabilir ya da kaldırılabilir.
 
 - **DNS ve DoH ayarlarını her kurulumda gerçekleştir:** SplitWire-Turkey içerisinde yapılabilecek tüm aşım yöntemi kurulumlarında sistem geneli DNS ayarı otomatik olarak yapılır. Hangi yöntemin (DnsCrypt-Proxy ya da Google DNS/Quad9 ile DoH) kullanılacağı, hemen altındaki **DNS Yöntemi** switch'i ile belirlenir. Bu anahtarı kapatarak otomatik DNS ve DoH ayarlanmasını (dolayısıyla DnsCrypt-Proxy kurulumunu da) tamamen engelleyebilirsiniz.
 
 - **DNS Yöntemi (DnsCrypt-Proxy / Windows DoH):** Açık olduğunda (ve üstteki DNS anahtarı açıkken), her kurulum/tek seferlik başlatma/blockcheck işleminde DnsCrypt-Proxy (şifreli DNS) otomatik olarak kurulup çalıştırılır; DNS sunucunuz 127.0.0.1 ve ::1'e yönlendirilir (düz metin sızıntı önlenir). DnsCrypt-Proxy zaten kuruluysa tekrar kurulmaz. Bu anahtar kapatılırsa sistem geneli yerel Windows DoH yöntemi (Google DNS ve Quad9) kullanılır. İki yöntem asla aynı anda kullanılmaz.
 
-- **Tüm Hizmetleri Kaldır:** Listedeki tüm hizmetleri doğru sıra ile kaldırır, Discord klasöründe drover dosyalarını siler ve WireSock Refresh Task Scheduler görevini kaldırır.
+- **Tüm Hizmetleri Kaldır:** Listedeki tüm hizmetleri doğru sıra ile kaldırır, Discord klasöründe drover dosyalarını siler, WireSock Refresh ve TUN Task Scheduler görevlerini kaldırır.
 
 - **DNS ve DoH Ayarlarını Geri Al:** SplitWire-Turkey içerisinde bulunan herhangi bir kurulum gerçekleştirildiğinde yapılan DNS ve DoH ayarlarını sıfırlayarak DNS ayarını "Otmatik (DHCP)" ve DoH ayarını "Kapalı" hale getirir.
 
@@ -229,6 +263,15 @@
 
 > [!NOTE]
 > Herhangi bir sebeple SplitWire-Turkey v1.5 ve sonrasındaki sürümlerde bulunan WinDivert dosyaları ile ilgili sorun yaşarsanız [SplitWire-Turkey Release 1.0.0](https://github.com/cagritaskn/SplitWire-Turkey/releases/tag/1.0.0) adresinden eski sürümü indirip kullanabilirsiniz.
+
+> [!NOTE]
+> SplitWire-Turkey açılışta internet servis sağlayıcınızın DNS'inin Discord adreslerini sahte adreslere yönlendirip yönlendirmediğini kontrol eder. Böyle bir durum tespit edilirse sizi uyarır ve tek tıkla DNS ayarını düzeltmeyi önerir.
+
+> [!NOTE]
+> Kurulan hizmetlerin dosyaları yalnızca yöneticilerin değiştirebildiği **C:\ProgramData\SplitWire-Turkey** klasöründe tutulur. Eski sürümlerden yükseltme yaparken mevcut hizmetler bu klasöre aşım yöntemi durmadan otomatik olarak taşınır. Kayıtlar (log) ve profiller **%LOCALAPPDATA%\SplitWire-Turkey** klasöründe kalır.
+
+> [!NOTE]
+> Yeni bir sürüm çıktığında açılışta güncelleme bildirimi gösterilir. Eski bir sürümü kullanmaya devam etmek istiyorsanız bildirimdeki **Bu sürümü bir daha bildirme** seçeneğini işaretleyebilirsiniz; daha yeni bir sürüm çıktığında yeniden bildirilir.
 
 > [!NOTE]
 > **[SplitCord-Turkey](https://github.com/cagritaskn/SplitCord-Turkey)** isimli yeni projemize de göz atabilirsiniz.
@@ -306,8 +349,11 @@ Kaspersky isimli antivirüs yazılımı ise bu konuda haklı ya da haksız olara
 - **[GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI)** by **[ValdikSS](https://github.com/ValdikSS)**
 - **[zapret](https://github.com/bol-van/zapret)** by **[bol-van](https://github.com/bol-van)**
 - **[zapret2](https://github.com/bol-van/zapret2)** by **[bol-van](https://github.com/bol-van)**
+- **[sing-box](https://github.com/SagerNet/sing-box)** by **[SagerNet](https://github.com/SagerNet)**
+- **[dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy)** by **[DNSCrypt](https://github.com/DNSCrypt)**
 - **[WinDivert](https://github.com/basil00/WinDivert)** by **[basil00](https://github.com/basil00)**
 - **[SplitWire-Turkey-macOS](https://github.com/a-mertdincer/SplitWire-Turkey-macOS)** by **[a-mertdincer](https://github.com/a-mertdincer)**
+- Pull request'leri ile katkıda bulunan **[DarkSavci](https://github.com/DarkSavci)**, **[Sikcey](https://github.com/Sikcey)** ve **[ramazansancar](https://github.com/ramazansancar)**'a teşekkür ederim.
 - **Projeye katkısı olan diğer kişilere ve Patreon ile Github sponsorlarına da çok teşekkür ederim**
 
 ---
@@ -320,20 +366,20 @@ Kaspersky isimli antivirüs yazılımı ise bu konuda haklı ya da haksız olara
 - ByeDPI Split Tunneling ve ByeDPI DLL Kurulum
 Öncelikle ByeDPI hizmeti kurulur ve ST metodunda ProxiFyre kullanarak bu proxy seçili uygulamalar için çalıştırılır, DLL metodunda ise drover dosyaları otomatik DLL enjeksiyonu ile Discord'un localhost'ta ByeDPI tarafından başlatılan proxy'nin kullanılmasını sağlar.
 
-- Zapret Otomatik Kurulum
-Blockcheck teknolojisi ile sisteminiz ve internet sağlayıcınız için ideal parametreleri bulur ve bu parametreler ile tercihlerinizi birleştirerek hizmet kurulumu sağlar. Tarama hızı seçimi parametre taramasının ne kadar basit ya da derin yapılacağını ayarlar.
+- Zapret, Zapret2 ve GoodbyeDPI Otomatik Kurulum
+Önce hazır ayarlar, gerekirse Blockcheck taramasıyla bulunan parametreler tek tek denenir. Her ayar geçici olarak çalıştırılıp Discord ve Roblox'a gerçekten bağlanılarak test edilir; erişim sağlayan ilk ayar kalıcı hizmet olarak kurulur ve profil olarak kaydedilir. Tarama hızı seçimi parametre taramasının ne kadar basit ya da derin yapılacağını ayarlar.
 
 - Zapret Önayarlı Kurulum ve Tek Seferlik
 Önceden belirlenmiş hazır ayarlar (ya da düzenleme yaptıysanız düzenlenmiş halleri) ile Zapret hizmeti kurulur ya da tek seferlik çalıştırılır.
-
-- Zapret2 Otomatik Kurulum
-Blockcheck2 teknolojisi ile sisteminiz ve internet sağlayıcınız için ideal parametreleri bulur ve bu parametreler ile tercihlerinizi birleştirerek hizmet kurulumu sağlar. Türk Telekom, Superonline, Vodafone gibi bilinen Türkiye ISS'leri için hazır ayarlar önce otomatik olarak denenir; çalışan bulunursa tam tarama hiç gerekmez. Tarama hızı seçimi parametre taramasının ne kadar basit ya da derin yapılacağını ayarlar.
 
 - Zapret2 Önayarlı Kurulum ve Tek Seferlik
 Önceden belirlenmiş hazır ayarlar (ya da düzenleme yaptıysanız düzenlenmiş halleri) ile Zapret2 hizmeti kurulur ya da tek seferlik çalıştırılır.
 
 - GoodbyeDPI Hizmet Kurulum ve Tek Seferlik
 Önceden belirlenmiş hazır ayarlar (ya da düzenleme yaptıysanız düzenlenmiş halleri) ile GoodbyeDPI hizmeti kurulur ya da tek seferlik çalıştırılır.  Blacklist kullan seçeneği aktifse, yalnızca blacklist içindeki domainler için aşım uygulanır. (Varsayılan olarak Roblox, Discord ve Wattpad için ayarlıdır)
+
+- TUN
+sing-box ile bir sanal ağ bağdaştırıcısı (TUN) kurulur ve yalnızca Discord (geniş kapsamda Roblox da) alan adları bu bağdaştırıcıya yönlendirilir. Bu adlar şifreli DNS (DoH) ile çözülür, TLS el sıkışmasının ilk paketi parçalanarak DPI atlatılır. sing-box, bilgisayar açılışında SYSTEM hesabıyla çalışan bir Task Scheduler görevi ile başlatılır.
 
 - Tüm Hizmetleri Kaldır
 SplitWire-Turkey'in kurduğu ya da kullanıcı tarafından kurulan aşım hizmetleri listelenir ve tamamı doğru sıra ile kaldırılır. Bu işlemden sonra sisteminizde herhangi bir aşım yöntemi kalmaz.

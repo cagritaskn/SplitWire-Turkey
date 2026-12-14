@@ -53,6 +53,8 @@
 
 - **Instalación Alternativa WS:** Instala solo WireSock 3.8.2.1 independiente (sin ByeDPI ni Drover); todo el tráfico se tuneliza directamente a través de WireSock. (Si la opción "Túnel también para navegadores" está habilitada, también se realiza túnel para navegadores de internet)
 
+- **Clave WARP+ (opcional):** Si introduce su clave de licencia WARP+ de la aplicación 1.1.1.1, el perfil creado durante la instalación de WireSock/WARP se vincula a esa cuenta y se usa WARP+ en lugar de WARP gratuito. Se pueden vincular hasta 5 dispositivos a una cuenta. Si se deja vacío, se usa WARP gratuito.
+
 - **Túnel también para navegadores:** Además de la aplicación Discord; se realiza túnel para navegadores de internet populares como Chrome, Firefox, Opera, OperaGX, Brave, Vivaldi, Zen, Chromium y Edge.
 
 - **Instalar repetidor WireSock:** Crea una tarea WTS que reinicia WireSock a intervalos regulares. Solo active e instale si experimenta problemas. Esta tarea de Windows Task Scheduler reinicia el servicio WireSock a intervalos regulares.
@@ -95,9 +97,9 @@
 
 **Nota:** Las instalaciones en esta sección funcionan a nivel del sistema. Aunque no causan pérdida de velocidad, pueden causar problemas de conexión en algunos sitios web y aplicaciones. Después de realizar estas instalaciones, el método relevante comenzará a funcionar automáticamente cada vez que reinicie su sistema.
 
-- **Instalación Automática Zapret:** Se encuentran parámetros ideales para su sistema y proveedor de servicios de internet usando el software de búsqueda de estrategias blockcheck de Zapret, y se proporciona bypass DPI instalando Zapret con estos parámetros.
+- **Instalación Automática Zapret:** Encuentra un ajuste que da acceso a Discord y Roblox y lo instala como servicio permanente. Primero se prueban uno por uno los ajustes predefinidos y, si es necesario, los ajustes encontrados mediante un escaneo de red (blockcheck); cada ajuste se prueba conectándose realmente a Discord y Roblox. El proceso dura como máximo 30 minutos. Si no se encuentra ningún ajuste que funcione, no se instala ningún servicio y su configuración DNS/DoH se restaura. El ajuste encontrado se guarda como perfil con el nombre **Ajuste de instalación automática** y se marca con estrella.
 
-- **Escaneo:** Selecciona la velocidad del escaneo realizado para encontrar parámetros ideales.
+- **Escaneo:** Selecciona la velocidad del escaneo de red (blockcheck) que se ejecuta si los ajustes predefinidos no funcionan.
   - **Rápido:** Puede tomar de 2 a 10 minutos.
   - **Estándar:** Puede tomar de 5 a 30 minutos.
   - **Completo:** Puede tomar de 10 a 50 minutos.
@@ -106,7 +108,13 @@
 
 - **Configuración Lista:** Selecciona uno de los parámetros predeterminados para Zapret. (Gracias a Bal Porsuğu por las configuraciones listas)
 
+- **Aplicar solo a sitios bloqueados (lista automática):** Cuando está activado, Zapret aplica el bypass solo a los dominios que realmente están bloqueados. Los dominios cuya conexión falla varias veces se añaden automáticamente a la lista, por lo que un sitio bloqueado puede no abrirse en los primeros intentos, pero se abre después.
+
 - **Editar Configuración Lista:** Abre un cuadro de texto que le permite ajustar o modificar la configuración lista que seleccionó. Después de hacer ediciones en este cuadro, puede instalar o ejecutar una vez usando los parámetros en el cuadro con los botones a continuación.
+
+- **Perfil (+ / −):** El botón **+** junto a la lista de configuraciones listas guarda los parámetros del cuadro como un perfil con nombre (p. ej., Casa, Escuela, Datos móviles). Los perfiles aparecen en la lista después de las configuraciones listas; puede cambiar entre redes con una sola selección y aplicarlo con **Instalar Servicio Predefinido**. El botón **−** elimina el perfil seleccionado (las configuraciones listas no se pueden eliminar).
+
+- **Estrella (☆) y Cambio rápido:** Con la ☆ junto a la lista de configuraciones listas puede marcar los ajustes que usa a menudo. Con el servicio instalado, elija un ajuste marcado en la fila **Cambio rápido** de la parte inferior de la página y haga clic en **Cambiar**; el servicio instalado se reinicia con ese ajuste en pocos segundos. Sus demás ajustes (DNS, lista de exclusión) no cambian.
 
 - **Instalar Servicio Preconfigurado:** Instala el servicio Zapret con su configuración lista seleccionada (o la versión editada si hizo ediciones).
 
@@ -122,9 +130,9 @@
 
 **Nota:** Las instalaciones en esta sección funcionan a nivel del sistema. Aunque no causan pérdida de velocidad, pueden causar problemas de conexión en algunos sitios web y aplicaciones. Después de realizar estas instalaciones, el método relevante comenzará a funcionar automáticamente cada vez que reinicie su sistema.
 
-- **Instalación Automática Zapret2:** Se encuentran parámetros ideales para su sistema y proveedor de servicios de internet usando el software de búsqueda de estrategias blockcheck de Zapret2, y se proporciona bypass DPI instalando Zapret2 con estos parámetros.
+- **Instalación Automática Zapret2:** Encuentra un ajuste que da acceso a Discord y Roblox y lo instala como servicio permanente. Primero se prueban uno por uno los ajustes predefinidos y, si es necesario, los ajustes encontrados mediante un escaneo de red (blockcheck); cada ajuste se prueba conectándose realmente a Discord y Roblox. El proceso dura como máximo 30 minutos. Si no se encuentra ningún ajuste que funcione, no se instala ningún servicio y su configuración DNS/DoH se restaura. El ajuste encontrado se guarda como perfil con el nombre **Ajuste de instalación automática** y se marca con estrella.
 
-- **Escaneo:** Selecciona la velocidad del escaneo realizado para encontrar parámetros ideales.
+- **Escaneo:** Selecciona la velocidad del escaneo de red (blockcheck) que se ejecuta si los ajustes predefinidos no funcionan.
   - **Rápido:** Puede tomar de 2 a 10 minutos.
   - **Estándar:** Puede tomar de 5 a 30 minutos.
   - **Completo:** Puede tomar de 10 a 50 minutos.
@@ -134,6 +142,10 @@
 - **Configuración Lista:** Selecciona uno de los parámetros predeterminados para Zapret2. Incluye configuraciones para Türk Telekom, Superonline, Vodafone, Türksat Kablonet, Telekom Mobil, Turkcell Mobil y Vodafone Mobil; estas también se prueban automáticamente antes de un escaneo completo en la Instalación Automática. (Gracias a Bal Porsuğu por las configuraciones listas)
 
 - **Editar Configuración Lista:** Abre un cuadro de texto que le permite ajustar o modificar la configuración lista que seleccionó. Después de hacer ediciones en este cuadro, puede instalar o ejecutar una vez usando los parámetros en el cuadro con los botones a continuación.
+
+- **Perfil (+ / −):** El botón **+** junto a la lista de configuraciones listas guarda los parámetros del cuadro como un perfil con nombre (p. ej., Casa, Escuela, Datos móviles). Los perfiles aparecen en la lista después de las configuraciones listas; puede cambiar entre redes con una sola selección y aplicarlo con **Instalar Servicio Predefinido**. El botón **−** elimina el perfil seleccionado (las configuraciones listas no se pueden eliminar).
+
+- **Estrella (☆) y Cambio rápido:** Con la ☆ junto a la lista de configuraciones listas puede marcar los ajustes que usa a menudo. Con el servicio instalado, elija un ajuste marcado en la fila **Cambio rápido** de la parte inferior de la página y haga clic en **Cambiar**; el servicio instalado se reinicia con ese ajuste en pocos segundos. Sus demás ajustes (DNS, lista de exclusión) no cambian.
 
 - **Usar Lista de Exclusión:** Usa una lista de dominios a los que Zapret2 no aplicará bypass DPI (no los tocará). Si la desactiva, la lista se vacía temporalmente (no es necesario reiniciar Zapret2, el cambio se aplica automáticamente); al volver a activarla, la misma lista regresa.
 
@@ -153,9 +165,13 @@
 
 **Nota:** La instalación en esta sección funciona a nivel del sistema. Aunque no causa pérdida de velocidad, puede causar problemas de conexión en algunos sitios web y aplicaciones. Para prevenir tales problemas, puede activar la opción "Usar lista negra". Después de realizar esta instalación, el método relevante comenzará a funcionar automáticamente cada vez que reinicie su sistema.
 
+- **Instalación automática de GoodbyeDPI:** Los ajustes predefinidos se prueban en orden y el primero que da acceso a Discord y Roblox se instala como servicio. Si no se encuentra ningún ajuste que funcione, no se instala nada. El ajuste encontrado se guarda como **Ajuste de instalación automática** y se marca con estrella.
+
 - **Configuración Lista:** Selecciona uno de los parámetros predeterminados para GoodbyeDPI.
 
 - **Editar Configuración Lista:** Abre un cuadro de texto que le permite ajustar o modificar la configuración lista que seleccionó. Después de hacer ediciones en este cuadro, puede instalar o ejecutar una vez usando los parámetros en el cuadro con los botones a continuación.
+
+- **Estrella (☆) y Cambio rápido:** Con la ☆ junto a la lista de configuraciones listas puede marcar los ajustes que usa a menudo. Con el servicio instalado, elija un ajuste marcado en la fila **Cambio rápido** de la parte inferior de la página y haga clic en **Cambiar**; el servicio instalado se reinicia con ese ajuste en pocos segundos. Sus demás ajustes (DNS, lista de exclusión) no cambian.
 
 - **Usar Lista Negra:** Ejecuta GoodbyeDPI solo para dominios preferidos. Por defecto, se usa lista negra para Discord, Roblox y Wattpad.
 
@@ -171,6 +187,22 @@
 
 ---
 
+## Uso de la Página TUN
+
+**Nota:** TUN hace pasar las conexiones bloqueadas de Discord (opcionalmente Roblox) por un adaptador de red virtual creado con sing-box. Los nombres de Discord se resuelven con DNS cifrado (DoH) y el primer paquete de la conexión se divide para evitar el DPI. No configura ningún proxy ni inyecta DLL en Discord; otros sitios y aplicaciones no se ven afectados. Una vez instalado, funciona con SplitWire-Turkey cerrado y se inicia automáticamente cada vez que se enciende el ordenador.
+
+- **Instalar servicio TUN:** Primero elimina los demás métodos de bypass (WireSock, Zapret, Zapret2, GoodbyeDPI, ByeDPI) y cierra Discord, luego instala TUN. La instalación elige por sí misma un método que funcione en su red y un servidor DoH accesible, y prueba la conexión a Discord. Si su configuración DNS y DoH de Windows se cambió manualmente, se devuelve a automática (DHCP); si DnsCrypt-Proxy está instalado, se elimina. Estos cambios solo se hacen cuando es necesario y se indican en la ventana de confirmación antes de la instalación.
+
+- **Instalación de alcance amplio:** Cuando está activado, Discord y Roblox se abren a través de TUN en la aplicación y en el navegador. Cuando está desactivado, solo se cubre Discord. El tráfico de los servidores de juego de Roblox no pasa por TUN, por lo que no se añade latencia. Después de cambiarlo, debe reinstalar TUN.
+
+- **Estado:** Muestra si TUN está instalado y en funcionamiento. También puede detenerlo e iniciarlo desde la pestaña Avanzado.
+
+- **Quitar servicio TUN:** Detiene TUN y evita que se inicie al arrancar.
+
+**Nota 2:** Si Discord no se abre, use el botón **Probar conexión de Discord** en la pestaña Reparar y comparta el informe con nosotros.
+
+---
+
 ## Uso de la Página de Reparación
 
 **Nota:** Puede intentar resolver los problemas de Discord que se quedan atascados en las pantallas "Checking for updates…" y "Starting…" usando los botones en esta página. Primero, intente reparar la versión estándar de Discord instalada en su sistema usando el botón Reparar Discord, si esto falla, intente resolver su problema descargando la versión alternativa "Public Test Build" usando el botón Instalar Discord PTB. La versión Discord PTB es una variante oficial de Discord que difiere de la versión estándar de Discord distribuida desde el canal general estable en términos de rutas de actualización y descarga.
@@ -183,19 +215,21 @@
 
 - **Controles de Estado:** Muestra las versiones de Discord instaladas y realiza operaciones de instalación/eliminación y ejecución.
 
+- **Probar conexión de Discord:** Prueba la conexión a Discord y Roblox sin cambiar ningún ajuste. Detecta el bloqueo de DNS comparando la respuesta del DNS del sistema con DNS cifrado (DoH), el bloqueo de DPI intentando una conexión TLS al servidor real, y también problemas de IPv6 y de DNS configurado manualmente; enumera los métodos que funcionan y sugiere qué hacer. Le ruego que comparta este informe al reportar un problema.
+
 **Nota 2:** Si aún experimenta problemas después de la reparación, puede probar si el problema se resuelve apagando su módem, esperando 15 segundos, luego encendiéndolo nuevamente. Si su problema continúa, puede crear un informe de error desde la sección Issues de la página de Github. El enlace a la página de Github está disponible en la sección Acerca de arriba.
 
 ---
 
 ## Uso de la Página Avanzada
 
-- **Servicios:** Muestra la lista de servicios relacionados con bypass DPI y túnel instalados por SplitWire-Turkey o por el usuario.
+- **Servicios:** Muestra la lista de servicios relacionados con bypass DPI y túnel instalados por SplitWire-Turkey o por el usuario. Puede detener temporalmente y reiniciar los servicios Zapret y Zapret2 sin eliminarlos (p. ej., al visitar sitios de instituciones/universidades); el servicio vuelve a ejecutarse automáticamente al reiniciar el ordenador. Si TUN está instalado, también aparece aquí y se puede detener, iniciar o eliminar.
 
 - **Aplicar configuraciones DNS y DoH en cada instalación:** En todas las instalaciones de métodos de bypass que se pueden realizar dentro de SplitWire-Turkey se aplica automáticamente una configuración DNS a nivel de sistema. El método que se utiliza (DnsCrypt-Proxy o Google DNS/Quad9 con DoH) se determina mediante el interruptor **Método DNS** que se encuentra justo debajo. Puede desactivar por completo la configuración automática de DNS y DoH (y, por lo tanto, la instalación de DnsCrypt-Proxy) desactivando este interruptor.
 
 - **Método DNS (DnsCrypt-Proxy / Windows DoH):** Cuando está habilitado (y el interruptor de DNS de arriba está activado), DnsCrypt-Proxy (DNS cifrado) se instala y se inicia automáticamente en cada instalación/ejecución única/blockcheck; su servidor DNS se apunta a 127.0.0.1 y ::1 (evitando fugas de texto plano). Si ya está instalado, no se vuelve a instalar. Si se desactiva, se utiliza en su lugar el método nativo Windows DoH (Google DNS y Quad9). Los dos métodos nunca se usan al mismo tiempo.
 
-- **Eliminar Todos los Servicios:** Elimina todos los servicios en la lista en el orden correcto, elimina los archivos drover en la carpeta de Discord y elimina la tarea WireSock Refresh Task Scheduler.
+- **Eliminar Todos los Servicios:** Elimina todos los servicios en la lista en el orden correcto, elimina los archivos drover en la carpeta de Discord y elimina las tareas WireSock Refresh y TUN del Task Scheduler.
 
 - **Revertir Configuraciones DNS y DoH:** Restablece las configuraciones DNS y DoH realizadas cuando se realiza cualquier instalación en SplitWire-Turkey, estableciendo la configuración DNS en "Automático (DHCP)" y la configuración DoH en "Desactivado".
 
@@ -227,6 +261,15 @@
 
 > [!NOTE]
 > Si experimenta problemas con los archivos WinDivert en SplitWire-Turkey v1.5 y versiones posteriores por cualquier razón, puede descargar y usar la versión anterior desde [SplitWire-Turkey Release 1.0.0](https://github.com/cagritaskn/SplitWire-Turkey/releases/tag/1.0.0).
+
+> [!NOTE]
+> Al iniciarse, SplitWire-Turkey comprueba si el DNS de su proveedor de internet redirige las direcciones de Discord a direcciones falsas. Si lo detecta, le avisa y le ofrece corregir la configuración DNS con un clic.
+
+> [!NOTE]
+> Los archivos de los servicios instalados se guardan en la carpeta **C:\ProgramData\SplitWire-Turkey**, que solo los administradores pueden modificar. Al actualizar desde versiones anteriores, los servicios existentes se trasladan automáticamente a esta carpeta sin detener el bypass. Los registros (logs) y perfiles permanecen en la carpeta **%LOCALAPPDATA%\SplitWire-Turkey**.
+
+> [!NOTE]
+> Cuando se publica una nueva versión, se muestra un aviso de actualización al iniciar. Si quiere seguir usando una versión anterior, puede marcar **No volver a avisar de esta versión** en el aviso; se le avisará de nuevo cuando salga una versión más reciente.
 
 > [!NOTE]
 > También puede consultar nuestro nuevo proyecto, **[SplitCord-Turkey](https://github.com/cagritaskn/SplitCord-Turkey)**.
@@ -304,8 +347,11 @@ El software antivirus llamado Kaspersky, correcta o incorrectamente, advierte so
 - **[GoodbyeDPI](https://github.com/ValdikSS/GoodbyeDPI)** por **[ValdikSS](https://github.com/ValdikSS)**
 - **[zapret](https://github.com/bol-van/zapret)** por **[bol-van](https://github.com/bol-van)**
 - **[zapret2](https://github.com/bol-van/zapret2)** por **[bol-van](https://github.com/bol-van)**
+- **[sing-box](https://github.com/SagerNet/sing-box)** por **[SagerNet](https://github.com/SagerNet)**
+- **[dnscrypt-proxy](https://github.com/DNSCrypt/dnscrypt-proxy)** por **[DNSCrypt](https://github.com/DNSCrypt)**
 - **[WinDivert](https://github.com/basil00/WinDivert)** por **[basil00](https://github.com/basil00)**
 - **[SplitWire-Turkey-macOS](https://github.com/a-mertdincer/SplitWire-Turkey-macOS)** por **[a-mertdincer](https://github.com/a-mertdincer)**
+- Gracias a **[DarkSavci](https://github.com/DarkSavci)**, **[Sikcey](https://github.com/Sikcey)** y **[ramazansancar](https://github.com/ramazansancar)** por contribuir con sus pull requests.
 - **Me gustaría agradecer mucho a otras personas que contribuyeron al proyecto y a los patrocinadores de Patreon y Github**
 
 ---
@@ -318,20 +364,20 @@ Primero, se crea un archivo de perfil con wgcf y este archivo de perfil se usa c
 - Instalación ByeDPI Split Tunneling y ByeDPI DLL
 Primero, se instala el servicio ByeDPI y en el método ST, este proxy se ejecuta para aplicaciones seleccionadas usando ProxiFyre, en el método DLL, los archivos drover aseguran que Discord use el proxy iniciado por ByeDPI en localhost con inyección automática de DLL.
 
-- Instalación Automática Zapret
-Encuentra parámetros ideales para su sistema y proveedor de internet usando tecnología blockcheck y proporciona instalación de servicio combinando estos parámetros con sus preferencias. La selección de velocidad de escaneo ajusta qué tan simple o profundo será el escaneo de parámetros.
+- Instalación Automática Zapret, Zapret2 y GoodbyeDPI
+Primero se prueban uno por uno los ajustes predefinidos y, si es necesario, los parámetros encontrados mediante un escaneo Blockcheck. Cada ajuste se ejecuta temporalmente y se prueba conectándose realmente a Discord y Roblox; el primero que da acceso se instala como servicio permanente y se guarda como perfil. La selección de velocidad de escaneo ajusta qué tan simple o profundo será el escaneo de parámetros.
 
 - Instalación y Una Vez Preconfigurado Zapret
 El servicio Zapret se instala o se ejecuta una vez con configuraciones listas predeterminadas (o versiones editadas si hizo ediciones).
-
-- Instalación Automática Zapret2
-Encuentra parámetros ideales para su sistema y proveedor de internet usando tecnología blockcheck2 y proporciona instalación de servicio combinando estos parámetros con sus preferencias. Las configuraciones listas para ISP turcos conocidos como Türk Telekom, Superonline y Vodafone se prueban automáticamente primero; si una funciona, no se necesita un escaneo completo. La selección de velocidad de escaneo ajusta qué tan simple o profundo será el escaneo de parámetros.
 
 - Instalación y Una Vez Preconfigurado Zapret2
 El servicio Zapret2 se instala o se ejecuta una vez con configuraciones listas predeterminadas (o versiones editadas si hizo ediciones).
 
 - Instalación de Servicio y Una Vez GoodbyeDPI
 El servicio GoodbyeDPI se instala o se ejecuta una vez con configuraciones listas predeterminadas (o versiones editadas si hizo ediciones). Si la opción Usar lista negra está activa, el bypass se aplica solo para dominios en la lista negra. (Por defecto, está configurado para Roblox, Discord y Wattpad)
+
+- TUN
+Se crea un adaptador de red virtual (TUN) con sing-box y solo los dominios de Discord (y, en alcance amplio, Roblox) se dirigen a él. Estos nombres se resuelven con DNS cifrado (DoH) y el primer paquete del handshake TLS se divide para evitar el DPI. sing-box se inicia al arrancar mediante una tarea del Task Scheduler que se ejecuta con la cuenta SYSTEM.
 
 - Eliminar Todos los Servicios
 Los servicios de bypass instalados por SplitWire-Turkey o por el usuario se enumeran y todos se eliminan en el orden correcto. Después de esta operación, no queda ningún método de bypass en su sistema.
