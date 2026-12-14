@@ -1370,6 +1370,9 @@ namespace SplitWireTurkey
 
             // Kurulu ama durdurulmuş zapret/zapret2 hizmetlerini işaretle, Durdur/Başlat düğmesini güncelle
             _ = RefreshPausableServiceStatesAsync();
+
+            // TUN bir Windows hizmeti değil (zamanlanmış görev): durumu ayrıca okunur
+            UpdateTunStatus();
         }
 
         private async Task RefreshServiceStatusesAsync()
@@ -2497,6 +2500,9 @@ namespace SplitWireTurkey
                 if (tooltipDnscryptProxyRemoveService != null)
                     tooltipDnscryptProxyRemoveService.Content = LanguageManager.GetText("ui_texts", "tooltip_remove_service");
 
+                if (tooltipTunAdvancedRemove != null)
+                    tooltipTunAdvancedRemove.Content = LanguageManager.GetText("ui_texts", "tooltip_remove_service");
+
                 if (tooltipRemoveAllServices != null)
                     tooltipRemoveAllServices.Content = LanguageManager.GetText("ui_texts", "tooltip_remove_all_services");
                 
@@ -3114,6 +3120,12 @@ namespace SplitWireTurkey
                 {
                     tooltipDnscryptProxyRemoveService.Background = tooltipBackground;
                     tooltipDnscryptProxyRemoveService.Foreground = tooltipForeground;
+                }
+
+                if (tooltipTunAdvancedRemove != null)
+                {
+                    tooltipTunAdvancedRemove.Background = tooltipBackground;
+                    tooltipTunAdvancedRemove.Foreground = tooltipForeground;
                 }
 
                 if (tooltipZapretUseHostlist != null)

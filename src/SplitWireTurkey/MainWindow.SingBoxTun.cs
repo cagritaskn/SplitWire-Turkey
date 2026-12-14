@@ -242,10 +242,78 @@ namespace SplitWireTurkey
                         ? LanguageManager.GetText("ui_texts", "tun_status_installed_stopped")
                         : LanguageManager.GetText("ui_texts", "tun_status_not_installed");
                 btnTunRemove.Visibility = installed || running ? Visibility.Visible : Visibility.Collapsed;
+                UpdateTunAdvancedRow(installed, running);
             }
             catch (Exception ex)
             {
                 Debug.WriteLine($"TUN durumu okunamadı: {ex.Message}");
+            }
+        }
+
+        /// <summary>Gelişmiş sekmesindeki TUN satırı: diğer hizmetlerle aynı renkler (yeşil/turuncu/kırmızı).</summary>
+        private void UpdateTunAdvancedRow(bool installed, bool running)
+        {
+            if (tunAdvancedStatus == null) return;
+
+            if (installed && running)
+            {
+                tunAdvancedStatus.Fill = System.Windows.Media.Brushes.Green;
+                tunAdvancedStatusText.Text = LanguageManager.GetText("ui_texts", "installed");
+            }
+            else if (installed)
+            {
+                tunAdvancedStatus.Fill = System.Windows.Media.Brushes.Orange;
+                tunAdvancedStatusText.Text = LanguageManager.GetText("ui_texts", "service_stopped");
+            }
+            else if (running)
+            {
+                // Görev yok ama sing-box çalışıyor (yarım kalmış kurulum/kaldırma): kaldırılabilsin
+                tunAdvancedStatus.Fill = System.Windows.Media.Brushes.Orange;
+                tunAdvancedStatusText.Text = LanguageManager.GetText("ui_texts", "tun_status_running");
+            }
+            else
+            {
+                tunAdvancedStatus.Fill = System.Windows.Media.Brushes.Red;
+                tunAdvancedStatusText.Text = LanguageManager.GetText("ui_texts", "not_installed");
+            }
+
+            btnTunAdvancedRemove.Content = LanguageManager.GetText("buttons", "remove");
+            btnTunAdvancedRemove.Visibility = installed || running ? Visibility.Visible : Visibility.Collapsed;
+
+            btnTunAdvancedToggle.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+            btnTunAdvancedToggle.IsEnabled = true;
+            btnTunAdvancedToggle.Content = LanguageManager.GetText("buttons", running ? "service_stop" : "service_start");
+            btnTunAdvancedToggle.Tag = running ? "stop" : "start";
+        }
+
+        private async void BtnTunAdvancedToggle_Click(object sender, RoutedEventArgs e)
+        {
+            var start = (btnTunAdvancedToggle.Tag as string) == "start";
+            btnTunAdvancedToggle.IsEnabled = false;
+            TunLog($"TUN {(start ? "başlatılıyor" : "durduruluyor")} (kullanıcı isteği).");
+            try
+            {
+                await Task.Run(async () =>
+                {
+                    if (start)
+                    {
+                        var run = RunHidden("schtasks.exe", $"/Run /TN \"{TunTaskName}\"");
+                        TunLog($"Görev başlatma: {run.ExitCode} {run.Output}");
+                        for (int i = 0; i < 10 && !IsSingBoxRunning(); i++) await Task.Delay(1000);
+                    }
+                    else
+                    {
+                        StopSingBox();
+                    }
+                });
+            }
+            catch (Exception ex)
+            {
+                TunLog($"HATA: {ex.Message}");
+            }
+            finally
+            {
+                UpdateTunStatus();
             }
         }
 

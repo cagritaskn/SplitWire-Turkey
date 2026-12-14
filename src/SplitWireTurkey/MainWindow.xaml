@@ -2757,6 +2757,54 @@
                             </Button.ToolTip>
                         </Button>
                     </Grid>
+
+                    <!-- TUN (sing-box) görevi -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <TextBlock Grid.Column="0"
+                                   Text="TUN (sing-box):"
+                                   VerticalAlignment="Center"
+                                   FontWeight="Bold"
+                                   FontFamily="{StaticResource PoppinsRegular}"
+                                   HorizontalAlignment="Left"/>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                            <Ellipse x:Name="tunAdvancedStatus"
+                                     Width="12"
+                                     Height="12"
+                                     Fill="Gray"
+                                     Margin="0,0,10,0"/>
+                            <TextBlock x:Name="tunAdvancedStatusText"
+                                       Text="Kontrol ediliyor..."
+                                       VerticalAlignment="Center"
+                                       FontFamily="{StaticResource PoppinsRegular}"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="btnTunAdvancedToggle" Content="Durdur" Style="{StaticResource AdvancedRemoveButtonStyle}"
+                                    Background="#5A4A00" BorderBrush="#E0B000" Margin="0,0,6,0" Visibility="Collapsed"
+                                    Click="BtnTunAdvancedToggle_Click"/>
+                            <Button x:Name="btnTunAdvancedRemove"
+                                    Content="Kaldır"
+                                    Style="{StaticResource AdvancedRemoveButtonStyle}"
+                                    Visibility="Collapsed"
+                                    Click="BtnTunRemove_Click"
+                                    ToolTipService.InitialShowDelay="1000"
+                                    ToolTipService.ShowDuration="5000">
+                                <Button.ToolTip>
+                                    <ToolTip x:Name="tooltipTunAdvancedRemove"
+                                             FontFamily="Poppins Regular"
+                                             FontSize="12"
+                                             Placement="Mouse"/>
+                                </Button.ToolTip>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
                     </StackPanel>
 
                     <!-- Otomatik DNS Değişikliği Switch + dnscrypt-proxy Switch -->
