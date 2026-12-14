@@ -521,7 +521,8 @@
         </StackPanel>
 
         <!-- Main Content -->
-        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,16">
+        <!-- Dikey kaydırma her sekmenin kendi içinde (MainWindow.WindowFit.cs): sekme başlıkları sabit kalır. -->
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled" Margin="0,0,0,16">
             <TabControl x:Name="TabControl" Style="{StaticResource MaterialDesignTabControl}" SelectionChanged="TabControl_SelectionChanged" HorizontalAlignment="Stretch">
             <TabControl.Resources>
                 <Style TargetType="TabItem" BasedOn="{StaticResource MaterialDesignTabItem}">

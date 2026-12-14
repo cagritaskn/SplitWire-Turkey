@@ -332,6 +332,8 @@ namespace SplitWireTurkey
         public MainWindow()
         {
             InitializeComponent();
+            WrapTabContentsInScrollViewers();
+            HookWindowFit();
             
             // Single instance reddedilme durumunu kontrol et
             if (App.IsSingleInstanceRejected)
@@ -16500,18 +16502,8 @@ echo Hizmet kurulum işlemi tamamlandı.
 
         private void AnimateWindowHeight(double targetHeight, TimeSpan duration)
         {
-            // Önceki animasyonları durdur
-            this.BeginAnimation(HeightProperty, null);
-            
-            var heightAnimation = new DoubleAnimation
-            {
-                From = this.Height,
-                To = targetHeight,
-                Duration = duration,
-                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
-            };
-
-            this.BeginAnimation(HeightProperty, heightAnimation);
+            // Ekranın çalışma alanına sığdırılır (bkz. MainWindow.WindowFit.cs).
+            AnimateWindowHeightFitted(targetHeight, duration);
         }
 
         // Tarayıcı uygulamalarını döndüren yardımcı metot
