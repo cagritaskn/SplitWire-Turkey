@@ -31,13 +31,13 @@
 
 # Скачивание и Установка
 
-## Установка с помощью Setup файла (Рекомендуется) [![Download Setup](https://img.shields.io/badge/Download-Setup-blue?logo=windows)](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.8/SplitWire-Turkey-Setup-Windows-1.5.8.exe)
-- Скачайте пакет установки **[SplitWire-Turkey Setup](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.8/SplitWire-Turkey-Setup-Windows-1.5.8.exe)** и выполните установку SplitWire-Turkey. (Если вы получите предупреждение SmartScreen "Windows защитил ваш персональный компьютер", нажмите "Подробнее", а затем нажмите "Выполнить в любом случае", информация о сканировании вирусов и этом предупреждении приведена ниже)
+## Установка с помощью Setup файла (Рекомендуется) [![Download Setup](https://img.shields.io/badge/Download-Setup-blue?logo=windows)](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.9/SplitWire-Turkey-Setup-Windows-1.5.9.exe)
+- Скачайте пакет установки **[SplitWire-Turkey Setup](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.9/SplitWire-Turkey-Setup-Windows-1.5.9.exe)** и выполните установку SplitWire-Turkey. (Если вы получите предупреждение SmartScreen "Windows защитил ваш персональный компьютер", нажмите "Подробнее", а затем нажмите "Выполнить в любом случае", информация о сканировании вирусов и этом предупреждении приведена ниже)
 - Откройте приложение **SplitWire-Turkey**.
 - Следуйте разделу **Руководства по использованию** для использования приложения.
 
-## Использование с ZIP файлом (Не рекомендуется) [![Download ZIP](https://img.shields.io/badge/Download-ZIP-blue?logo=windows)](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.8/SplitWire-Turkey-ZIP-Windows-1.5.8.zip)
-- Скачайте **[SplitWire-Turkey ZIP](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.8/SplitWire-Turkey-ZIP-Windows-1.5.8.zip)** файл и извлеките его в папку.
+## Использование с ZIP файлом (Не рекомендуется) [![Download ZIP](https://img.shields.io/badge/Download-ZIP-blue?logo=windows)](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.9/SplitWire-Turkey-ZIP-Windows-1.5.9.zip)
+- Скачайте **[SplitWire-Turkey ZIP](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.9/SplitWire-Turkey-ZIP-Windows-1.5.9.zip)** файл и извлеките его в папку.
 - Откройте приложение **SplitWire-Turkey.exe** в папке, куда вы извлекли ZIP файл. (Если вы получите предупреждение SmartScreen "Windows защитил ваш персональный компьютер", нажмите "Подробнее", а затем нажмите "Выполнить в любом случае", информация о сканировании вирусов и этом предупреждении приведена ниже)
 - Следуйте разделу **Руководства по использованию** для использования приложения.
 
@@ -257,7 +257,7 @@
 > Если вы используете антивирусное программное обеспечение, отличное от Windows Defender, вам может потребоваться вручную добавить правила в брандмауэр соответствующего антивирусного программного обеспечения для разрешения исполняемых файлов с именами "Program Files\SplitWire-Turkey\res\byedpi\ciadpi.exe" и "Program Files\SplitWire-Turkey\res\proxifyre\ProxiFyre.exe". Для Windows Defender правила брандмауэра добавляются автоматически, вам не нужно выполнять никаких дополнительных операций. **Если используемое вами антивирусное программное обеспечение не имеет собственной функции сетевого брандмауэра или если вы не используете антивирусное программное обеспечение, отличное от Windows Defender, вы можете игнорировать это предупреждение.**
 
 > [!NOTE]
-> Поскольку использование файлов WinDivert заблокировано антивирусным программным обеспечением под названием Kaspersky, вы не можете использовать вкладки GoodbyeDPI и Zapret, пока Kaspersky установлен в вашей системе. После полного удаления Kaspersky из вашей системы скачайте файл **[SplitWire-Turkey Setup](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.8/SplitWire-Turkey-Setup-Windows-1.5.8.exe)** и выполните установку снова, эти вкладки станут активными. Вы также можете попытаться решить эту проблему, добавив папки C:\Program Files\SplitWire-Turkey и C:\ProgramData\SplitWire-Turkey в исключения Kaspersky и снова скачав и установив SplitWire-Turkey.
+> Поскольку использование файлов WinDivert заблокировано антивирусным программным обеспечением под названием Kaspersky, вы не можете использовать вкладки GoodbyeDPI и Zapret, пока Kaspersky установлен в вашей системе. После полного удаления Kaspersky из вашей системы скачайте файл **[SplitWire-Turkey Setup](https://github.com/cagritaskn/SplitWire-Turkey/releases/download/1.5.9/SplitWire-Turkey-Setup-Windows-1.5.9.exe)** и выполните установку снова, эти вкладки станут активными. Вы также можете попытаться решить эту проблему, добавив папки C:\Program Files\SplitWire-Turkey и C:\ProgramData\SplitWire-Turkey в исключения Kaspersky и снова скачав и установив SplitWire-Turkey.
 
 > [!NOTE]
 > Если вы испытываете проблемы с файлами WinDivert в SplitWire-Turkey v1.5 и более поздних версиях по любой причине, вы можете скачать и использовать старую версию с [SplitWire-Turkey Release 1.0.0](https://github.com/cagritaskn/SplitWire-Turkey/releases/tag/1.0.0).

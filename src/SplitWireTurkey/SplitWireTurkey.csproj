@@ -11,7 +11,7 @@
     <!-- Single source of truth for the version: AssemblyVersion, FileVersion and
          InformationalVersion are all derived from <Version>. Pass -p:Version=x.y.z
          on the command line (CI / build scripts) to override it. -->
-    <Version>1.5.8</Version>
+    <Version>1.5.9</Version>
     <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <AssemblyTitle>SplitWire-Turkey</AssemblyTitle>
     <Description>Various restriction bypass tools</Description>
