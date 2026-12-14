@@ -3585,8 +3585,10 @@ namespace SplitWireTurkey
                 KillWinDivertProcesses();
                 await Task.Delay(500);
 
-                // Doğru sıralamayla hizmetleri kaldır (zapret, GoodbyeDPI, WinDivert sıralaması önemli)
-                var services = new[] { "zapret", "zapret2", "GoodbyeDPI", "winws1", "winws2", "WinDivert", "wiresock-client-service", "WireSockAppService", "WireSockConnectService", "ByeDPI", "ProxiFyreService", "dnscrypt-proxy" };
+                // Doğru sıralamayla hizmetleri kaldır (zapret, GoodbyeDPI, WinDivert sıralaması önemli).
+                // WinDivert14 (WinDivert 1.4) ve monkey: eski kurulumlardan kalan sürücü kayıtları (#138);
+                // kurulum batch'leri de bunları "stale sürücü" önlemi olarak siliyor.
+                var services = new[] { "zapret", "zapret2", "GoodbyeDPI", "winws1", "winws2", "WinDivert", "WinDivert14", "monkey", "wiresock-client-service", "WireSockAppService", "WireSockConnectService", "ByeDPI", "ProxiFyreService", "dnscrypt-proxy" };
                 var logPath = GetLogPath();
                 File.AppendAllText(logPath, "Tüm hizmetler durduruluyor ve kaldırılıyor...\n");
                 
