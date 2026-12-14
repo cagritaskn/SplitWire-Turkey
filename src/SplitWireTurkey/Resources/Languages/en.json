@@ -444,7 +444,9 @@
         "quick_switch_failed": "Could not switch to '{0}'. The previous preset was restored; see the log for details.",
         "tun_confirm_dns_reset": "Windows DNS and DoH settings will be set back to automatic (DHCP). TUN resolves Discord and Roblox names with its own encrypted DNS; a manually set DNS (e.g. 1.1.1.1, 8.8.8.8) can make browsers bypass TUN.",
         "tun_confirm_dnscrypt_remove": "The installed DnsCrypt-Proxy service will be removed (not needed with TUN).",
-        "update_skip_version": "Don't notify me about this version again"
+        "update_skip_version": "Don't notify me about this version again",
+        "proxifyre_location_unsafe": "ByeDPI Split Tunneling cannot be installed on this computer; nothing was changed.\n\nProxiFyre, which this method uses, refuses to run as a service for security reasons when one of its parent folders has non-standard permissions:\n\nFolder: {0}\nIdentity: {1}\n\nThis identity has been given delete or change-permission rights on this folder. This usually happens when Windows was installed from a prepared disk image or the disk was moved from another computer.\n\nYou can use the Zapret, GoodbyeDPI or TUN methods on this computer. To restore the folder's default Windows permissions, see the ByeDPI Split Tunneling section of the README.",
+        "proxifyre_service_start_failed": "The ProxiFyre service could not be started, so ByeDPI Split Tunneling may not work. If the problem continues after restarting your computer, check the log file:\n{0}"
     },
     "about": {
         "title": "About - SplitWire-Turkey",

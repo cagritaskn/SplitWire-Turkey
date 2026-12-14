@@ -444,7 +444,9 @@
         "quick_switch_failed": "'{0}' ayarına geçilemedi. Önceki ayar geri yüklendi; ayrıntılar için günlüğe bakın.",
         "tun_confirm_dns_reset": "Windows DNS ve DoH ayarları otomatiğe (DHCP) döndürülecek. TUN, Discord ve Roblox adlarını kendi şifreli DNS'iyle çözer; elle girilmiş bir DNS (ör. 1.1.1.1, 8.8.8.8) tarayıcıların TUN'u atlamasına yol açabilir.",
         "tun_confirm_dnscrypt_remove": "Kurulu DnsCrypt-Proxy hizmeti kaldırılacak (TUN ile gerekmiyor).",
-        "update_skip_version": "Bu sürümü bir daha bildirme"
+        "update_skip_version": "Bu sürümü bir daha bildirme",
+        "proxifyre_location_unsafe": "ByeDPI Split Tunneling bu bilgisayarda kurulamıyor; hiçbir değişiklik yapılmadı.\n\nBu yöntemin kullandığı ProxiFyre, güvenlik nedeniyle üst klasörlerinden birinde standart dışı izin varsa hizmet olarak çalışmayı reddediyor:\n\nKlasör: {0}\nKimlik: {1}\n\nBu kimliğe bu klasörde silme veya izin değiştirme hakkı verilmiş. Bu durum genellikle Windows hazır bir disk kalıbından kurulduğunda ya da disk başka bir bilgisayardan taşındığında oluşur.\n\nBu bilgisayarda Zapret, GoodbyeDPI veya TUN yöntemlerini kullanabilirsiniz. Klasör izinlerini Windows varsayılanına döndürmek için README'deki ByeDPI Split Tunneling bölümüne bakın.",
+        "proxifyre_service_start_failed": "ProxiFyre hizmeti başlatılamadı, bu yüzden ByeDPI Split Tunneling çalışmayabilir. Bilgisayarınızı yeniden başlattıktan sonra sorun devam ederse log dosyasını inceleyin:\n{0}"
     },
     "about": {
         "title": "Hakkında - SplitWire-Turkey",

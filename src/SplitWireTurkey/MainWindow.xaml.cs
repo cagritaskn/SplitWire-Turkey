@@ -5668,6 +5668,11 @@ try {{
                 var logPath = GetLogPath();
                 File.WriteAllText(logPath, $"ByeDPI ST Kurulum Başlangıç: {DateTime.Now}\n");
 
+                // ProxiFyre refuses to run as a service when a parent folder (usually C:\) has
+                // non-standard permissions; stop before anything is changed on this computer.
+                if (!CheckProxiFyreLocationBeforeSetup(logPath))
+                    return;
+
                 // 1. Kurulum öncesi temizlik
                 File.AppendAllText(logPath, "1. Kurulum öncesi temizlik yapılıyor...\n");
                 var cleanupSuccess = await PerformPreSetupCleanupAsync();
@@ -5737,8 +5742,8 @@ try {{
                 
                 if (!serviceStartSuccess)
                 {
-                    // System.Windows.MessageBox.Show("ProxiFyreService başlatılamadı. Manuel olarak başlatmayı deneyin.", 
-                       // "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "proxifyre_service_start_failed").Replace("{0}", logPath),
+                        LanguageManager.GetText("messages", "warning_title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
 
                 // 6. Windows Firewall kuralları ekleme
@@ -5815,6 +5820,11 @@ try {{
                 var logPath = GetLogPath();
                 File.WriteAllText(logPath, $"ByeDPI ST Kurulum (Sessiz) Başlangıç: {DateTime.Now}\n");
 
+                // ProxiFyre refuses to run as a service when a parent folder (usually C:\) has
+                // non-standard permissions; stop before anything is changed on this computer.
+                if (!CheckProxiFyreLocationBeforeSetup(logPath))
+                    return;
+
                 // 1. Kurulum öncesi temizlik
                 File.AppendAllText(logPath, "1. Kurulum öncesi temizlik yapılıyor...\n");
                 var cleanupSuccess = await PerformPreSetupCleanupAsync();
@@ -5884,8 +5894,8 @@ try {{
                 
                 if (!serviceStartSuccess)
                 {
-                    // System.Windows.MessageBox.Show("ProxiFyreService başlatılamadı. Manuel olarak başlatmayı deneyin.", 
-                       // "Uyarı", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "proxifyre_service_start_failed").Replace("{0}", logPath),
+                        LanguageManager.GetText("messages", "warning_title"), MessageBoxButton.OK, MessageBoxImage.Warning);
                 }
 
                 // 7. Windows Firewall kuralları ekleme

@@ -83,6 +83,12 @@ You can follow the installation and usage instructions from the video guide prep
 
 **Note 2:** If the Discord application gets stuck on the "Checking for updates..." screen, turn off your modem, wait 15 seconds, then turn it back on and restart your computer.
 
+**Note 3:** ByeDPI Split Tunneling uses ProxiFyre. For security reasons, ProxiFyre refuses to run as a service when one of its parent folders (usually the C:\ drive root) has non-standard permissions. This usually happens when Windows was installed from a prepared disk image or the disk was moved from another computer. SplitWire-Turkey detects this before the installation and warns you without changing anything. In that case you can use the Zapret, GoodbyeDPI or TUN methods, or restore the default Windows permissions of the C:\ root by running the command below in **PowerShell opened as Administrator**. The command first backs up the current permissions to `C:\C-root-acl-backup.txt` and changes only the permission of the C:\ root itself; subfolder permissions stay the same. It may take a few minutes.
+
+```powershell
+(Get-Acl C:\).Sddl | Set-Content C:\C-root-acl-backup.txt; $c=(Get-Acl C:\).Access | ? { $_.IdentityReference -like 'S-1-15-3-*' } | Select -First 1; $a=Get-Acl C:\; $a.SetSecurityDescriptorSddlForm('D:PAI(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;0x1200a9;;;BU)(A;OICIIO;SDGXGWGR;;;AU)(A;;LC;;;AU)' + $(if($c){"(A;;0x1000a1;;;$($c.IdentityReference))"}),'Access'); Set-Acl C:\ $a
+```
+
 ---
 
 ## Zapret Page Usage

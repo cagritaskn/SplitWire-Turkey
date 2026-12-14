@@ -89,6 +89,12 @@
 
 **Not 2:** Eğer Discord uygulaması Checking for updates… ekranında kalırsa modeminizi kapatıp 15 saniye bekledikten sonra tekrar açın ve ardından bilgisayarınızı yeniden başlatın.
 
+**Not 3:** ByeDPI Split Tunneling, ProxiFyre'ı kullanır. ProxiFyre güvenlik nedeniyle, üst klasörlerinden birinin (genellikle C:\ sürücü kökünün) izinleri standart dışıysa hizmet olarak çalışmayı reddeder. Bu durum genellikle Windows hazır bir disk kalıbından kurulduğunda ya da disk başka bir bilgisayardan taşındığında oluşur. SplitWire-Turkey bu durumu kurulumdan önce tespit eder ve hiçbir değişiklik yapmadan uyarır. Bu durumda Zapret, GoodbyeDPI veya TUN yöntemlerini kullanabilir ya da C:\ kökünün izinlerini Windows varsayılanına döndürmek için aşağıdaki komutu **Yönetici olarak açılmış PowerShell**'de çalıştırabilirsiniz. Komut, mevcut izinleri önce `C:\C-root-acl-backup.txt` dosyasına yedekler ve yalnızca C:\ kökünün kendi iznini değiştirir; alt klasörlerin izinleri aynı kalır. İşlem birkaç dakika sürebilir.
+
+```powershell
+(Get-Acl C:\).Sddl | Set-Content C:\C-root-acl-backup.txt; $c=(Get-Acl C:\).Access | ? { $_.IdentityReference -like 'S-1-15-3-*' } | Select -First 1; $a=Get-Acl C:\; $a.SetSecurityDescriptorSddlForm('D:PAI(A;OICI;FA;;;BA)(A;OICI;FA;;;SY)(A;OICI;0x1200a9;;;BU)(A;OICIIO;SDGXGWGR;;;AU)(A;;LC;;;AU)' + $(if($c){"(A;;0x1000a1;;;$($c.IdentityReference))"}),'Access'); Set-Acl C:\ $a
+```
+
 ---
 
 ## Zapret Sayfası Kullanımı 
