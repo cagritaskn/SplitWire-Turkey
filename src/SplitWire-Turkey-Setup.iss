@@ -8,7 +8,7 @@
 
 #define MyAppName "SplitWire-Turkey"
 #ifndef MyAppVersion
-  #define MyAppVersion "1.5.7"
+  #define MyAppVersion "1.5.8"
 #endif
 #ifndef SourceDir
   #define SourceDir SourcePath
