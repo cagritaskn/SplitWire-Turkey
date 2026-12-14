@@ -11105,6 +11105,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 if (success)
                 {
                     AppendLogSafe(zapretLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret özel hizmet kurulumu başarıyla tamamlandı.\n");
+                    RecordInstalledPreset("zapret", txtZapretParams.Text);
                     System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "zapret_custom_service_success"), 
                         LanguageManager.GetText("messages", "success"), MessageBoxButton.OK, MessageBoxImage.Information);
                     
@@ -14181,6 +14182,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 if (success)
                 {
                     AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Zapret2 özel hizmet kurulumu başarıyla tamamlandı.\n");
+                    RecordInstalledPreset("zapret2", txtZapret2Params.Text);
                     System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "zapret2_custom_service_success"), 
                         LanguageManager.GetText("messages", "success"), MessageBoxButton.OK, MessageBoxImage.Information);
                     
@@ -15069,6 +15071,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 {
                     File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Hizmet kurulumu başarıyla tamamlandı!\n");
                     SaveGoodbyeDPIInstalledState();
+                    RecordInstalledPreset("goodbyedpi", txtGoodbyeDPIParams.Text);
                     System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "goodbyedpi_service_install_success"), 
                         LanguageManager.GetText("messages", "success"), MessageBoxButton.OK, MessageBoxImage.Information);
                     

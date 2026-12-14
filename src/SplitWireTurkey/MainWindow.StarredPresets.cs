@@ -203,6 +203,7 @@ namespace SplitWireTurkey
             System.Windows.Automation.AutomationProperties.SetAutomationId(ui.Active, $"txt{id}QuickSwitchActive");
 
             combo.SelectionChanged += (_, _) => { UpdateStarButton(engine); RefreshQuickSwitch(engine); };
+            ui.Combo.SelectionChanged += (_, _) => UpdateQuickSwitchButton(engine, ui);
             _quickSwitch[engine] = ui;
         }
 
@@ -223,7 +224,10 @@ namespace SplitWireTurkey
             var name = ItemName(PresetComboOf(engine).SelectedItem);
             var starred = name != null && ReadStarredPresets(engine).Contains(name);
             ui.Star.Content = starred ? StarOn : StarOff;
-            ui.Star.Foreground = starred ? Brushes.Goldenrod : (TryFindResource("MaterialDesignBody") as Brush ?? Foreground);
+            // Yıldızsızken + / − düğmeleriyle aynı stil rengi kullanılır: sabit bir renk
+            // (ör. tema gövde rengi) aydınlık ya da karanlık modda zeminle aynı kalabiliyordu.
+            if (starred) ui.Star.Foreground = Brushes.Goldenrod;
+            else ui.Star.ClearValue(ForegroundProperty);
             ui.Star.IsEnabled = name != null;
             ui.Star.ToolTip = LanguageManager.GetText("ui_texts", starred ? "tooltip_star_remove" : "tooltip_star_add");
         }
@@ -275,7 +279,7 @@ namespace SplitWireTurkey
                 // görünür; hızlı geçiş satırı en az bir yıldızlı ayar varsa görünür.
                 var enabled = installed && starred.Count > 0;
                 ui.Combo.IsEnabled = enabled;
-                ui.Switch.IsEnabled = enabled;
+                UpdateQuickSwitchButton(engine, ui);
                 ui.Star.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
                 var rowWasVisible = ui.Row.Visibility == Visibility.Visible;
                 ui.Row.Visibility = enabled ? Visibility.Visible : Visibility.Collapsed;
@@ -286,7 +290,6 @@ namespace SplitWireTurkey
                     : !installed
                         ? LanguageManager.GetText("ui_texts", "tooltip_quick_switch_not_installed").Replace("{0}", EngineTitleOf(engine))
                         : LanguageManager.GetText("ui_texts", "tooltip_quick_switch");
-                ui.Switch.ToolTip = hint;
                 ui.Combo.ToolTip = hint;
                 ui.Row.Opacity = enabled ? 1.0 : 0.55;
 
@@ -301,6 +304,46 @@ namespace SplitWireTurkey
             finally
             {
                 _refreshingQuickSwitch = false;
+            }
+        }
+
+        /// <summary>
+        /// Geçiş Yap yalnızca listede şu an çalışan ayardan farklı bir yıldızlı ayar seçiliyken
+        /// etkindir; çalışan ayar seçiliyse geçilecek bir şey yoktur.
+        /// </summary>
+        private void UpdateQuickSwitchButton(string engine, QuickSwitchUi ui)
+        {
+            var selected = ItemName(ui.Combo.SelectedItem);
+            var isActive = selected != null && selected == ReadActiveQuickPreset(engine);
+            ui.Switch.IsEnabled = ui.Combo.IsEnabled && selected != null && !isActive;
+            ui.Switch.ToolTip = !ui.Combo.IsEnabled
+                ? ui.Combo.ToolTip
+                : isActive
+                    ? LanguageManager.GetText("ui_texts", "tooltip_quick_switch_already_active")
+                    : LanguageManager.GetText("ui_texts", "tooltip_quick_switch");
+        }
+
+        private static string NormalizeParameters(string? parameters) =>
+            string.Join(" ", (parameters ?? string.Empty).Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+
+        /// <summary>
+        /// Hizmet "Önayarlı Hizmet Kur" / "Hizmet Kur" ile kurulduğunda hızlı geçişin çalışan ayar
+        /// bilgisini günceller: kutudaki parametreler seçili hazır ayarla aynıysa o ayar, elle
+        /// düzenlenmişse hiçbiri çalışan ayar sayılır.
+        /// </summary>
+        private void RecordInstalledPreset(string engine, string installedParameters)
+        {
+            try
+            {
+                var name = ItemName(PresetComboOf(engine).SelectedItem);
+                var matches = name != null
+                    && NormalizeParameters(GetPresetParameters(engine, name)) == NormalizeParameters(installedParameters);
+                WriteActiveQuickPreset(engine, matches ? name : null);
+                RefreshQuickSwitch(engine);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"{engine} çalışan ayar kaydedilemedi: {ex.Message}");
             }
         }
 

@@ -151,7 +151,8 @@
         "tooltip_star_remove": "Yıldızı kaldır.",
         "tooltip_quick_switch_no_stars": "Henüz yıldızlı ayar yok. Hazır ayar listesinin yanındaki ☆ ile ayar yıldızlayın.",
         "tooltip_quick_switch_not_installed": "Yıldızlı ayarlar arasında geçiş için önce {0} hizmetini kurun.",
-        "tooltip_quick_switch": "Kurulu hizmeti seçilen yıldızlı ayarla birkaç saniyede yeniden başlatır. Diğer ayarlarınız (DNS, dışlama listesi) değişmez."
+        "tooltip_quick_switch": "Kurulu hizmeti seçilen yıldızlı ayarla birkaç saniyede yeniden başlatır. Diğer ayarlarınız (DNS, dışlama listesi) değişmez.",
+        "tooltip_quick_switch_already_active": "Seçili ayar zaten çalışıyor. Geçiş yapmak için listeden farklı bir yıldızlı ayar seçin."
     },
     "messages": {
         "update_available": "SplitWire-Turkey'in yeni sürümü bulundu.\n\nMevcut sürüm: {0}\nYeni sürüm: {1}\n\nİndirme sayfasına gitmek için Evet'e tıklayın.",

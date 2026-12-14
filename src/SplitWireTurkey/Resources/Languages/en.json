@@ -151,7 +151,8 @@
         "tooltip_star_remove": "Remove the star.",
         "tooltip_quick_switch_no_stars": "No starred presets yet. Star a preset with ☆ next to the preset list.",
         "tooltip_quick_switch_not_installed": "Install the {0} service first to switch between starred presets.",
-        "tooltip_quick_switch": "Restarts the installed service with the selected starred preset in a few seconds. Your other settings (DNS, exclusion list) stay the same."
+        "tooltip_quick_switch": "Restarts the installed service with the selected starred preset in a few seconds. Your other settings (DNS, exclusion list) stay the same.",
+        "tooltip_quick_switch_already_active": "The selected setting is already running. Choose a different starred setting from the list to switch."
     },
     "messages": {
         "update_available": "A new version of SplitWire-Turkey is available.\n\nCurrent version: {0}\nNew version: {1}\n\nClick Yes to go to the download page.",

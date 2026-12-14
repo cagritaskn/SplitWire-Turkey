@@ -151,7 +151,8 @@
         "tooltip_star_remove": "Quitar la estrella.",
         "tooltip_quick_switch_no_stars": "Aún no hay ajustes con estrella. Marque un ajuste con ☆ junto a la lista de ajustes.",
         "tooltip_quick_switch_not_installed": "Instale primero el servicio {0} para cambiar entre los ajustes con estrella.",
-        "tooltip_quick_switch": "Reinicia el servicio instalado con el ajuste con estrella seleccionado en unos segundos. El resto de su configuración (DNS, lista de exclusión) no cambia."
+        "tooltip_quick_switch": "Reinicia el servicio instalado con el ajuste con estrella seleccionado en unos segundos. El resto de su configuración (DNS, lista de exclusión) no cambia.",
+        "tooltip_quick_switch_already_active": "El ajuste seleccionado ya está en funcionamiento. Elija otro ajuste marcado con estrella de la lista para cambiar."
     },
     "messages": {
         "update_available": "Hay una nueva versión de SplitWire-Turkey disponible.\n\nVersión actual: {0}\nNueva versión: {1}\n\nHaga clic en Sí para ir a la página de descarga.",
