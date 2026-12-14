@@ -16,7 +16,8 @@ namespace SplitWireTurkey
     /// "TUN" yöntemi: sing-box ile sanal bir ağ bağdaştırıcısı açılır ve SADECE Discord'un (isteğe
     /// bağlı Roblox'un) IP aralıkları ile İSS'nin DNS engel sayfası IP'leri bu bağdaştırıcıya
     /// yönlendirilir. Bağdaştırıcıya düşen bağlantıların TLS SNI'si okunur, alan adı DoH ile
-    /// gerçek IP'ye çözülür ve TLS ClientHello kayıtlara bölünerek (tls_record_fragment) gönderilir.
+    /// gerçek IP'ye çözülür ve TLS ClientHello kayıtlara bölünerek (tls_record_fragment) gönderilir;
+    /// bu İSS'de işe yaramazsa kurulum TCP parçalama ve ikisinin birlikte kullanımını dener.
     /// Böylece:
     ///  - sistem DNS'i değiştirilmez (zehirli DNS cevabı TUN içinde düzeltilir),
     ///  - sistem proxy'si ve Discord'a DLL eklenmesi gerekmez,
@@ -98,7 +99,7 @@ namespace SplitWireTurkey
         /// Windows TUN bağdaştırıcısının DNS'ini (172.19.0.2) kullandığı için bu ayrım şart:
         /// aksi halde bilgisayarın tüm DNS'i DoH'a bağımlı olurdu.
         /// </summary>
-        internal static string BuildSingBoxTunConfig(IEnumerable<string> dnsBlockIps, bool includeRoblox, string logPath)
+        internal static string BuildSingBoxTunConfig(IEnumerable<string> dnsBlockIps, bool includeRoblox, string logPath, string strategy = "record")
         {
             var routes = new List<string>(DiscordRanges);
             if (includeRoblox) routes.AddRange(RobloxRanges);
@@ -152,12 +153,36 @@ namespace SplitWireTurkey
                         new Dictionary<string, object> { ["action"] = "sniff" },
                         new Dictionary<string, object> { ["protocol"] = "dns", ["action"] = "hijack-dns" },
                         new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["domain_suffix"] = targets, ["action"] = "resolve", ["server"] = "doh-cf", ["strategy"] = "ipv4_only" },
-                        new Dictionary<string, object> { ["inbound"] = new[] { "tun-in" }, ["domain_suffix"] = targets, ["network"] = new[] { "tcp" }, ["action"] = "route", ["outbound"] = "direct", ["tls_record_fragment"] = true }
+                        BuildFragmentRule(targets, strategy)
                     },
                     ["final"] = "direct"
                 }
             };
             return JsonSerializer.Serialize(config, new JsonSerializerOptions { WriteIndented = true });
+        }
+
+        /// <summary>
+        /// TLS ClientHello'yu bölme stratejileri, kurulumda bu sırayla denenir:
+        ///  - "record": ClientHello birden çok TLS kaydına bölünür (Türk Telekom'da çalışıyor),
+        ///  - "segment": ClientHello birden çok TCP parçasına bölünür (kayıt birleştiren DPI'lar için),
+        ///  - "both": ikisi birlikte.
+        /// Türk Telekom'da "segment" tek başına çalışmıyor; diğer İSS'ler için geri dönüş olarak duruyor.
+        /// </summary>
+        internal static readonly string[] TunStrategies = { "record", "segment", "both" };
+
+        private static Dictionary<string, object> BuildFragmentRule(string[] targets, string strategy)
+        {
+            var rule = new Dictionary<string, object>
+            {
+                ["inbound"] = new[] { "tun-in" },
+                ["domain_suffix"] = targets,
+                ["network"] = new[] { "tcp" },
+                ["action"] = "route",
+                ["outbound"] = "direct"
+            };
+            if (strategy == "segment" || strategy == "both") rule["tls_fragment"] = true;
+            if (strategy != "segment") rule["tls_record_fragment"] = true;
+            return rule;
         }
 
         private static (int ExitCode, string Output) RunHidden(string file, string args, int timeoutMs = 30000)
@@ -354,7 +379,15 @@ namespace SplitWireTurkey
         }
 
         /// <summary>TUN kurulumunun arayüzden bağımsız kısmı (testlerden de çağrılabilir).</summary>
-        internal static Task<bool> InstallTunCoreAsync(string exe, bool includeRoblox, string logsDir, Action<string> log) => Task.Run(async () =>
+        internal static Task<bool> InstallTunCoreAsync(string exe, bool includeRoblox, string logsDir, Action<string> log) =>
+            InstallTunCoreAsync(exe, includeRoblox, logsDir, log, TunStrategies);
+
+        /// <summary>
+        /// Stratejileri sırayla dener: yapılandırmayı yazar, sing-box'ı başlatır ve discord.com'a TLS
+        /// bağlantısı kurulabiliyor mu bakar. İlk çalışan strateji kalıcı olur (açılış görevi aynı
+        /// config.json'u kullanır). Hiçbiri çalışmazsa ilk stratejiye dönülür ve false döner.
+        /// </summary>
+        internal static Task<bool> InstallTunCoreAsync(string exe, bool includeRoblox, string logsDir, Action<string> log, string[] strategies) => Task.Run(async () =>
         {
             log("TUN kurulumu başlatıldı.");
             StopSingBox();
@@ -364,15 +397,47 @@ namespace SplitWireTurkey
             var singBoxLog = Path.Combine(logsDir, "sing-box.log");
             var blockIps = DetectDnsBlockIps();
             log($"DNS engel IP'leri: {string.Join(", ", blockIps)}; Roblox: {includeRoblox}");
-            File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog));
 
-            var check = RunHidden(exe, $"check -c \"{configPath}\"");
-            if (check.ExitCode != 0)
+            bool taskCreated = false;
+            foreach (var strategy in strategies)
             {
-                log($"HATA: yapılandırma geçersiz: {check.Output}");
-                return false;
+                if (IsSingBoxRunning()) StopSingBox();
+                File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog, strategy));
+
+                var check = RunHidden(exe, $"check -c \"{configPath}\"");
+                if (check.ExitCode != 0)
+                {
+                    log($"HATA: yapılandırma geçersiz ({strategy}): {check.Output}");
+                    return false;
+                }
+
+                if (!taskCreated)
+                {
+                    if (!CreateTunTask(exe, configPath, dir, log)) return false;
+                    taskCreated = true;
+                }
+
+                if (!await StartTunAndWaitAsync(log)) return false;
+
+                await Task.Delay(3000);
+                var reachable = await CanReachTlsAsync("discord.com");
+                log($"discord.com TLS testi ({strategy}): {(reachable ? "başarılı" : "başarısız")}");
+                if (reachable) return true;
             }
 
+            // Hiçbiri çalışmadı: varsayılan stratejiyle kurulu bırak (ör. geçici bir ağ sorunu olabilir).
+            if (strategies.Length > 1 && strategies[^1] != strategies[0])
+            {
+                StopSingBox();
+                File.WriteAllText(configPath, BuildSingBoxTunConfig(blockIps, includeRoblox, singBoxLog, strategies[0]));
+                await StartTunAndWaitAsync(log);
+                log($"Hiçbir strateji çalışmadı; '{strategies[0]}' ile kurulu bırakıldı.");
+            }
+            return false;
+        });
+
+        private static bool CreateTunTask(string exe, string configPath, string dir, Action<string> log)
+        {
             // Açılışta SYSTEM olarak başlayan görev (sing-box bir Windows hizmeti gibi davranamıyor).
             var tr = $"\\\"{exe}\\\" run -c \\\"{configPath}\\\" -D \\\"{dir}\\\"";
             var create = RunHidden("schtasks.exe", $"/Create /TN \"{TunTaskName}\" /SC ONSTART /RU SYSTEM /RL HIGHEST /F /TR \"{tr}\"");
@@ -383,7 +448,11 @@ namespace SplitWireTurkey
             var settings = RunHidden("powershell.exe", "-NoProfile -Command \"$s = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit 0 -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1); " +
                 $"Set-ScheduledTask -TaskName '{TunTaskName}' -Settings $s | Out-Null\"", 60000);
             log($"Görev ayarları: {settings.ExitCode}");
+            return true;
+        }
 
+        private static async Task<bool> StartTunAndWaitAsync(Action<string> log)
+        {
             var run = RunHidden("schtasks.exe", $"/Run /TN \"{TunTaskName}\"");
             log($"Görev başlatma: {run.ExitCode} {run.Output}");
 
@@ -393,12 +462,8 @@ namespace SplitWireTurkey
                 log("HATA: sing-box başlamadı. sing-box.log dosyasına bakın.");
                 return false;
             }
-
-            await Task.Delay(3000);
-            var reachable = await CanReachTlsAsync("discord.com");
-            log($"discord.com TLS testi: {(reachable ? "başarılı" : "başarısız")}");
-            return reachable;
-        });
+            return true;
+        }
 
         private async void BtnTunRemove_Click(object sender, RoutedEventArgs e)
         {
