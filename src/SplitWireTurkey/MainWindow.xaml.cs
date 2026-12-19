@@ -3437,23 +3437,16 @@ namespace SplitWireTurkey
         {
             try
             {
-                var discordPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord");
-                bool droverExists = false;
-
-                // Discord app-* klasörlerinde version.dll dosyasını ara
-                if (Directory.Exists(discordPath))
+                // Drover 0.10+ kök başlatıcıyı değiştirir (Phoenix dahil); eski kurulumlarda app-* içinde version.dll aranır.
+                bool droverExists = await Task.Run(() =>
                 {
-                    var appFolders = Directory.GetDirectories(discordPath, "app-*");
-                    foreach (var appFolder in appFolders)
+                    foreach (var root in DroverFiles.GetExistingDiscordDirs())
                     {
-                        var versionDllPath = Path.Combine(appFolder, "version.dll");
-                        if (File.Exists(versionDllPath))
-                        {
-                            droverExists = true;
-                            break;
-                        }
+                        if (DroverFiles.IsInstalled(root))
+                            return true;
                     }
-                }
+                    return false;
+                });
 
                 await Dispatcher.InvokeAsync(() =>
                 {
@@ -6084,6 +6077,9 @@ try {{
                 
                 // UI'ı güncelle (restart yapılsa da yapılmasa da)
                 UpdateByeDPIUIState();
+
+                // Gelişmiş sekmesindeki Drover durumunu da yenile
+                await CheckDroverFilesAsync();
             }
         }
 
@@ -7776,7 +7772,7 @@ $dohResults | ConvertTo-Json
         }
 
         /// <summary>
-        /// Drover dosyalarını temizler
+        /// Drover dosyalarını temizler (Discord'u kapatır, kök başlatıcıyı geri yükler, app-* klasörlerini temizler).
         /// </summary>
         private async Task<bool> CleanupDroverFilesAsync()
         {
@@ -7814,95 +7810,15 @@ $dohResults | ConvertTo-Json
                     // Kısa bir bekleme süresi ekle
                     Thread.Sleep(2000);
 
-                    bool allFilesCleaned = true;
-                    int cleanedFolders = 0;
-
-                    // Discord base path'i bul
-                    var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    var discordBasePath = Path.Combine(localAppData, "Discord");
-
-                    if (Directory.Exists(discordBasePath))
+                    var success = DroverFiles.RemoveAll(m => File.AppendAllText(logPath, m + "\n"), out var anyRemoved);
+                    File.AppendAllText(logPath, anyRemoved
+                        ? "Drover dosyaları başarıyla temizlendi.\n"
+                        : "Drover dosyaları bulunamadı.\n");
+                    if (!success)
                     {
-                        // Tüm app-* klasörlerini bul
-                        var appDirectories = Directory.GetDirectories(discordBasePath, "app-*");
-                        File.AppendAllText(logPath, $"{appDirectories.Length} adet app-* klasörü bulundu.\n");
-
-                        // Her app-* klasöründe Discord.exe var mı kontrol et ve temizle
-                        foreach (var appDir in appDirectories)
-                        {
-                            var discordExePath = Path.Combine(appDir, "Discord.exe");
-                            if (File.Exists(discordExePath))
-                            {
-                                File.AppendAllText(logPath, $"Discord.exe bulundu: {appDir}\n");
-                                
-                                var versionDllPath = Path.Combine(appDir, "version.dll");
-                                var droverIniPath = Path.Combine(appDir, "drover.ini");
-                                // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                                try { var droverDllPath = Path.Combine(appDir, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
-
-                                bool folderCleaned = true;
-
-                                // version.dll sil
-                                if (File.Exists(versionDllPath))
-                                {
-                                    try
-                                    {
-                                        File.Delete(versionDllPath);
-                                        File.AppendAllText(logPath, $"version.dll silindi: {versionDllPath}\n");
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        File.AppendAllText(logPath, $"version.dll silinirken hata ({appDir}): {ex.Message}\n");
-                                        folderCleaned = false;
-                                    }
-                                }
-
-                                // drover.ini sil
-                                if (File.Exists(droverIniPath))
-                                {
-                                    try
-                                    {
-                                        File.Delete(droverIniPath);
-                                        File.AppendAllText(logPath, $"drover.ini silindi: {droverIniPath}\n");
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        File.AppendAllText(logPath, $"drover.ini silinirken hata ({appDir}): {ex.Message}\n");
-                                        folderCleaned = false;
-                                    }
-                                }
-
-                                if (folderCleaned)
-                                {
-                                    cleanedFolders++;
-                                    File.AppendAllText(logPath, $"Klasör başarıyla temizlendi: {appDir}\n");
-                                }
-                                else
-                                {
-                                    allFilesCleaned = false;
-                                    File.AppendAllText(logPath, $"Klasör temizlenemedi: {appDir}\n");
-                                }
-                            }
-                        }
-
-                        File.AppendAllText(logPath, $"Toplam {cleanedFolders} adet klasörden drover dosyaları temizlendi.\n");
+                        File.AppendAllText(logPath, "Bazı drover dosyaları temizlenemedi ya da başlatıcı geri yüklenemedi.\n");
                     }
-                    else
-                    {
-                        File.AppendAllText(logPath, $"Discord base path bulunamadı: {discordBasePath}\n");
-                        allFilesCleaned = false;
-                    }
-
-                    if (allFilesCleaned)
-                    {
-                        File.AppendAllText(logPath, "Tüm drover dosyaları başarıyla temizlendi.\n");
-                    }
-                    else
-                    {
-                        File.AppendAllText(logPath, "Bazı drover dosyaları temizlenemedi.\n");
-                    }
-
-                    return allFilesCleaned;
+                    return success;
                 }
                 catch (Exception ex)
                 {
@@ -8233,67 +8149,17 @@ $dohResults | ConvertTo-Json
                 File.AppendAllText(logPath, $"WinDivert doğrulama hatası: {ex.Message}\n");
             }
 
-            // 3. Drover dosyalarını temizle
+            // 3. Drover dosyalarını temizle (kök başlatıcıyı geri yükle, app-* klasörlerini temizle)
             File.AppendAllText(logPath, "3. Drover dosyaları temizleniyor...\n");
             try
             {
-                var discordPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord");
-                bool filesRemoved = false;
-
-                // Discord app-* klasörlerinde drover dosyalarını ara ve sil
-                if (Directory.Exists(discordPath))
+                var droverCleanSuccess = DroverFiles.RemoveAll(m => File.AppendAllText(logPath, m + "\n"), out var filesRemoved);
+                File.AppendAllText(logPath, filesRemoved
+                    ? "Drover dosyaları başarıyla temizlendi.\n"
+                    : "Drover dosyaları bulunamadı.\n");
+                if (!droverCleanSuccess)
                 {
-                    var appFolders = Directory.GetDirectories(discordPath, "app-*");
-                    File.AppendAllText(logPath, $"{appFolders.Length} adet app-* klasörü bulundu.\n");
-                    
-                    foreach (var appFolder in appFolders)
-                    {
-                        var versionDllPath = Path.Combine(appFolder, "version.dll");
-                        var droverIniPath = Path.Combine(appFolder, "drover.ini");
-                        // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
-
-                        if (File.Exists(versionDllPath))
-                        {
-                            try
-                            {
-                                File.Delete(versionDllPath);
-                                filesRemoved = true;
-                                File.AppendAllText(logPath, $"version.dll silindi: {versionDllPath}\n");
-                            }
-                            catch (Exception ex)
-                            {
-                                File.AppendAllText(logPath, $"version.dll silinirken hata: {ex.Message}\n");
-                            }
-                        }
-
-                        if (File.Exists(droverIniPath))
-                        {
-                            try
-                            {
-                                File.Delete(droverIniPath);
-                                filesRemoved = true;
-                                File.AppendAllText(logPath, $"drover.ini silindi: {droverIniPath}\n");
-                            }
-                            catch (Exception ex)
-                            {
-                                File.AppendAllText(logPath, $"drover.ini silinirken hata: {ex.Message}\n");
-                            }
-                        }
-                    }
-
-                    if (filesRemoved)
-                    {
-                        File.AppendAllText(logPath, "Drover dosyaları başarıyla temizlendi.\n");
-                    }
-                    else
-                    {
-                        File.AppendAllText(logPath, "Drover dosyaları bulunamadı.\n");
-                    }
-                }
-                else
-                {
-                    File.AppendAllText(logPath, "Discord klasörü bulunamadı.\n");
+                    File.AppendAllText(logPath, "Bazı drover dosyaları temizlenemedi ya da başlatıcı geri yüklenemedi.\n");
                 }
             }
             catch (Exception ex)
@@ -8441,7 +8307,7 @@ $dohResults | ConvertTo-Json
         }
 
         /// <summary>
-        /// Drover dosyalarını Discord klasörüne kopyalar
+        /// Drover dosyalarını Discord klasörlerine kurar (Drover 0.10+: kök başlatıcı değişimi + app-* kopyaları).
         /// </summary>
         private async Task<bool> InstallDroverFilesAsync()
         {
@@ -8451,171 +8317,80 @@ $dohResults | ConvertTo-Json
                 var logPath = GetLogPath();
                 File.AppendAllText(logPath, "Drover dosyaları kopyalanıyor...\n");
 
-                // Discord.exe'nin bulunduğu klasörü bul (timeout ile)
-                var discordPath = await FindDiscordPathWithTimeoutAsync();
-                    if (string.IsNullOrEmpty(discordPath))
-                    {
-                        // Discord.exe bulunamadı, manuel seçim için dialog aç
-                        File.AppendAllText(logPath, "Discord.exe bulunamadı, manuel seçim için dialog açılıyor...\n");
-                        
-                        var result = System.Windows.MessageBox.Show(
-                            LanguageManager.GetText("messages", "discord_folder_not_found"),
-                            LanguageManager.GetText("messages", "discord_folder_not_found_title"),
-                            MessageBoxButton.YesNo,
-                            MessageBoxImage.Question);
-                        
-                        if (result == MessageBoxResult.Yes)
-                        {
-                            var dialog = new FolderBrowserDialog
-                            {
-                                Description = LanguageManager.GetText("messages", "discord_folder_select_description")
-                            };
+                // Kurulu Discord / DiscordPTB / DiscordCanary kök klasörleri
+                var roots = DroverFiles.GetDiscordRoots();
 
-                            if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
-                            {
-                                discordPath = dialog.SelectedPath;
-                                File.AppendAllText(logPath, $"Manuel seçilen Discord yolu: {discordPath}\n");
-                            }
-                            else
-                            {
-                                File.AppendAllText(logPath, "Manuel seçim iptal edildi.\n");
-                                return false;
-                            }
+                if (roots.Count == 0)
+                {
+                    // Kök klasör bulunamadıysa çalışan işlemden / app-* klasöründen bulmayı dene
+                    var discordPath = await FindDiscordPathWithTimeoutAsync();
+                    if (!string.IsNullOrEmpty(discordPath))
+                    {
+                        roots.Add(DroverFiles.DiscordRootOf(discordPath));
+                    }
+                }
+
+                if (roots.Count == 0)
+                {
+                    // Discord.exe bulunamadı, manuel seçim için dialog aç
+                    File.AppendAllText(logPath, "Discord.exe bulunamadı, manuel seçim için dialog açılıyor...\n");
+
+                    var result = System.Windows.MessageBox.Show(
+                        LanguageManager.GetText("messages", "discord_folder_not_found"),
+                        LanguageManager.GetText("messages", "discord_folder_not_found_title"),
+                        MessageBoxButton.YesNo,
+                        MessageBoxImage.Question);
+
+                    if (result == MessageBoxResult.Yes)
+                    {
+                        var dialog = new FolderBrowserDialog
+                        {
+                            Description = LanguageManager.GetText("messages", "discord_folder_select_description")
+                        };
+
+                        if (dialog.ShowDialog() == System.Windows.Forms.DialogResult.OK)
+                        {
+                            var selectedRoot = DroverFiles.DiscordRootOf(dialog.SelectedPath);
+                            roots.Add(selectedRoot);
+                            File.AppendAllText(logPath, $"Manuel seçilen Discord yolu: {selectedRoot}\n");
                         }
                         else
                         {
-                            File.AppendAllText(logPath, "Manuel seçim reddedildi.\n");
+                            File.AppendAllText(logPath, "Manuel seçim iptal edildi.\n");
                             return false;
                         }
                     }
-
-                    // Drover dosyalarının kaynak yolları
-                    var droverSourcePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "drover");
-                    
-                    var versionDllSource = Path.Combine(droverSourcePath, "version.dll");
-                    var droverIniSource = Path.Combine(droverSourcePath, "drover.ini");
-
-                    bool allFilesCopied = true;
-                    int copiedFolders = 0;
-
-                    // Discord base path'i bul
-                    var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                    var discordBasePath = Path.Combine(localAppData, "Discord");
-
-                    if (Directory.Exists(discordBasePath))
-                    {
-                        // Tüm app-* klasörlerini bul
-                        var appDirectories = Directory.GetDirectories(discordBasePath, "app-*");
-                        File.AppendAllText(logPath, $"{appDirectories.Length} adet app-* klasörü bulundu.\n");
-
-                        // Her app-* klasöründe Discord.exe var mı kontrol et ve kopyala
-                        foreach (var appDir in appDirectories)
-                        {
-                            var discordExePath = Path.Combine(appDir, "Discord.exe");
-                            if (File.Exists(discordExePath))
-                            {
-                                File.AppendAllText(logPath, $"Discord.exe bulundu: {appDir}\n");
-                                
-                                // Hedef yolları
-                                var versionDllTarget = Path.Combine(appDir, "version.dll");
-                                var droverIniTarget = Path.Combine(appDir, "drover.ini");
-
-                                bool folderCopied = true;
-
-                                // drover.dll kopyala (version.dll, Discord 1.0.9273+ updater proxy düzeltmesi içeren shim'dir ve drover.dll'i yükler)
-                                var droverDllSource = Path.Combine(droverSourcePath, "drover.dll");
-                                if (File.Exists(droverDllSource))
-                                {
-                                    try
-                                    {
-                                        File.Copy(droverDllSource, Path.Combine(appDir, "drover.dll"), true);
-                                        File.AppendAllText(logPath, $"drover.dll kopyalandı: {appDir}\n");
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        File.AppendAllText(logPath, $"drover.dll kopyalama hatası ({appDir}): {ex.Message}\n");
-                                        folderCopied = false;
-                                    }
-                                }
-
-                                // version.dll kopyala
-                                if (File.Exists(versionDllSource))
-                                {
-                                    try
-                                    {
-                                        File.Copy(versionDllSource, versionDllTarget, true);
-                                        File.AppendAllText(logPath, $"version.dll kopyalandı: {versionDllTarget}\n");
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        File.AppendAllText(logPath, $"version.dll kopyalama hatası ({appDir}): {ex.Message}\n");
-                                        folderCopied = false;
-                                    }
-                                }
-                                else
-                                {
-                                    File.AppendAllText(logPath, $"version.dll kaynak dosyası bulunamadı: {versionDllSource}\n");
-                                    folderCopied = false;
-                                }
-
-                                // drover.ini kopyala
-                                if (File.Exists(droverIniSource))
-                                {
-                                    try
-                                    {
-                                        File.Copy(droverIniSource, droverIniTarget, true);
-                                        File.AppendAllText(logPath, $"drover.ini kopyalandı: {droverIniTarget}\n");
-                                    }
-                                    catch (Exception ex)
-                                    {
-                                        File.AppendAllText(logPath, $"drover.ini kopyalama hatası ({appDir}): {ex.Message}\n");
-                                        folderCopied = false;
-                                    }
-                                }
-                                else
-                                {
-                                    File.AppendAllText(logPath, $"drover.ini kaynak dosyası bulunamadı: {droverIniSource}\n");
-                                    folderCopied = false;
-                                }
-
-                                if (folderCopied)
-                                {
-                                    copiedFolders++;
-                                    File.AppendAllText(logPath, $"Klasör başarıyla kopyalandı: {appDir}\n");
-                                }
-                                else
-                                {
-                                    allFilesCopied = false;
-                                    File.AppendAllText(logPath, $"Klasör kopyalanamadı: {appDir}\n");
-                                }
-                            }
-                        }
-
-                        File.AppendAllText(logPath, $"Toplam {copiedFolders} adet klasöre drover dosyaları kopyalandı.\n");
-                    }
                     else
                     {
-                        File.AppendAllText(logPath, $"Discord base path bulunamadı: {discordBasePath}\n");
-                        allFilesCopied = false;
+                        File.AppendAllText(logPath, "Manuel seçim reddedildi.\n");
+                        return false;
                     }
-
-                    if (allFilesCopied)
-                    {
-                        File.AppendAllText(logPath, "Tüm drover dosyaları başarıyla kopyalandı.\n");
-                    }
-                    else
-                    {
-                        File.AppendAllText(logPath, "Bazı drover dosyaları kopyalanamadı.\n");
-                    }
-
-                    return allFilesCopied;
                 }
-                catch (Exception ex)
+
+                // Drover kaynak klasörü (res\drover): version.dll, drover.ini, drover-launcher.bin, drover-packet.bin
+                var droverSourcePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "drover");
+
+                bool allRootsInstalled = true;
+                foreach (var root in roots)
                 {
-                    var logPath = GetLogPath();
-                    File.AppendAllText(logPath, $"Drover dosyaları kopyalama hatası: {ex.Message}\n");
-                    return false;
+                    if (!DroverFiles.Install(root, droverSourcePath, m => File.AppendAllText(logPath, m + "\n")))
+                    {
+                        allRootsInstalled = false;
+                    }
                 }
+
+                File.AppendAllText(logPath, allRootsInstalled
+                    ? "Tüm drover dosyaları başarıyla kopyalandı.\n"
+                    : "Bazı drover dosyaları kopyalanamadı.\n");
+
+                return allRootsInstalled;
+            }
+            catch (Exception ex)
+            {
+                var logPath = GetLogPath();
+                File.AppendAllText(logPath, $"Drover dosyaları kopyalama hatası: {ex.Message}\n");
+                return false;
+            }
         }
 
         /// <summary>
@@ -9394,63 +9169,8 @@ Get-DnsClientDohServerAddress
                     await Task.Delay(1000);
                 }
 
-                // 3. Discord klasöründeki drover dosyalarını temizle
+                // 3. Discord'u kapatıp drover dosyalarını temizle (kök başlatıcıyı geri yükler, app-* klasörlerini temizler)
                 await CleanupDroverFilesAsync();
-
-                // 4. Discord.exe'yi durdur
-                var discordStopSuccess = await StopDiscordProcessAsync();
-                if (discordStopSuccess)
-                {
-                    // Kısa bir bekleme süresi ekle
-                    await Task.Delay(2000);
-
-                    var discordPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord");
-                    bool filesRemoved = false;
-
-                    // Discord app-* klasörlerinde drover dosyalarını ara ve sil
-                    if (Directory.Exists(discordPath))
-                    {
-                        var appFolders = Directory.GetDirectories(discordPath, "app-*");
-                        foreach (var appFolder in appFolders)
-                        {
-                            var versionDllPath = Path.Combine(appFolder, "version.dll");
-                            var droverIniPath = Path.Combine(appFolder, "drover.ini");
-                            // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                            try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
-
-                            if (File.Exists(versionDllPath))
-                            {
-                                try
-                                {
-                                    File.Delete(versionDllPath);
-                                    filesRemoved = true;
-                                }
-                                catch (Exception ex)
-                                {
-                                    Debug.WriteLine($"version.dll silinirken hata: {ex.Message}");
-                                }
-                            }
-
-                            if (File.Exists(droverIniPath))
-                            {
-                                try
-                                {
-                                    File.Delete(droverIniPath);
-                                    filesRemoved = true;
-                }
-                catch (Exception ex)
-                {
-                                    Debug.WriteLine($"drover.ini silinirken hata: {ex.Message}");
-                                }
-                            }
-                        }
-                    }
-
-                    if (filesRemoved)
-                    {
-                        Debug.WriteLine("Drover dosyaları başarıyla kaldırıldı.");
-                    }
-                }
 
                 // Başarı mesajı göster
                 var messageResult = System.Windows.MessageBox.Show(
@@ -9463,6 +9183,7 @@ Get-DnsClientDohServerAddress
                 if (messageResult == MessageBoxResult.OK)
                 {
                     ShowLoading(false);
+                    await CheckDroverFilesAsync();
                     UpdateByeDPIUIState();
                     // Hizmet durumlarını güncelle
                     await Dispatcher.InvokeAsync(() =>
@@ -11818,47 +11539,13 @@ echo Hizmet kurulum işlemi tamamlandı.
                 // Kısa bir bekleme süresi ekle
                 await Task.Delay(2000);
 
-                var discordPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord");
-                bool filesRemoved = false;
-
-                // Discord app-* klasörlerinde drover dosyalarını ara ve sil
-                if (Directory.Exists(discordPath))
+                var logPath = GetLogPath();
+                bool filesRemoved = await Task.Run(() =>
                 {
-                    var appFolders = Directory.GetDirectories(discordPath, "app-*");
-                    foreach (var appFolder in appFolders)
-                    {
-                        var versionDllPath = Path.Combine(appFolder, "version.dll");
-                        var droverIniPath = Path.Combine(appFolder, "drover.ini");
-                        // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
-
-                        if (File.Exists(versionDllPath))
-                        {
-                            try
-                            {
-                                File.Delete(versionDllPath);
-                                filesRemoved = true;
-                            }
-                            catch (Exception ex)
-                            {
-                                Debug.WriteLine($"version.dll silinirken hata: {ex.Message}");
-                            }
-                        }
-
-                        if (File.Exists(droverIniPath))
-                        {
-                            try
-                            {
-                                File.Delete(droverIniPath);
-                                filesRemoved = true;
-                            }
-                            catch (Exception ex)
-                            {
-                                Debug.WriteLine($"drover.ini silinirken hata: {ex.Message}");
-                            }
-                        }
-                    }
-                }
+                    // Kök başlatıcı Drover shim'i ise orijinal Discord_orig.exe geri yüklenir; app-* klasörleri de temizlenir.
+                    DroverFiles.RemoveAll(m => File.AppendAllText(logPath, m + "\n"), out var removed);
+                    return removed;
+                });
 
                 ShowLoading(false);
 
@@ -18318,7 +18005,18 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             try
             {
-                var discordPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord", "Update.exe");
+                var baseDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Discord");
+                // Yeni Discord (Phoenix dahil) kurulumlarında Start menüsü kısayolu gibi kök başlatıcıyı çalıştır;
+                // böylece launcher_settings.toml'da seçili istemci (Phoenix / klasik) açılır. Eski kurulumlarda
+                // kök başlatıcı yoktur, Update.exe --processStart'a düşülür.
+                var rootLauncher = Path.Combine(baseDir, "Discord.exe");
+                if (File.Exists(rootLauncher))
+                {
+                    Process.Start(new ProcessStartInfo { FileName = rootLauncher, UseShellExecute = true });
+                    return;
+                }
+
+                var discordPath = Path.Combine(baseDir, "Update.exe");
                 if (File.Exists(discordPath))
                 {
                     var psi = new ProcessStartInfo
@@ -18492,7 +18190,16 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             try
             {
-                var discordPTBPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DiscordPTB", "Update.exe");
+                var baseDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DiscordPTB");
+                // Kök başlatıcı varsa (Phoenix dahil yeni kurulumlar) önce onu çalıştır; yoksa eski yönteme düş.
+                var rootLauncher = Path.Combine(baseDir, "DiscordPTB.exe");
+                if (File.Exists(rootLauncher))
+                {
+                    Process.Start(new ProcessStartInfo { FileName = rootLauncher, UseShellExecute = true });
+                    return;
+                }
+
+                var discordPTBPath = Path.Combine(baseDir, "Update.exe");
                 if (File.Exists(discordPTBPath))
                 {
                     var psi = new ProcessStartInfo
