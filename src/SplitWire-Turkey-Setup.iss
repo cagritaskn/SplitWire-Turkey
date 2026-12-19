@@ -556,38 +556,86 @@ begin
   Exec('taskkill', '/F /IM sing-box.exe /T', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
 end;
 
-// Removes the Drover files SplitWire-Turkey placed next to Discord.exe
-// (version.dll, drover.ini, drover.dll) in every Discord flavour.
+// Removes the Drover files SplitWire-Turkey installed in every Discord flavour:
+// - Drover 0.10+ replaces the root launcher (Discord.exe -> drover-launcher.bin copy, original kept
+//   as Discord_orig.exe) and injects version.dll into Phoenix/app-* processes. Restore the original
+//   launcher and delete the root Drover files (version.dll, drover.ini, drover-packet.bin,
+//   drover-launcher.bin; drover.dll is the legacy SplitWire shim file).
+// - Classic Electron clients also get version.dll, drover.ini, drover-packet.bin (and the legacy
+//   drover.dll) next to their exe in app-* folders; clean those up as well.
 procedure RemoveDroverFiles();
 var
   Roots: array[0..2] of String;
-  I: Integer;
+  ExeNames: array[0..2] of String;
+  I, J: Integer;
   FindRec: TFindRec;
-  AppDir: String;
+  RootDir, AppDir, RootExe, OrigPath, RootExePath: String;
 begin
   Roots[0] := ExpandConstant('{localappdata}\Discord');
   Roots[1] := ExpandConstant('{localappdata}\DiscordPTB');
   Roots[2] := ExpandConstant('{localappdata}\DiscordCanary');
+  ExeNames[0] := 'Discord.exe';
+  ExeNames[1] := 'DiscordCanary.exe';
+  ExeNames[2] := 'DiscordPTB.exe';
   for I := 0 to 2 do
   begin
-    if FindFirst(Roots[I] + '\app-*', FindRec) then
+    RootDir := Roots[I];
+    if DirExists(RootDir) then
     begin
-      try
-        repeat
-          if FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
-          begin
-            AppDir := Roots[I] + '\' + FindRec.Name;
-            if FileExists(AppDir + '\drover.ini') then
+      RootExe := 'Discord.exe';
+      for J := 0 to 2 do
+        if FileExists(RootDir + '\' + ExeNames[J]) then
+        begin
+          RootExe := ExeNames[J];
+          Break;
+        end;
+      if not FileExists(RootDir + '\' + RootExe) then
+      begin
+        if Pos('\DiscordPTB', RootDir) > 0 then
+          RootExe := 'DiscordPTB.exe'
+        else if Pos('\DiscordCanary', RootDir) > 0 then
+          RootExe := 'DiscordCanary.exe';
+      end;
+      RootExePath := RootDir + '\' + RootExe;
+      OrigPath := RootDir + '\Discord_orig.exe';
+
+      // Drover shim'i kok baslaticinin yerine konmussa orijinal baslaticiyi geri yukle.
+      if FileExists(OrigPath) then
+      begin
+        if FileExists(RootExePath) then
+          DeleteFile(RootExePath);
+        if RenameFile(OrigPath, RootExePath) then
+          Log('Orijinal Discord baslaticisi geri yuklendi: ' + RootExePath)
+        else
+          Log('Uyari: Orijinal Discord baslaticisi geri yuklenemedi: ' + OrigPath);
+      end;
+
+      if DeleteFile(RootDir + '\drover-launcher.bin') then Log('Silindi: ' + RootDir + '\drover-launcher.bin');
+      if DeleteFile(RootDir + '\version.dll') then Log('Silindi: ' + RootDir + '\version.dll');
+      if DeleteFile(RootDir + '\drover.ini') then Log('Silindi: ' + RootDir + '\drover.ini');
+      if DeleteFile(RootDir + '\drover-packet.bin') then Log('Silindi: ' + RootDir + '\drover-packet.bin');
+      if DeleteFile(RootDir + '\drover.dll') then Log('Silindi: ' + RootDir + '\drover.dll');
+
+      if FindFirst(RootDir + '\app-*', FindRec) then
+      begin
+        try
+          repeat
+            if FindRec.Attributes and FILE_ATTRIBUTE_DIRECTORY <> 0 then
             begin
-              DeleteFile(AppDir + '\version.dll');
-              DeleteFile(AppDir + '\drover.dll');
-              DeleteFile(AppDir + '\drover.ini');
-              Log('Drover dosyalari silindi: ' + AppDir);
+              AppDir := RootDir + '\' + FindRec.Name;
+              if FileExists(AppDir + '\drover.ini') or FileExists(AppDir + '\version.dll') or FileExists(AppDir + '\drover.dll') then
+              begin
+                DeleteFile(AppDir + '\version.dll');
+                DeleteFile(AppDir + '\drover.dll');
+                DeleteFile(AppDir + '\drover.ini');
+                DeleteFile(AppDir + '\drover-packet.bin');
+                Log('Drover dosyalari silindi: ' + AppDir);
+              end;
             end;
-          end;
-        until not FindNext(FindRec);
-      finally
-        FindClose(FindRec);
+          until not FindNext(FindRec);
+        finally
+          FindClose(FindRec);
+        end;
       end;
     end;
   end;
