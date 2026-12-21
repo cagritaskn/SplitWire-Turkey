@@ -21,11 +21,14 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <!-- Disable trimming for WPF -->
     <PublishTrimmed>false</PublishTrimmed>
-    <!-- Disable debug symbols and deps.json -->
+    <!-- Disable debug symbols and deps.json in Release only so Debug/Coverlet has PDBs -->
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
-    <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
 
   <ItemGroup>
@@ -60,7 +63,11 @@
     </Content>
   </ItemGroup>
 
-</Project> 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SplitWire-Turkey.Tests" />
+  </ItemGroup>
+
+</Project>
 
 
 

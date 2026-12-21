@@ -13,30 +13,35 @@ namespace SplitWireTurkey.Services
             var drives = DriveInfo.GetDrives();
             foreach (var drive in drives)
             {
-                if (!drive.IsReady) continue;
-
-                var paths = new[]
+                try
                 {
-                    // Yeni sürüm (WireSock Secure Connect 3.x CLI)
-                    Path.Combine(drive.Name, "Program Files", "WireSock Secure Connect", "command-line", "wiresock-connect-cli.exe"),
-                    Path.Combine(drive.Name, "Program Files (x86)", "WireSock Secure Connect", "command-line", "wiresock-connect-cli.exe"),
-                    // WireSock Secure Connect 3.x GUI istemcisi -- gerçek dosya adı "WireSockConnect.exe"
-                    // (canlı olarak kurulu sürümde doğrulandı: bin\ klasöründe "wiresock-client.exe" DEĞİL
-                    // "WireSockConnect.exe" var -- eski isim muhtemelen bir önceki WireSock sürümünden kalma).
-                    Path.Combine(drive.Name, "Program Files", "WireSock Secure Connect", "bin", "WireSockConnect.exe"),
-                    Path.Combine(drive.Name, "Program Files (x86)", "WireSock Secure Connect", "bin", "WireSockConnect.exe"),
-                    // WireSock Secure Connect 2.x (eski isim, hâlâ karşılaşılabilir diye bırakıldı)
-                    Path.Combine(drive.Name, "Program Files", "WireSock Secure Connect", "bin", "wiresock-client.exe"),
-                    Path.Combine(drive.Name, "Program Files (x86)", "WireSock Secure Connect", "bin", "wiresock-client.exe"),
-                    // Eski sürüm (WireSock VPN Client) - 1.4.7.1
-                    Path.Combine(drive.Name, "Program Files", "WireSock VPN Client", "bin", "wiresock-client.exe"),
-                    Path.Combine(drive.Name, "Program Files (x86)", "WireSock VPN Client", "bin", "wiresock-client.exe")
-                };
+                    if (!drive.IsReady) continue;
 
-                foreach (var path in paths)
+                    var paths = new[]
+                    {
+                        // Yeni sürüm (WireSock Secure Connect 3.x CLI)
+                        Path.Combine(drive.Name, "Program Files", "WireSock Secure Connect", "command-line", "wiresock-connect-cli.exe"),
+                        Path.Combine(drive.Name, "Program Files (x86)", "WireSock Secure Connect", "command-line", "wiresock-connect-cli.exe"),
+                        // WireSock Secure Connect 3.x GUI istemcisi
+                        Path.Combine(drive.Name, "Program Files", "WireSock Secure Connect", "bin", "WireSockConnect.exe"),
+                        Path.Combine(drive.Name, "Program Files (x86)", "WireSock Secure Connect", "bin", "WireSockConnect.exe"),
+                        // WireSock Secure Connect 2.x (eski isim)
+                        Path.Combine(drive.Name, "Program Files", "WireSock Secure Connect", "bin", "wiresock-client.exe"),
+                        Path.Combine(drive.Name, "Program Files (x86)", "WireSock Secure Connect", "bin", "wiresock-client.exe"),
+                        // Eski sürüm (WireSock VPN Client) - 1.4.7.1
+                        Path.Combine(drive.Name, "Program Files", "WireSock VPN Client", "bin", "wiresock-client.exe"),
+                        Path.Combine(drive.Name, "Program Files (x86)", "WireSock VPN Client", "bin", "wiresock-client.exe")
+                    };
+
+                    foreach (var path in paths)
+                    {
+                        if (File.Exists(path))
+                            return path;
+                    }
+                }
+                catch (Exception ex)
                 {
-                    if (File.Exists(path))
-                        return path;
+                    Debug.WriteLine($"FindWireSockPath - Sürücü kontrol hatası: {ex.Message}");
                 }
             }
             return null;
@@ -247,7 +252,7 @@ namespace SplitWireTurkey.Services
             void Log(string msg)
             {
                 if (string.IsNullOrEmpty(logPath)) return;
-                try { File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [WireSockService.RemoveServiceAsync] {msg}\n"); } catch { }
+                try { File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [WireSockService.RemoveServiceAsync] {msg}\n"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
 
             try
@@ -257,13 +262,13 @@ namespace SplitWireTurkey.Services
                 {
                     Log("Modern WireSock tespit edildi -- tunel baglantisi kesiliyor ve profil siliniyor.");
                     // Modern WireSock: Tünel bağlantısını kes ve profili temizle
-                    try { await ExecuteCommandAsync(wiresockExe, "disconnect"); } catch { }
-                    try { await ExecuteCommandAsync(wiresockExe, "delete \"wgcf-profile\""); } catch { }
+                    try { await ExecuteCommandAsync(wiresockExe, "disconnect"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+                    try { await ExecuteCommandAsync(wiresockExe, "delete \"wgcf-profile\""); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
                 else if (!string.IsNullOrEmpty(wiresockExe) && File.Exists(wiresockExe))
                 {
                     Log("Legacy WireSock tespit edildi -- uninstall komutu calistiriliyor.");
-                    try { await ExecuteCommandAsync(wiresockExe, "uninstall"); } catch { }
+                    try { await ExecuteCommandAsync(wiresockExe, "uninstall"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
                 else
                 {
@@ -352,8 +357,8 @@ namespace SplitWireTurkey.Services
                 catch (TimeoutException)
                 {
                     timedOut = true;
-                    process.Kill(entireProcessTree: true);
-                    await process.WaitForExitAsync();
+                    try { process.Kill(entireProcessTree: true); } catch (InvalidOperationException) { }
+                    try { await process.WaitForExitAsync().WaitAsync(TimeSpan.FromSeconds(5)); } catch (Exception _ignoredEx) { Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
                 var output = $"{await outputTask}\n{await errorTask}".Trim();
                 if (timedOut) output = $"Command timed out after {timeoutSeconds} seconds.\n{output}";
@@ -428,9 +433,15 @@ namespace SplitWireTurkey.Services
                         CreateNoWindow = true
                     };
                     using var process = Process.Start(psi);
+                    if (process == null) return false;
                     var outputTask = process.StandardOutput.ReadToEndAsync();
                     var errorTask = process.StandardError.ReadToEndAsync();
-                    process.WaitForExit();
+                    if (!process.WaitForExit(10000))
+                    {
+                        try { process.Kill(entireProcessTree: true); } catch (Exception _ignoredEx) { Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+                        LogCommand("sc", $"query {svc}", -1, "timeout");
+                        return false;
+                    }
                     var output = $"{outputTask.GetAwaiter().GetResult()}\n{errorTask.GetAwaiter().GetResult()}".Trim();
                     LogCommand("sc", $"query {svc}", process.ExitCode, output);
                     if (process.ExitCode != 0)
@@ -491,26 +502,25 @@ namespace SplitWireTurkey.Services
             return false;
         }
 
+        private async Task<bool> IsSingleServiceRunningAsync(string serviceName)
+        {
+            var (exitCode, output) = await RunCommandAsync("sc", $"query {serviceName}", 10);
+            return exitCode == 0 && output.IndexOf("RUNNING", StringComparison.OrdinalIgnoreCase) >= 0;
+        }
+
         public async Task<bool> IsServiceRunningAsync()
         {
             try
             {
-                // Modern WireSock servislerini kontrol et
-                var appResult = await ExecuteCommandAsync("sc", "query WireSockAppService");
-                if (appResult == 0)
-                {
+                // Modern WireSock servislerini kontrol et (gerçek RUNNING durumu)
+                if (await IsSingleServiceRunningAsync("WireSockAppService"))
                     return true;
-                }
 
-                var modernResult = await ExecuteCommandAsync("sc", "query WireSockConnectService");
-                if (modernResult == 0)
-                {
+                if (await IsSingleServiceRunningAsync("WireSockConnectService"))
                     return true;
-                }
 
                 // Legacy wiresock-client-service durumunu kontrol et
-                var legacyResult = await ExecuteCommandAsync("sc", "query wiresock-client-service");
-                return legacyResult == 0;
+                return await IsSingleServiceRunningAsync("wiresock-client-service");
             }
             catch
             {

@@ -9,6 +9,7 @@ namespace SplitWireTurkey
     public partial class App : Application
     {
         private static Mutex _mutex = null;
+        private static bool _ownsMutex = false;
         private const string MutexName = "SplitWireTurkeySingleInstanceMutex";
         
         public static bool IsSingleInstanceRejected { get; private set; } = false;
@@ -73,8 +74,16 @@ namespace SplitWireTurkey
         {
             try
             {
-                _mutex = new Mutex(true, MutexName, out bool createdNew);
-                return createdNew;
+                var mutex = new Mutex(true, MutexName, out bool createdNew);
+                if (!createdNew)
+                {
+                    mutex.Dispose();
+                    return false;
+                }
+
+                _mutex = mutex;
+                _ownsMutex = true;
+                return true;
             }
             catch (Exception ex)
             {
@@ -157,12 +166,26 @@ namespace SplitWireTurkey
 
         protected override void OnExit(ExitEventArgs e)
         {
-            // Mutex'i temizle
+            // Mutex'i yalnızca bu örnek sahipse serbest bırak
             if (_mutex != null)
             {
-                _mutex.ReleaseMutex();
-                _mutex.Dispose();
-                _mutex = null;
+                try
+                {
+                    if (_ownsMutex)
+                    {
+                        _mutex.ReleaseMutex();
+                        _ownsMutex = false;
+                    }
+                }
+                catch (ApplicationException ex)
+                {
+                    Debug.WriteLine($"Mutex serbest bırakılırken hata: {ex.Message}");
+                }
+                finally
+                {
+                    _mutex.Dispose();
+                    _mutex = null;
+                }
             }
             
             base.OnExit(e);

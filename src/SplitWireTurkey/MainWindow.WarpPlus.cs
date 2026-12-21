@@ -76,7 +76,8 @@ namespace SplitWireTurkey
         /// <summary>Tüm WireGuard profil oluşturma çağrıları buradan geçer.</summary>
         private async Task<bool> CreateWireGuardProfileAsync(string[]? extraFolders, bool includeBrowsers)
         {
-            _wireGuardService.WarpPlusLicenseKey = LoadWarpPlusKey();
+            var rawKey = txtWarpPlusKey != null ? txtWarpPlusKey.Text.Trim() : LoadWarpPlusKey();
+            _wireGuardService.WarpPlusLicenseKey = rawKey;
             var success = await _wireGuardService.CreateProfileAsync(extraFolders, includeBrowsers);
 
             if (_wireGuardService.LastWarpPlusResult == false)

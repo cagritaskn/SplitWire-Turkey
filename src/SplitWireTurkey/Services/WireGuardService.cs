@@ -9,6 +9,22 @@ namespace SplitWireTurkey.Services
 {
     public class WireGuardService
     {
+        private static readonly System.Net.Http.HttpClient _sharedHttpClient = CreateSharedHttpClient();
+
+        private static System.Net.Http.HttpClient CreateSharedHttpClient()
+        {
+            var handler = new System.Net.Http.SocketsHttpHandler
+            {
+                PooledConnectionLifetime = TimeSpan.FromMinutes(2)
+            };
+            var client = new System.Net.Http.HttpClient(handler)
+            {
+                Timeout = TimeSpan.FromMinutes(2)
+            };
+            client.DefaultRequestHeaders.TryAddWithoutValidation("User-Agent", "SplitWire-Turkey");
+            return client;
+        }
+
         private readonly string _wgcfPath;
         private readonly string _resDir;
 
@@ -23,6 +39,8 @@ namespace SplitWireTurkey.Services
 
         public async Task<bool> CreateProfileAsync(string[] extraFolders = null, bool includeBrowsers = false)
         {
+            LastWarpPlusResult = null;
+            LastWarpPlusError = "";
             try
             {
                 var wgcfPath = await DownloadWgcfAsync();
@@ -36,26 +54,22 @@ namespace SplitWireTurkey.Services
                 var accountFile = Path.Combine(_resDir, "wgcf-account.toml");
                 if (File.Exists(accountFile))
                 {
-                    try { File.Delete(accountFile); } catch { }
+                    try { File.Delete(accountFile); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
 
                 // Register with wgcf
                 var registerResult = await ExecuteCommandAsync(_wgcfPath, "register --accept-tos");
                 var registerOutput = _lastCommandOutput;
                 
-                if (registerResult != 0)
+                if (registerResult != 0 && !File.Exists(accountFile))
                 {
-                    // Check if files were created despite the error
-                    if (CheckWgcfFilesExist())
-                    {
-                        // Files exist, continue with the process despite the error
-                        Debug.WriteLine($"Register returned {registerResult} but files exist, continuing...");
-                    }
-                    else
-                    {
-                        // Even if files don't exist, continue without showing error
-                        Debug.WriteLine($"Register returned {registerResult} and files don't exist, but continuing anyway...");
-                    }
+                    var detail = LastErrorLine(registerOutput);
+                    Debug.WriteLine($"wgcf register başarısız oldu (kod {registerResult}): {detail}");
+                    var text = LanguageManager.GetText("messages", "profile_not_found");
+                    if (!string.IsNullOrEmpty(detail))
+                        text += "\n\n" + string.Format(LanguageManager.GetText("messages", "wgcf_error_detail"), detail);
+                    MessageBox.Show(text, LanguageManager.GetText("messages", "unexpected_error_title"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    return false;
                 }
 
                 // #115: WARP+ anahtarı girildiyse yeni cihazı o hesaba bağla (başarısız olursa ücretsiz
@@ -70,19 +84,9 @@ namespace SplitWireTurkey.Services
                 if (registerResult != 0)
                     _lastCommandOutput = registerOutput; // asıl neden kayıt hatasıdır
                 
-                // Check if profile file was created despite the error
                 if (generateResult != 0)
                 {
-                    if (CheckWgcfFilesExist())
-                    {
-                        // Profile file exists, continue with the process despite the error
-                        Debug.WriteLine($"Generate returned {generateResult} but profile file exists, continuing...");
-                    }
-                    else
-                    {
-                        // Even if files don't exist, continue without showing error
-                        Debug.WriteLine($"Generate returned {generateResult} and files don't exist, but continuing anyway...");
-                    }
+                    Debug.WriteLine($"wgcf generate returned {generateResult}: {LastErrorLine(_lastCommandOutput)}");
                 }
 
                 // Modify configuration
@@ -109,7 +113,7 @@ namespace SplitWireTurkey.Services
             }
         }
 
-        private async Task<bool> ModifyConfigurationAsync(string profilePath, string[] extraFolders, bool includeBrowsers = false)
+        internal async Task<bool> ModifyConfigurationAsync(string profilePath, string[] extraFolders, bool includeBrowsers = false)
         {
             try
             {
@@ -165,13 +169,27 @@ namespace SplitWireTurkey.Services
                 }
 
                 var allowedAppsLine = $"AllowedApps = {string.Join(", ", appPaths)}";
+                var hasKeepalive = false;
+                foreach (var l in lines)
+                {
+                    if (l.Trim().StartsWith("PersistentKeepalive", StringComparison.OrdinalIgnoreCase))
+                    {
+                        hasKeepalive = true;
+                        break;
+                    }
+                }
 
                 foreach (var line in lines)
                 {
                     newLines.Add(line);
-                    if (line.Trim().StartsWith("Endpoint"))
+                    if (line.Trim().StartsWith("Endpoint", StringComparison.OrdinalIgnoreCase))
                     {
                         newLines.Add(allowedAppsLine);
+                        if (!hasKeepalive)
+                        {
+                            newLines.Add("PersistentKeepalive = 25");
+                            hasKeepalive = true;
+                        }
                     }
                 }
 
@@ -255,7 +273,11 @@ namespace SplitWireTurkey.Services
             {
                 LastWarpPlusResult = false;
                 LastWarpPlusError = ex.Message;
-                try { await File.WriteAllTextAsync(accountFile, original); } catch { }
+                try { await File.WriteAllTextAsync(accountFile, original); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+            }
+            finally
+            {
+                _maskSecret = "";
             }
         }
 
@@ -274,7 +296,7 @@ namespace SplitWireTurkey.Services
 
         private static void Log(string message)
         {
-            try { File.AppendAllText(GetLogPath(), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {MaskSecret(message)}\n"); } catch { }
+            try { File.AppendAllText(GetLogPath(), $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {MaskSecret(message)}\n"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         private async Task<int> ExecuteCommandAsync(string command, string arguments)
@@ -301,7 +323,7 @@ namespace SplitWireTurkey.Services
                     var error = process.StandardError.ReadToEnd();
                     if (!process.WaitForExit(120000))
                     {
-                        try { process.Kill(true); } catch { }
+                        try { process.Kill(true); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                         _lastCommandOutput = "timeout";
                         Log($"{Path.GetFileName(command)} {arguments} -> zaman aşımı (120 sn)");
                         return -1;
@@ -382,61 +404,84 @@ namespace SplitWireTurkey.Services
                     }
                 }
 
-                // Download latest release info from GitHub
-                using (var client = new System.Net.Http.HttpClient())
+                // Download latest release info from GitHub using shared HttpClient
+                var releasesUrl = "https://api.github.com/repos/ViRb3/wgcf/releases/latest";
+                var releasesResponse = await _sharedHttpClient.GetStringAsync(releasesUrl);
+
+                string downloadUrl = null;
+                string expectedDigest = null;
+                using (var doc = System.Text.Json.JsonDocument.Parse(releasesResponse))
                 {
-                    client.DefaultRequestHeaders.Add("User-Agent", "SplitWire-Turkey");
-                    
-                    // Get latest release info
-                    var releasesUrl = "https://api.github.com/repos/ViRb3/wgcf/releases/latest";
-                    var releasesResponse = await client.GetStringAsync(releasesUrl);
-                    
-                    // Parse JSON to find Windows AMD64 asset
-                    var assetMatch = System.Text.RegularExpressions.Regex.Match(releasesResponse, 
-                        @"""browser_download_url"":\s*""([^""]*wgcf_[^""]*_windows_amd64[^""]*)""");
-                    
-                    if (!assetMatch.Success)
+                    if (doc.RootElement.TryGetProperty("assets", out var assets) &&
+                        assets.ValueKind == System.Text.Json.JsonValueKind.Array)
                     {
-                        Debug.WriteLine("Windows AMD64 version not found in GitHub releases");
-                        // Try to use existing file if available
-                        if (File.Exists(_wgcfPath))
+                        foreach (var asset in assets.EnumerateArray())
                         {
-                            Debug.WriteLine("Using existing wgcf.exe as fallback");
-                            return _wgcfPath;
-                        }
-                        else
-                        {
-                            System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "wgcf_version_not_found"), 
-                                LanguageManager.GetText("messages", "unexpected_error_title"), MessageBoxButton.OK, MessageBoxImage.Error);
-                            return null;
+                            if (asset.TryGetProperty("browser_download_url", out var urlProp) &&
+                                urlProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                            {
+                                var candidate = urlProp.GetString();
+                                if (!string.IsNullOrEmpty(candidate) &&
+                                    candidate.Contains("wgcf_", StringComparison.OrdinalIgnoreCase) &&
+                                    candidate.Contains("_windows_amd64", StringComparison.OrdinalIgnoreCase) &&
+                                    MainWindow.IsAllowedGitHubDownloadUrl(candidate))
+                                {
+                                    downloadUrl = candidate;
+                                    if (asset.TryGetProperty("digest", out var digestProp) &&
+                                        digestProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                                    {
+                                        expectedDigest = digestProp.GetString();
+                                    }
+                                    break;
+                                }
+                            }
                         }
                     }
+                }
 
-                    var downloadUrl = assetMatch.Groups[1].Value;
-                    
-                    // Download the file
-                    // Önce geçici dosyaya indir, çalıştığını doğrula, sonra değiştir. Eskiden doğrudan
-                    // wgcf.exe'nin üzerine yazılıyordu: yarım kalan indirme çalışan dosyayı bozuyordu.
-                    var tempPath = _wgcfPath + ".download";
-                    var response = await client.GetAsync(downloadUrl);
+                if (string.IsNullOrEmpty(downloadUrl))
+                {
+                    Debug.WriteLine("Windows AMD64 version not found in GitHub releases");
+                    if (File.Exists(_wgcfPath))
+                    {
+                        Debug.WriteLine("Using existing wgcf.exe as fallback");
+                        return _wgcfPath;
+                    }
+                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "wgcf_version_not_found"),
+                        LanguageManager.GetText("messages", "unexpected_error_title"), MessageBoxButton.OK, MessageBoxImage.Error);
+                    return null;
+                }
+
+                // Download the file
+                // Önce geçici dosyaya indir, çalıştığını ve bütünlüğünü doğrula, sonra değiştir.
+                var tempPath = _wgcfPath + ".download";
+                using (var response = await _sharedHttpClient.GetAsync(downloadUrl))
+                {
                     response.EnsureSuccessStatusCode();
                     using (var fileStream = File.Create(tempPath))
                     {
                         await response.Content.CopyToAsync(fileStream);
                     }
-
-                    if (await ExecuteCommandAsync(tempPath, "--help") == 0)
-                    {
-                        File.Copy(tempPath, _wgcfPath, true);
-                        File.SetLastWriteTime(_wgcfPath, DateTime.Now);
-                        Log($"wgcf güncellendi: {downloadUrl}");
-                    }
-                    else
-                    {
-                        Log($"İndirilen wgcf çalışmadı, mevcut dosya korunuyor: {downloadUrl}");
-                    }
-                    try { File.Delete(tempPath); } catch { }
                 }
+
+                if (!MainWindow.IsValidPeExecutable(tempPath) || !MainWindow.VerifySha256Digest(tempPath, expectedDigest))
+                {
+                    Debug.WriteLine("İndirilen wgcf.exe PE veya SHA-256 doğrulamasından geçemedi.");
+                    try { File.Delete(tempPath); } catch (Exception ex) { Debug.WriteLine(ex.Message); }
+                    return File.Exists(_wgcfPath) ? _wgcfPath : null;
+                }
+
+                if (await ExecuteCommandAsync(tempPath, "--help") == 0)
+                {
+                    File.Copy(tempPath, _wgcfPath, true);
+                    File.SetLastWriteTime(_wgcfPath, DateTime.Now);
+                    Log($"wgcf güncellendi: {downloadUrl}");
+                }
+                else
+                {
+                    Log($"İndirilen wgcf çalışmadı, mevcut dosya korunuyor: {downloadUrl}");
+                }
+                try { File.Delete(tempPath); } catch (Exception ex) { Debug.WriteLine(ex.Message); }
 
                 return _wgcfPath;
             }

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -133,10 +133,8 @@ namespace SplitWireTurkey
             {
                 WriteUpdateLog("GitHub'dan en son sürüm bilgisi alınıyor...");
                 
-                using var httpClient = new HttpClient();
-                httpClient.DefaultRequestHeaders.Add("User-Agent", "SplitWire-Turkey");
-                
-                var response = await httpClient.GetStringAsync("https://api.github.com/repos/cagritaskn/SplitWire-Turkey/releases/latest");
+                using var cts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(15));
+                var response = await SharedHttpClient.GetStringAsync("https://api.github.com/repos/cagritaskn/SplitWire-Turkey/releases/latest", cts.Token);
                 WriteUpdateLog($"GitHub API Response alındı: {response.Length} karakter");
                 
                 var releaseInfo = JsonSerializer.Deserialize<GitHubRelease>(response);
@@ -250,7 +248,7 @@ namespace SplitWireTurkey
             }
         }
 
-        private static string? ReadSkippedUpdateVersion()
+        private static string ReadSkippedUpdateVersion()
         {
             try
             {
@@ -267,7 +265,7 @@ namespace SplitWireTurkey
                 using var key = Registry.CurrentUser.CreateSubKey(@"Software\SplitWire-Turkey");
                 key.SetValue("SkippedUpdateVersion", version);
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         /// <summary>
@@ -435,7 +433,7 @@ namespace SplitWireTurkey
             LoadZapretPresets();
             LoadZapret2Presets();
             LoadGoodbyeDPIPresets();
-            CheckAllServices(); // Yeni eklenen servis kontrolü
+            _ = CheckAllServices(); // Yeni eklenen servis kontrolü
             CheckDiscordStatus(); // Discord durumunu kontrol et
             
             // Registry'den tema ayarını yükle ve uygula
@@ -716,10 +714,10 @@ namespace SplitWireTurkey
                             p.Kill(true);
                             p.WaitForExit(1000);
                         }
-                        catch { }
+                        catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                     }
                 }
-                catch { }
+                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
                 try
                 {
@@ -732,7 +730,7 @@ namespace SplitWireTurkey
                     });
                     proc?.WaitForExit(1000);
                 }
-                catch { }
+                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
         }
 
@@ -1289,7 +1287,7 @@ namespace SplitWireTurkey
         private DateTime _lastServiceCheck = DateTime.MinValue;
         private readonly TimeSpan _cacheTimeout = TimeSpan.FromSeconds(2); // 2 saniye cache
 
-        private async void CheckAllServices()
+        private async Task CheckAllServices()
         {
             // Cache süresi dolmamışsa cache'den oku
             if (DateTime.Now - _lastServiceCheck < _cacheTimeout && _serviceStatusCache.Count > 0)
@@ -2135,7 +2133,7 @@ namespace SplitWireTurkey
                     txtZapretAutoHostlist.Text = LanguageManager.GetText("ui_texts", "zapret_auto_hostlist");
                     tooltipZapretAutoHostlist.Content = LanguageManager.GetText("ui_texts", "tooltip_zapret_auto_hostlist");
                 }
-                catch { }
+                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
                 WriteUpdateLog($"UI güncel dil ile güncellendi: {_currentLanguage}");
             }
@@ -3560,7 +3558,7 @@ namespace SplitWireTurkey
                 File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] WireSock kısayolu temizleme tamamlandı.\n");
                 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
             }
             catch (Exception ex)
             {
@@ -3569,7 +3567,7 @@ namespace SplitWireTurkey
                 ShowLoading(false);
 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
             }
             finally
             {
@@ -3618,7 +3616,7 @@ namespace SplitWireTurkey
                 // [KALDIRILDI - AV false-positive] shutdown-block kodu
 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -4039,6 +4037,25 @@ namespace SplitWireTurkey
             
             contentStack.Children.Add(openLogsFolderText);
 
+            // Klavye (Tab/Enter/Space) ve ekran okuyucu erisilebilirligi (WCAG 2.1.1 / 4.1.2)
+            foreach (var linkCtrl in new System.Windows.Controls.TextBlock[] { videoGuideLink, githubLink, techolayLink, youtubeLink, issuesLink, openLogsFolderText })
+            {
+                linkCtrl.Focusable = true;
+                System.Windows.Automation.AutomationProperties.SetName(linkCtrl, linkCtrl.Text);
+                linkCtrl.KeyDown += (s, ke) =>
+                {
+                    if (ke.Key == System.Windows.Input.Key.Enter || ke.Key == System.Windows.Input.Key.Space)
+                    {
+                        ke.Handled = true;
+                        linkCtrl.RaiseEvent(new System.Windows.Input.MouseButtonEventArgs(
+                            System.Windows.Input.Mouse.PrimaryDevice, 0, System.Windows.Input.MouseButton.Left)
+                        {
+                            RoutedEvent = System.Windows.UIElement.MouseLeftButtonDownEvent
+                        });
+                    }
+                };
+            }
+
             scrollViewer.Content = contentStack;
             Grid.SetRow(scrollViewer, 1);
             mainGrid.Children.Add(scrollViewer);
@@ -4168,7 +4185,7 @@ namespace SplitWireTurkey
             {
                 ShowLoading(false);
                 // [KALDIRILDI - AV false-positive] shutdown-block kodu
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -4203,7 +4220,7 @@ namespace SplitWireTurkey
                 }
                 else
                 {
-                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "wiresock_remove_failed"), 
+                    System.Windows.MessageBox.Show(LanguageManager.GetText("messages", "wiresock_remove_failed").Replace("{0}", "1"), 
                         LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Error);
                 }
             }
@@ -4239,7 +4256,7 @@ namespace SplitWireTurkey
             finally
             {
                 ShowLoading(false);
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -4588,7 +4605,7 @@ namespace SplitWireTurkey
                         ShowRestartMessage();
                         
                         // Ana kurulum başarılı sonrası tüm hizmet durumlarını güncelle
-                        CheckAllServices();
+                        _ = CheckAllServices();
                         
                         File.AppendAllText(standardLogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] 3.10. Sistem yeniden başlatma mesajı gösterildi.\n");
                     }
@@ -4692,7 +4709,7 @@ namespace SplitWireTurkey
                         ShowRestartMessage();
                         
                         // Ana kurulum başarılı sonrası tüm hizmet durumlarını güncelle
-                        CheckAllServices();
+                        _ = CheckAllServices();
                     }
                     else
                     {
@@ -4860,7 +4877,7 @@ namespace SplitWireTurkey
                         ShowRestartMessage();
                         
                         // Ana kurulum başarılı sonrası tüm hizmet durumlarını güncelle
-                        CheckAllServices();
+                        _ = CheckAllServices();
                     }
                     else
                     {
@@ -5511,7 +5528,7 @@ try {{
             else if (TabControl.SelectedItem == tabZapret) // Zapret sekmesi
             {
                 // Zapret sekmesi açıldığında dosyaları kontrol et ve gerekirse kopyala
-                CheckAndCopyZapretFilesIfNeeded();
+                _ = CheckAndCopyZapretFilesIfNeeded();
                 
                 // Zapret sekmesi için pencere boyutunu ayarla
                 // Önceki animasyonları durdur ve doğrudan boyut ayarla
@@ -5528,7 +5545,7 @@ try {{
             else if (TabControl.SelectedItem == tabZapret2) // Zapret2 sekmesi
             {
                 // Zapret2 sekmesi açıldığında dosyaları kontrol et ve gerekirse kopyala
-                CheckAndCopyZapret2FilesIfNeeded();
+                _ = CheckAndCopyZapret2FilesIfNeeded();
 
                 // Zapret2 sekmesi için pencere boyutunu ayarla
                 // Önceki animasyonları durdur ve doğrudan boyut ayarla
@@ -5545,7 +5562,7 @@ try {{
             else if (TabControl.SelectedItem == tabGoodbyeDPI) // GoodbyeDPI sekmesi
             {
                 // GoodbyeDPI sekmesi açıldığında dosyaları kontrol et ve gerekirse kopyala
-                CheckAndCopyGoodbyeDPIFilesIfNeeded();
+                _ = CheckAndCopyGoodbyeDPIFilesIfNeeded();
                 
                 // GoodbyeDPI sekmesi için pencere boyutunu ayarla
                 // Önceki animasyonları durdur ve doğrudan boyut ayarla
@@ -5586,7 +5603,7 @@ try {{
                 this.BeginAnimation(HeightProperty, null);
                 AnimateWindowHeight(_tunHeight, TimeSpan.FromMilliseconds(400));
                 this.Width = MainWindowWidth;
-                UpdateTunStatus();
+                _ = UpdateTunStatusAsync();
             }
             else // Ana Sayfa sekmesi
             {
@@ -5606,7 +5623,7 @@ try {{
 
 
 
-        private async void CheckAndCopyGoodbyeDPIFilesIfNeeded()
+        private async Task CheckAndCopyGoodbyeDPIFilesIfNeeded()
         {
             try
             {
@@ -5652,7 +5669,7 @@ try {{
             }
         }
 
-        private void BtnByeDPISetup_Click(object sender, RoutedEventArgs e)
+        private async void BtnByeDPISetup_Click(object sender, RoutedEventArgs e)
         {
             var result = System.Windows.MessageBox.Show(
                 LanguageManager.GetText("messages", "confirm_byedpi_split"), 
@@ -5660,11 +5677,11 @@ try {{
             
             if (result == MessageBoxResult.Yes)
             {
-                PerformByeDPISetup();
+                await PerformByeDPISetup();
             }
         }
 
-        private void BtnByeDPIDLLSetup_Click(object sender, RoutedEventArgs e)
+        private async void BtnByeDPIDLLSetup_Click(object sender, RoutedEventArgs e)
         {
             var result = System.Windows.MessageBox.Show(
                 LanguageManager.GetText("messages", "confirm_byedpi_dll"), 
@@ -5672,11 +5689,11 @@ try {{
             
             if (result == MessageBoxResult.Yes)
             {
-                PerformByeDPIDLLSetup();
+                await PerformByeDPIDLLSetup();
             }
         }
 
-        private async void PerformByeDPISetup()
+        private async Task PerformByeDPISetup()
         {
             ShowLoading(true);
             
@@ -5818,7 +5835,7 @@ try {{
                 ShowLoading(false);
                 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
                 
                 // UI'ı güncelle (restart yapılsa da yapılmasa da)
                 UpdateByeDPIUIState();
@@ -5956,14 +5973,14 @@ try {{
             {
                 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
                 
                 // UI'ı güncelle
                 UpdateByeDPIUIState();
             }
         }
 
-        private async void PerformByeDPIDLLSetup()
+        private async Task PerformByeDPIDLLSetup()
         {
             ShowLoading(true);
             
@@ -6080,7 +6097,7 @@ try {{
                 ShowLoading(false);
                 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
                 
                 // UI'ı güncelle (restart yapılsa da yapılmasa da)
                 UpdateByeDPIUIState();
@@ -6594,7 +6611,7 @@ try {{
             }
         }
 
-        private async void CheckAndCopyZapretFilesIfNeeded()
+        private async Task CheckAndCopyZapretFilesIfNeeded()
         {
             try
             {
@@ -7330,7 +7347,7 @@ foreach ($adapter in $adapters) {
         Set-DnsClientServerAddress -InterfaceIndex $adapter.InterfaceIndex -ServerAddresses '127.0.0.1', '::1' -ErrorAction SilentlyContinue
         netsh interface ip set dns ""$($adapter.Name)"" static 127.0.0.1 | Out-Null
         netsh interface ipv6 set dns ""$($adapter.Name)"" static ::1 | Out-Null
-    } catch {}
+    } catch { }
 
     # DnsCrypt-Proxy ile çakışmaması için eski DoH ayarlarını temizle
     try {
@@ -7338,7 +7355,7 @@ foreach ($adapter in $adapters) {
         if (Test-Path $dohPath) {
             Remove-Item -Path $dohPath -Recurse -Force -ErrorAction SilentlyContinue
         }
-    } catch {}
+    } catch { }
 }
 Clear-DnsClientCache -ErrorAction SilentlyContinue
 ipconfig /flushdns
@@ -7463,7 +7480,7 @@ Write-Host ""DNS settings reset completed""
                             }
                             ExecuteCommand("ipconfig", "/flushdns");
                         }
-                        catch { }
+                        catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                         
                         if (result == 0)
                         {
@@ -7838,7 +7855,7 @@ $dohResults | ConvertTo-Json
                                 var versionDllPath = Path.Combine(appDir, "version.dll");
                                 var droverIniPath = Path.Combine(appDir, "drover.ini");
                                 // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                                try { var droverDllPath = Path.Combine(appDir, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
+                                try { var droverDllPath = Path.Combine(appDir, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
                                 bool folderCleaned = true;
 
@@ -8251,7 +8268,7 @@ $dohResults | ConvertTo-Json
                         var versionDllPath = Path.Combine(appFolder, "version.dll");
                         var droverIniPath = Path.Combine(appFolder, "drover.ini");
                         // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
+                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
                         if (File.Exists(versionDllPath))
                         {
@@ -9416,7 +9433,7 @@ Get-DnsClientDohServerAddress
                             var versionDllPath = Path.Combine(appFolder, "version.dll");
                             var droverIniPath = Path.Combine(appFolder, "drover.ini");
                             // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                            try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
+                            try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
                             if (File.Exists(versionDllPath))
                             {
@@ -11131,7 +11148,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 ShowLoading(false);
                 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -11408,7 +11425,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             {
                 // Loading ekranını gizle
                 ShowLoading(false);
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -11830,7 +11847,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                         var versionDllPath = Path.Combine(appFolder, "version.dll");
                         var droverIniPath = Path.Combine(appFolder, "drover.ini");
                         // drover.dll (orijinal Drover, version.dll shim tarafından yüklenir) sil
-                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch { }
+                        try { var droverDllPath = Path.Combine(appFolder, "drover.dll"); if (File.Exists(droverDllPath)) File.Delete(droverDllPath); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
                         if (File.Exists(versionDllPath))
                         {
@@ -12182,7 +12199,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             }
         }
 
-        private async void CheckAndCopyZapret2FilesIfNeeded()
+        private async Task CheckAndCopyZapret2FilesIfNeeded()
         {
             try
             {
@@ -12290,18 +12307,6 @@ echo Hizmet kurulum işlemi tamamlandı.
             ("Vodafone Mobil", "--payload=tls_client_hello --lua-desync=multidisorder:pos=2:seqovl=1"),
         };
 
-        // QUINRY/Zapret4Discord profiles.json'daki (2026-11-08.3) Türkiye stratejileri; ilki
-        // (multidisorder:pos=2:seqovl=1) ISS ayarlarında zaten var, kalan beşi burada. ISS
-        // ayarlarının aksine en başa taşınmaz: eksikse listenin EN SONUNA eklenir.
-        private static readonly (string Name, string Args)[] _zapret2ExtraPresets = new[]
-        {
-            ("Sahte MD5 + Bolme", "--payload=tls_client_hello --lua-desync=fake:blob=0x00000000:tcp_md5:repeats=1 --lua-desync=fake:blob=fake_default_tls:tcp_md5:tls_mod=rnd,dupsid:repeats=1 --lua-desync=multisplit:pos=2"),
-            ("TLS Ortusme", "--payload=tls_client_hello --lua-desync=multisplit:pos=2,sniext+1:seqovl=679:seqovl_pattern=fake_default_tls:tcp_ts_up"),
-            ("Sahte TLS Ters Sira", "--payload=tls_client_hello --lua-desync=fake:blob=fake_default_tls:tcp_md5:tcp_seq=-10000:repeats=6 --lua-desync=multidisorder:pos=1,midsld"),
-            ("Sahte TLS Bolme", "--payload=tls_client_hello --lua-desync=fake:blob=fake_default_tls:tcp_md5:repeats=6 --lua-desync=multisplit:pos=1,midsld"),
-            ("MD5 Sahte Bolme", "--payload=tls_client_hello --lua-desync=fakedsplit:pos=1,midsld:tcp_md5"),
-        };
-
         private void EnsureZapret2IspPresets(string presetsPath)
         {
             try
@@ -12331,17 +12336,6 @@ echo Hizmet kurulum işlemi tamamlandı.
                     newLines.Add($"{p.Name}:{p.Args}");
                 }
                 newLines.AddRange(otherLines);
-
-                var presentNames = new HashSet<string>(
-                    newLines.Where(l => l.Contains(":")).Select(l => l.Split(new[] { ':' }, 2)[0].Trim()),
-                    StringComparer.OrdinalIgnoreCase);
-                foreach (var p in _zapret2ExtraPresets)
-                {
-                    if (!presentNames.Contains(p.Name))
-                    {
-                        newLines.Add($"{p.Name}:{p.Args}");
-                    }
-                }
 
                 if (!newLines.SequenceEqual(lines))
                 {
@@ -13194,7 +13188,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                                         break;
                                     }
                                 }
-                                catch { }
+                                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                             }
                             if (realBashProcess == null)
                             {
@@ -13468,11 +13462,11 @@ echo Hizmet kurulum işlemi tamamlandı.
         {
             if (!string.IsNullOrEmpty(killallExePath) && File.Exists(killallExePath))
             {
-                try { ExecuteCommand(killallExePath, "-q -s TERM winws2"); } catch { }
-                try { ExecuteCommand(killallExePath, "-q -s TERM bash"); } catch { }
+                try { ExecuteCommand(killallExePath, "-q -s TERM winws2"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+                try { ExecuteCommand(killallExePath, "-q -s TERM bash"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 Thread.Sleep(1500);
             }
-            try { ExecuteCommand("taskkill", $"/T /PID {pid}"); } catch { }
+            try { ExecuteCommand("taskkill", $"/T /PID {pid}"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             Thread.Sleep(1500);
             try
             {
@@ -13480,7 +13474,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 if (proc != null && !proc.HasExited)
                 {
                     AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {logPrefix}: nazik durdurma yetersiz kaldı, zorla sonlandırılıyor. PID: {pid}\n");
-                    try { ExecuteCommand("taskkill", $"/F /T /PID {pid}"); } catch { }
+                    try { ExecuteCommand("taskkill", $"/F /T /PID {pid}"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
                 else
                 {
@@ -13492,7 +13486,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 // Process zaten kapanmış (GetProcessById exception fırlatır) -- sorun değil.
                 AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {logPrefix}: process nazikçe kapandı. PID: {pid}\n");
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         // Erken durdurma tetiklendiğinde (veya 20 dakikalık genel zaman aşımında) ana process
@@ -13507,8 +13501,8 @@ echo Hizmet kurulum işlemi tamamlandı.
             {
                 if (!string.IsNullOrEmpty(killallExePath) && File.Exists(killallExePath))
                 {
-                    try { ExecuteCommand(killallExePath, "-q -s TERM winws2"); } catch { }
-                    try { ExecuteCommand(killallExePath, "-q -s TERM bash"); } catch { }
+                    try { ExecuteCommand(killallExePath, "-q -s TERM winws2"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+                    try { ExecuteCommand(killallExePath, "-q -s TERM bash"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
 
                 var candidates = new List<Process>();
@@ -13520,11 +13514,11 @@ echo Hizmet kurulum işlemi tamamlandı.
                         {
                             if (proc.StartTime > afterTime)
                             {
-                                try { ExecuteCommand("taskkill", $"/PID {proc.Id}"); } catch { }
+                                try { ExecuteCommand("taskkill", $"/PID {proc.Id}"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                                 candidates.Add(proc);
                             }
                         }
-                        catch { }
+                        catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                     }
                 }
 
@@ -13547,10 +13541,10 @@ echo Hizmet kurulum işlemi tamamlandı.
                             AppendLogSafe(zapret2LogPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Erken durdurma: {proc.ProcessName} process nazikçe kapandı. PID: {proc.Id}\n");
                         }
                     }
-                    catch { }
+                    catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         // GENEL/SAĞLAM KİLİT-ÖNLEME ÖNLEMİ (birikimli hata geçmişi: cygwin1.dll -> WinDivert64.sys
@@ -13573,7 +13567,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 {
                     foreach (var name in new[] { "winws2", "winws", "bash" })
                     {
-                        try { ExecuteCommand(killallExePath, $"-q -s TERM {name}"); } catch { }
+                        try { ExecuteCommand(killallExePath, $"-q -s TERM {name}"); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                     }
                 }
 
@@ -13587,7 +13581,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                             ExecuteCommand("taskkill", $"/PID {proc.Id}");
                             candidates.Add(proc);
                         }
-                        catch { }
+                        catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                     }
                 }
 
@@ -13610,7 +13604,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                             AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Kalıntı temizliği: {proc.ProcessName} process nazikçe kapandı. PID: {proc.Id}\n");
                         }
                     }
-                    catch { }
+                    catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
             }
             catch (Exception ex)
@@ -14231,7 +14225,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 ShowLoading(false);
                 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -14466,7 +14460,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             {
                 // Loading ekranını gizle
                 ShowLoading(false);
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -15120,7 +15114,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 ShowLoading(false);
                 
                 // Hizmet durumlarını güncelle
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -15189,7 +15183,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             {
                 // Loading ekranını gizle
                 ShowLoading(false);
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -15212,7 +15206,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             finally
             {
                 ShowLoading(false);
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -15708,8 +15702,27 @@ echo Hizmet kurulum işlemi tamamlandı.
         /// kapanir. Yollar da \"...\" ile tirnaklanir; aksi halde kullanici adinda bosluk olan
         /// (orn. C:\Users\Ad Soyad) sistemlerde winws dosya yolunu bolup 1067 ile kapaniyordu.
         /// </summary>
+        internal static string SanitizeBatchParameters(string parameters)
+        {
+            if (string.IsNullOrEmpty(parameters)) return string.Empty;
+            // Batch komut enjeksiyonunu onlemek icin cmd.exe metakarakterlerini ve satir sonlarini temizle.
+            const string dp0Placeholder = "\u0001DP0\u0002";
+            var s = parameters.Replace("%~dp0", dp0Placeholder, StringComparison.OrdinalIgnoreCase);
+            var sb = new System.Text.StringBuilder(s.Length);
+            foreach (var ch in s)
+            {
+                if (ch == '\r' || ch == '\n' || ch == '\0' ||
+                    ch == '&' || ch == '|' || ch == '<' || ch == '>' || ch == '^' || ch == '%')
+                {
+                    continue;
+                }
+                sb.Append(ch);
+            }
+            return sb.ToString().Replace(dp0Placeholder, "%~dp0").Trim();
+        }
+
         internal static string EscapeForScBinPath(string parameters)
-            => (parameters ?? string.Empty).Replace("\\\"", "\"").Replace("\"", "\\\"");
+            => SanitizeBatchParameters(parameters).Replace("\\\"", "\"").Replace("\"", "\\\"");
 
         private static string PrepareUtf8Batch(string content)
         {
@@ -15756,7 +15769,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                 // The parameters end up INSIDE sc.exe's quoted binPath= "...": any quote in them
                 // (e.g. --blacklist "C:\Users\Ad Soyad\...") must be escaped as \" or the binPath
                 // string is closed early and sc create fails when the path contains a space (#217).
-                var serviceParameters = (parameters ?? string.Empty).Replace("\\\"", "\"").Replace("\"", "\\\"");
+                var serviceParameters = EscapeForScBinPath(parameters);
                 var modifiedContent = PrepareUtf8Batch(templateContent.Replace("*parameters*", serviceParameters));
 
                 if (logPath != null)
@@ -15863,7 +15876,8 @@ echo Hizmet kurulum işlemi tamamlandı.
 
                 // Template dosyasını oku ve parametreleri değiştir
                 var templateContent = await File.ReadAllTextAsync(batchTemplatePath);
-                var modifiedContent = PrepareUtf8Batch(templateContent.Replace("*parameters*", parameters));
+                var safeParameters = SanitizeBatchParameters(parameters);
+                var modifiedContent = PrepareUtf8Batch(templateContent.Replace("*parameters*", safeParameters));
 
                 // Geçici dosya oluştur
                 var tempBatchPath = Path.Combine(localGoodbyeDPIPath, "temp_batch.cmd");
@@ -17164,7 +17178,7 @@ echo Hizmet kurulum işlemi tamamlandı.
                         //File.AppendAllText(logPath, "4.5. %localappdata%/SplitWire-Turkey klasörü bulunamadı.\n");
                     }
                     // Hizmet dosyaları (%ProgramData%\SplitWire-Turkey)
-                    try { if (Directory.Exists(ServiceDataRoot)) Directory.Delete(ServiceDataRoot, true); } catch { }
+                    try { if (Directory.Exists(ServiceDataRoot)) Directory.Delete(ServiceDataRoot, true); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
                 catch (Exception)
                 {
@@ -17495,28 +17509,49 @@ echo Hizmet kurulum işlemi tamamlandı.
                 ShowLoading(true);
 
                 // 1. GitHub'dan en son SplitCord-Turkey Setup dosyasının adresini al
-                string downloadUrl;
+                string downloadUrl = null;
+                string expectedDigest = null;
                 try
                 {
-                    using (var httpClient = CreateHttpClientWithAdvancedSettings())
+                    using var apiCts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(30));
+                    var releasesJson = await SharedHttpClient.GetStringAsync("https://api.github.com/repos/cagritaskn/SplitCord-Turkey/releases/latest", apiCts.Token);
+
+                    using (var doc = System.Text.Json.JsonDocument.Parse(releasesJson))
                     {
-                        httpClient.DefaultRequestHeaders.Add("User-Agent", "SplitWire-Turkey");
-                        var releasesJson = await httpClient.GetStringAsync("https://api.github.com/repos/cagritaskn/SplitCord-Turkey/releases/latest");
-
-                        var assetMatch = System.Text.RegularExpressions.Regex.Match(releasesJson,
-                            @"""browser_download_url"":\s*""([^""]*Setup[^""]*\.exe)""",
-                            System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-
-                        if (!assetMatch.Success)
+                        if (doc.RootElement.TryGetProperty("assets", out var assets) &&
+                            assets.ValueKind == System.Text.Json.JsonValueKind.Array)
                         {
-                            System.Windows.MessageBox.Show(
-                                LanguageManager.GetText("messages", "splitcord_release_not_found"),
-                                LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Error);
-                            ShowLoading(false);
-                            return;
+                            foreach (var asset in assets.EnumerateArray())
+                            {
+                                if (asset.TryGetProperty("browser_download_url", out var urlProp) &&
+                                    urlProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                                {
+                                    var candidate = urlProp.GetString();
+                                    if (!string.IsNullOrEmpty(candidate) &&
+                                        candidate.Contains("Setup", StringComparison.OrdinalIgnoreCase) &&
+                                        candidate.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) &&
+                                        IsAllowedGitHubDownloadUrl(candidate))
+                                    {
+                                        downloadUrl = candidate;
+                                        if (asset.TryGetProperty("digest", out var digestProp) &&
+                                            digestProp.ValueKind == System.Text.Json.JsonValueKind.String)
+                                        {
+                                            expectedDigest = digestProp.GetString();
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
                         }
+                    }
 
-                        downloadUrl = assetMatch.Groups[1].Value;
+                    if (string.IsNullOrEmpty(downloadUrl))
+                    {
+                        System.Windows.MessageBox.Show(
+                            LanguageManager.GetText("messages", "splitcord_release_not_found"),
+                            LanguageManager.GetText("messages", "error"), MessageBoxButton.OK, MessageBoxImage.Error);
+                        ShowLoading(false);
+                        return;
                     }
                 }
                 catch (Exception ex)
@@ -17528,21 +17563,23 @@ echo Hizmet kurulum işlemi tamamlandı.
                     return;
                 }
 
-                // 2. Setup dosyasını indir
-                var setupPath = Path.Combine(Path.GetTempPath(), "SplitCord-Turkey-Setup.exe");
+                // 2. Setup dosyasını yalnızca yönetici/SYSTEM yazabilen korumalı klasöre indir
+                var setupPath = Path.Combine(GetServiceDataDir("Temp"), "SplitCord-Turkey-Setup.exe");
                 try
                 {
-                    using (var httpClient = CreateHttpClientWithAdvancedSettings())
+                    using var dlCts = new System.Threading.CancellationTokenSource(TimeSpan.FromMinutes(10));
+                    using var response = await SharedHttpClient.GetAsync(downloadUrl, dlCts.Token);
+                    response.EnsureSuccessStatusCode();
+
+                    using (var fileStream = File.Create(setupPath))
                     {
-                        httpClient.Timeout = TimeSpan.FromMinutes(10); // İndirme için 10 dakikalık timeout
+                        await response.Content.CopyToAsync(fileStream, dlCts.Token);
+                    }
 
-                        var response = await httpClient.GetAsync(downloadUrl);
-                        response.EnsureSuccessStatusCode();
-
-                        using (var fileStream = File.Create(setupPath))
-                        {
-                            await response.Content.CopyToAsync(fileStream);
-                        }
+                    if (!IsValidPeExecutable(setupPath) || !VerifySha256Digest(setupPath, expectedDigest))
+                    {
+                        try { File.Delete(setupPath); } catch (Exception delEx) { Debug.WriteLine(delEx.Message); }
+                        throw new InvalidOperationException("İndirilen kurulum dosyası bütünlük/PE doğrulamasından geçemedi.");
                     }
                 }
                 catch (Exception ex)
@@ -17634,7 +17671,7 @@ echo Hizmet kurulum işlemi tamamlandı.
             finally
             {
                 ShowLoading(false);
-                CheckAllServices();
+                _ = CheckAllServices();
             }
         }
 
@@ -18996,8 +19033,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                     File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord klasörü bulunamadı (AppData), silme işlemi atlandı.\n");
                 }
                 
-                var resPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res");
-                var discordSetupPath = Path.Combine(resPath, "DiscordSetup.exe");
+                var secureTempPath = GetServiceDataDir("Temp");
+                var discordSetupPath = Path.Combine(secureTempPath, "DiscordSetup.exe");
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Kurulum dosyası yolu: {discordSetupPath}\n");
 
                 // DiscordSetup.exe'yi 3 kez deneyerek indir
@@ -19010,6 +19047,13 @@ echo Hizmet kurulum işlemi tamamlandı.
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord kurulum dosyası kaydediliyor...\n");
                 await File.WriteAllBytesAsync(discordSetupPath, setupBytes);
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord kurulum dosyası kaydedildi.\n");
+
+                if (!VerifyAuthenticodeSignature(discordSetupPath, "Discord"))
+                {
+                    File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] HATA: DiscordSetup.exe dijital imza doğrulamasından geçemedi!\n");
+                    try { File.Delete(discordSetupPath); } catch (Exception delEx) { Debug.WriteLine(delEx.Message); }
+                    throw new InvalidOperationException("DiscordSetup.exe dijital imza doğrulamasından geçemedi.");
+                }
 
                 // DiscordSetup.exe'yi çalıştır
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord kurulum başlatılıyor...\n");
@@ -19142,8 +19186,8 @@ echo Hizmet kurulum işlemi tamamlandı.
                 // Bu işlem BtnDiscordPTBInstall_Click'te zaten yapılıyor
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord klasörleri silme işlemi atlandı (zaten BtnDiscordPTBInstall_Click'te yapıldı).\n");
                 
-                var resPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res");
-                var discordPTBSetupPath = Path.Combine(resPath, "DiscordPTBSetup.exe");
+                var secureTempPath = GetServiceDataDir("Temp");
+                var discordPTBSetupPath = Path.Combine(secureTempPath, "DiscordPTBSetup.exe");
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Kurulum dosyası yolu: {discordPTBSetupPath}\n");
 
                 // DiscordPTBSetup.exe'yi 3 kez deneyerek indir
@@ -19156,6 +19200,13 @@ echo Hizmet kurulum işlemi tamamlandı.
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord PTB kurulum dosyası kaydediliyor...\n");
                 await File.WriteAllBytesAsync(discordPTBSetupPath, setupBytes);
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord PTB kurulum dosyası kaydedildi.\n");
+
+                if (!VerifyAuthenticodeSignature(discordPTBSetupPath, "Discord"))
+                {
+                    File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] HATA: DiscordPTBSetup.exe dijital imza doğrulamasından geçemedi!\n");
+                    try { File.Delete(discordPTBSetupPath); } catch (Exception delEx) { Debug.WriteLine(delEx.Message); }
+                    throw new InvalidOperationException("DiscordPTBSetup.exe dijital imza doğrulamasından geçemedi.");
+                }
 
                 // DiscordPTBSetup.exe'yi çalıştır
                 File.AppendAllText(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] Discord PTB kurulum başlatılıyor...\n");
@@ -19289,22 +19340,17 @@ echo Hizmet kurulum işlemi tamamlandı.
                 {
                     Debug.WriteLine($"{fileName} indirme denemesi {attempt}/{maxRetries} başlatılıyor...");
                     
-                    using (var httpClient = CreateHttpClientWithAdvancedSettings())
+                    using var reqCts = new System.Threading.CancellationTokenSource(TimeSpan.FromSeconds(45));
+                    var setupBytes = await SharedHttpClient.GetByteArrayAsync(downloadUrl, reqCts.Token);
+                    
+                    if (setupBytes != null && setupBytes.Length > 0)
                     {
-                        // Timeout ayarla (45 saniye - SSL handshake için daha uzun)
-                        httpClient.Timeout = TimeSpan.FromSeconds(45);
-                        
-                        var setupBytes = await httpClient.GetByteArrayAsync(downloadUrl);
-                        
-                        if (setupBytes != null && setupBytes.Length > 0)
-                        {
-                            Debug.WriteLine($"{fileName} başarıyla indirildi. Boyut: {setupBytes.Length} byte");
-                            return setupBytes;
-                        }
-                        else
-                        {
-                            throw new Exception("İndirilen dosya boş veya geçersiz");
-                        }
+                        Debug.WriteLine($"{fileName} başarıyla indirildi. Boyut: {setupBytes.Length} byte");
+                        return setupBytes;
+                    }
+                    else
+                    {
+                        throw new Exception("İndirilen dosya boş veya geçersiz");
                     }
                 }
                 catch (Exception ex)
@@ -19334,56 +19380,6 @@ echo Hizmet kurulum işlemi tamamlandı.
                              $"• Windows Defender veya firewall ayarlarını kontrol edin";
             
             throw new Exception(errorMessage);
-        }
-
-        /// <summary>
-        /// Gelişmiş ayarlarla HttpClient oluşturur
-        /// </summary>
-        private System.Net.Http.HttpClient CreateHttpClientWithAdvancedSettings()
-        {
-            var handler = new System.Net.Http.HttpClientHandler();
-            
-            // SSL/TLS ayarları
-            handler.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13;
-            
-            // Sertifika doğrulama ayarları
-            handler.ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) =>
-            {
-                // Geliştirme ortamında sertifika hatalarını kabul et
-                if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.None)
-                    return true;
-                
-                // Sadece belirli hataları kabul et
-                if (sslPolicyErrors == System.Net.Security.SslPolicyErrors.RemoteCertificateNameMismatch ||
-                    sslPolicyErrors == System.Net.Security.SslPolicyErrors.RemoteCertificateChainErrors)
-                {
-                    Debug.WriteLine($"SSL sertifika uyarısı kabul edildi: {sslPolicyErrors}");
-                    return true;
-                }
-                
-                return false;
-            };
-            
-            // Proxy ayarları
-            handler.UseProxy = false; // Proxy kullanma
-            handler.Proxy = null;
-            
-            // Bağlantı ayarları
-            handler.MaxConnectionsPerServer = 1;
-            handler.MaxAutomaticRedirections = 3;
-            
-            // Keep-alive ayarları
-            handler.UseDefaultCredentials = false;
-            
-            var httpClient = new System.Net.Http.HttpClient(handler);
-            
-            // User-Agent ekle
-            httpClient.DefaultRequestHeaders.Add("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36");
-            
-            // Accept header ekle
-            httpClient.DefaultRequestHeaders.Add("Accept", "application/octet-stream, application/exe, */*");
-            
-            return httpClient;
         }
 
         #endregion

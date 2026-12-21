@@ -43,7 +43,7 @@ namespace SplitWireTurkey
         /// disks copied from another installation). The ProxiFyre folder itself is not checked: the
         /// setup tightens its permissions before installing the service.
         /// </summary>
-        internal static bool IsProxiFyreLocationAccepted(string proxifyreDirectory, out string? folder, out string? identity)
+        internal static bool IsProxiFyreLocationAccepted(string proxifyreDirectory, out string folder, out string identity)
         {
             folder = null;
             identity = null;
