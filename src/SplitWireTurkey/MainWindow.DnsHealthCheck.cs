@@ -103,7 +103,7 @@ namespace SplitWireTurkey
                 if (key?.GetValue(REG_DNS_WARN_SNOOZE) is string s && DateTime.TryParse(s, null, System.Globalization.DateTimeStyles.RoundtripKind, out var until))
                     return until > DateTime.UtcNow;
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             return false;
         }
 
@@ -114,7 +114,7 @@ namespace SplitWireTurkey
                 using var key = Registry.CurrentUser.CreateSubKey(REG_KEY_PATH);
                 key.SetValue(REG_DNS_WARN_SNOOZE, DateTime.UtcNow.Add(duration).ToString("o"), RegistryValueKind.String);
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         private static bool AnyBypassMethodInstalled()
@@ -125,7 +125,7 @@ namespace SplitWireTurkey
                 {
                     if (RunHidden("sc.exe", $"query \"{svc}\"", 10000).ExitCode == 0) return true;
                 }
-                catch { }
+                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
             return false;
         }
@@ -144,12 +144,14 @@ namespace SplitWireTurkey
             {
                 // Açılıştaki diğer kontroller (hizmet durumu, güncelleme) bitsin
                 await Task.Delay(TimeSpan.FromSeconds(8));
+                if (_autoSetupRunning || loadingOverlay.Visibility == Visibility.Visible) return;
                 if (IsDnsWarningSnoozed()) return;
 
                 var shouldCheck = await Task.Run(() => AnyBypassMethodInstalled() && !IsTunTaskInstalled());
-                if (!shouldCheck) return;
+                if (!shouldCheck || _autoSetupRunning || loadingOverlay.Visibility == Visibility.Visible) return;
 
                 var result = await CheckDiscordDnsPoisoningAsync();
+                if (_autoSetupRunning || loadingOverlay.Visibility == Visibility.Visible) return;
                 var logPath = GetStandardSetupLogPath();
                 if (result == null)
                 {
@@ -172,12 +174,13 @@ namespace SplitWireTurkey
                     return;
                 }
 
+                if (_autoSetupRunning || loadingOverlay.Visibility == Visibility.Visible) return;
                 ShowLoading(true);
                 bool ok;
                 try
                 {
                     ok = await SetModernDNSSettingsAsync();
-                    try { RunHidden("ipconfig.exe", "/flushdns", 15000); } catch { }
+                    try { await Task.Run(() => RunHidden("ipconfig.exe", "/flushdns", 15000)); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
                 finally
                 {

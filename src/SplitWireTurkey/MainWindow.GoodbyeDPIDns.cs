@@ -69,8 +69,11 @@ namespace SplitWireTurkey
                     RunHidden("sc.exe", "stop GoodbyeDPI", 15000);
                     for (var i = 0; i < 15 && !RunHidden("sc.exe", "query GoodbyeDPI", 15000).Output.Contains("STOPPED"); i++)
                         System.Threading.Thread.Sleep(1000);
-                    RunHidden("sc.exe", "start GoodbyeDPI", 15000);
-                    log?.Invoke("GoodbyeDPI hizmeti yeniden başlatıldı.");
+                    var startRes = RunHidden("sc.exe", "start GoodbyeDPI", 15000);
+                    if (startRes.ExitCode == 0)
+                        log?.Invoke("GoodbyeDPI hizmeti yeniden başlatıldı.");
+                    else
+                        log?.Invoke($"GoodbyeDPI hizmeti başlatılamadı (kod {startRes.ExitCode}): {startRes.Output}");
                 }
                 return true;
             }
@@ -85,7 +88,11 @@ namespace SplitWireTurkey
         {
             FixGoodbyeDPIPresetsDns(Path.Combine(goodbyeDpiDir, "presets.txt"));
             var logPath = Path.Combine(GetAppDataLogsDirectory(), "goodbyedpi_dns_fix.log");
-            _ = Task.Run(() => FixInstalledGoodbyeDPIServiceDns(m => AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {m}\n")));
+            _ = Task.Run(() =>
+            {
+                if (_autoSetupRunning) return;
+                FixInstalledGoodbyeDPIServiceDns(m => AppendLogSafe(logPath, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] {m}\n"));
+            });
         }
     }
 }

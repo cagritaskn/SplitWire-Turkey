@@ -101,7 +101,7 @@ namespace SplitWireTurkey
                     return new Rect(topLeft, bottomRight);
                 }
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             return SystemParameters.WorkArea;
         }
 
@@ -138,9 +138,12 @@ namespace SplitWireTurkey
             if (targetLeft + width > work.Right) targetLeft = work.Right - width;
             if (targetLeft < work.Left) targetLeft = work.Left;
 
+            var currentHeight = double.IsNaN(Height) ? ActualHeight : Height;
             BeginAnimation(HeightProperty, null);
             if (duration <= TimeSpan.Zero)
             {
+                BeginAnimation(TopProperty, null);
+                BeginAnimation(LeftProperty, null);
                 Height = targetHeight;
                 Top = targetTop;
                 Left = targetLeft;
@@ -148,7 +151,9 @@ namespace SplitWireTurkey
             }
 
             var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
-            BeginAnimation(HeightProperty, new DoubleAnimation { From = Height, To = targetHeight, Duration = duration, EasingFunction = ease });
+            var heightAnim = new DoubleAnimation { From = currentHeight, To = targetHeight, Duration = duration, EasingFunction = ease, FillBehavior = FillBehavior.Stop };
+            BeginAnimation(HeightProperty, heightAnim);
+            Height = targetHeight;
             AnimateWindowPosition(TopProperty, currentTop, targetTop, duration, ease);
             AnimateWindowPosition(LeftProperty, Left, targetLeft, duration, ease);
         }
@@ -156,11 +161,11 @@ namespace SplitWireTurkey
         private void AnimateWindowPosition(DependencyProperty property, double from, double to, TimeSpan duration, IEasingFunction ease)
         {
             if (Math.Abs(from - to) < 0.5) return;
-            // FillBehavior.Stop + son değeri elle yazmak: tutulan (HoldEnd) bir Top/Left animasyonu
-            // kullanıcının pencereyi sonradan sürüklemesini bozar.
+            // FillBehavior.Stop + son değeri hemen yerel özelliğe yazmak: 1 karelik sıçramayı önler
+            // ve kullanıcının pencereyi sonradan sürüklemesini bozmaz.
             var animation = new DoubleAnimation { From = from, To = to, Duration = duration, EasingFunction = ease, FillBehavior = FillBehavior.Stop };
-            animation.Completed += (_, _) => SetValue(property, to);
             BeginAnimation(property, animation);
+            SetValue(property, to);
         }
     }
 

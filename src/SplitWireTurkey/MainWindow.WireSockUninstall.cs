@@ -91,15 +91,24 @@ namespace SplitWireTurkey
             {
                 var end = s.IndexOf('"', 1);
                 if (end < 0) return null;
-                return (s.Substring(1, end - 1), s.Substring(end + 1).Trim());
+                var file = s.Substring(1, end - 1).Trim();
+                if (file.Length == 0) return null;
+                return (file, s.Substring(end + 1).Trim());
             }
-            var exe = s.IndexOf(".exe", StringComparison.OrdinalIgnoreCase);
-            if (exe < 0)
+            var searchFrom = 0;
+            while (searchFrom < s.Length)
             {
-                var space = s.IndexOf(' ');
-                return space < 0 ? (s, "") : (s.Substring(0, space), s.Substring(space + 1).Trim());
+                var exe = s.IndexOf(".exe", searchFrom, StringComparison.OrdinalIgnoreCase);
+                if (exe < 0) break;
+                var afterExe = exe + 4;
+                if (afterExe == s.Length || char.IsWhiteSpace(s[afterExe]))
+                {
+                    return (s.Substring(0, afterExe), s.Substring(afterExe).Trim());
+                }
+                searchFrom = afterExe;
             }
-            return (s.Substring(0, exe + 4), s.Substring(exe + 4).Trim());
+            var space = s.IndexOf(' ');
+            return space < 0 ? (s, "") : (s.Substring(0, space), s.Substring(space + 1).Trim());
         }
 
         /// <summary>Kurulu tüm WireSock paketlerini kendi sessiz kaldırıcılarıyla kaldırır.</summary>
@@ -134,7 +143,7 @@ namespace SplitWireTurkey
                     if (!exited)
                     {
                         log($"{u.DisplayName}: kaldırıcı 5 dakikada bitmedi, sonlandırılıyor.");
-                        try { process.Kill(true); } catch { }
+                        try { process.Kill(true); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                         continue;
                     }
                     log($"{u.DisplayName}: kaldırma tamamlandı. Exit Code: {process.ExitCode}");

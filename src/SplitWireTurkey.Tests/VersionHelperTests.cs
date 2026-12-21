@@ -86,6 +86,7 @@ namespace SplitWire_Turkey.Tests
             // Assert
             var versionRegex = new Regex(@"^\d+\.\d+\.\d+(\.\d+)?");
             
+            versionRegex.IsMatch(expectedPattern).Should().BeTrue($"Sample pattern '{expectedPattern}' should match version regex");
             versionRegex.IsMatch(assemblyVersion).Should().BeTrue($"Assembly version '{assemblyVersion}' should match version pattern");
             versionRegex.IsMatch(fileVersion).Should().BeTrue($"File version '{fileVersion}' should match version pattern");
             versionRegex.IsMatch(productVersion).Should().BeTrue($"Product version '{productVersion}' should match version pattern");

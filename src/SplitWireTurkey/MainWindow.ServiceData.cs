@@ -200,12 +200,12 @@ namespace SplitWireTurkey
             }
             finally
             {
-                try { File.AppendAllLines(Path.Combine(GetAppDataLogsDirectory(), "service-data-migration.log"), log); } catch { }
+                try { File.AppendAllLines(Path.Combine(GetAppDataLogsDirectory(), "service-data-migration.log"), log); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
         }
 
         /// <summary>Program and arguments of every action of a scheduled task, or null.</summary>
-        internal static string? ReadTaskCommandLine(string taskName)
+        internal static string ReadTaskCommandLine(string taskName)
         {
             try
             {
@@ -217,7 +217,7 @@ namespace SplitWireTurkey
                 var sb = new System.Text.StringBuilder();
                 foreach (dynamic action in task.Definition.Actions)
                 {
-                    try { sb.Append((string)action.Path).Append(' ').Append((string)action.Arguments).Append('\n'); } catch { }
+                    try { sb.Append((string)action.Path).Append(' ').Append((string)action.Arguments).Append('\n'); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 }
                 return sb.ToString();
             }
@@ -246,7 +246,7 @@ namespace SplitWireTurkey
                         string.Equals(state, "RUNNING", StringComparison.OrdinalIgnoreCase) ||
                         string.Equals(state, "START_PENDING", StringComparison.OrdinalIgnoreCase)));
                 }
-                catch { }
+                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
             return result;
         }
@@ -300,15 +300,15 @@ namespace SplitWireTurkey
                 newValue.Replace("$", "$$"), System.Text.RegularExpressions.RegexOptions.IgnoreCase);
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern IntPtr OpenSCManager(string? machineName, string? databaseName, uint access);
+        private static extern IntPtr OpenSCManager(string machineName, string databaseName, uint access);
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern IntPtr OpenService(IntPtr scManager, string serviceName, uint access);
 
         [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         private static extern bool ChangeServiceConfig(IntPtr service, uint serviceType, uint startType, uint errorControl,
-            string binaryPathName, string? loadOrderGroup, IntPtr tagId, string? dependencies, string? serviceStartName,
-            string? password, string? displayName);
+            string binaryPathName, string loadOrderGroup, IntPtr tagId, string dependencies, string serviceStartName,
+            string password, string displayName);
 
         [DllImport("advapi32.dll", SetLastError = true)]
         private static extern bool CloseServiceHandle(IntPtr handle);

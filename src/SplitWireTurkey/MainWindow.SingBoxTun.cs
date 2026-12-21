@@ -236,12 +236,13 @@ namespace SplitWireTurkey
                 StandardErrorEncoding = ConsoleToolEncoding,
                 RedirectStandardError = true
             };
-            using var p = Process.Start(psi)!;
+            using var p = Process.Start(psi);
+            if (p == null) return (-1, "start_failed");
             var outTask = p.StandardOutput.ReadToEndAsync();
             var errTask = p.StandardError.ReadToEndAsync();
             if (!p.WaitForExit(timeoutMs))
             {
-                try { p.Kill(true); } catch { }
+                try { p.Kill(true); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 return (-1, "timeout");
             }
             return (p.ExitCode, (outTask.Result + "\n" + errTask.Result).Trim());
@@ -256,10 +257,13 @@ namespace SplitWireTurkey
             RunHidden("schtasks.exe", $"/End /TN \"{TunTaskName}\"");
             foreach (var p in Process.GetProcessesByName("sing-box"))
             {
-                try { p.Kill(true); p.WaitForExit(5000); } catch { }
+                using (p)
+                {
+                    try { p.Kill(true); p.WaitForExit(5000); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+                }
             }
             // Roblox adları için önbellekte kalan sahte (fakeip) adresler TUN kapandıktan sonra kullanılmasın.
-            try { RunHidden("ipconfig.exe", "/flushdns", 10000); } catch { }
+            try { RunHidden("ipconfig.exe", "/flushdns", 10000); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         /// <summary>TLS el sıkışması tamamlanabiliyorsa true (DPI SNI'ye göre kesiyorsa false).</summary>
@@ -317,19 +321,49 @@ namespace SplitWireTurkey
             }
         }
 
+        private async Task UpdateTunStatusAsync()
+        {
+            try
+            {
+                var snapshot = await Task.Run(() =>
+                {
+                    var installed = IsTunTaskInstalled();
+                    var running = IsSingBoxRunning();
+                    var wide = (installed || running) && IsInstalledTunWideScope();
+                    return (installed, running, wide);
+                });
+                ApplyTunStatusToUi(snapshot.installed, snapshot.running, snapshot.wide);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"TUN durumu asenkron okunamadı: {ex.Message}");
+            }
+        }
+
         private void UpdateTunStatus()
         {
             try
             {
                 var installed = IsTunTaskInstalled();
                 var running = IsSingBoxRunning();
+                var wide = (installed || running) && IsInstalledTunWideScope();
+                ApplyTunStatusToUi(installed, running, wide);
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine($"TUN durumu okunamadı: {ex.Message}");
+            }
+        }
 
+        private void ApplyTunStatusToUi(bool installed, bool running, bool wide)
+        {
+            try
+            {
                 // Kurulu değilse durum satırı hiç gösterilmez. Kuruluysa hangi kapsamla kurulduğu
                 // yazılır (ByeDPI sekmesindeki tarayıcı tünelleme satırı gibi): geniş = yeşil,
                 // dar = turuncu. Kapsam anahtarı kurulu TUN'u değiştirmediği için kilitlenir.
                 if (installed || running)
                 {
-                    var wide = IsInstalledTunWideScope();
                     var key = !installed ? "tun_status_running"
                         : !running ? "tun_status_installed_stopped"
                         : wide ? "tun_status_wide" : "tun_status_narrow";
@@ -353,7 +387,7 @@ namespace SplitWireTurkey
             }
             catch (Exception ex)
             {
-                Debug.WriteLine($"TUN durumu okunamadı: {ex.Message}");
+                Debug.WriteLine($"TUN UI güncellenemedi: {ex.Message}");
             }
         }
 
@@ -446,7 +480,7 @@ namespace SplitWireTurkey
                     if (doh != null && doh.SubKeyCount > 0) return true;
                 }
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             return false;
         }
 

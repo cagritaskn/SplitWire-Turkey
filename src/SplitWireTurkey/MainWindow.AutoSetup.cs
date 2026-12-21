@@ -110,23 +110,38 @@ namespace SplitWireTurkey
                     if (loadingText != null) loadingText.Text = text;
                 });
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+        }
+
+        private static bool IsAnyProcessRunning(params string[] names)
+        {
+            foreach (var name in names)
+            {
+                var procs = Process.GetProcessesByName(name);
+                var found = procs.Length > 0;
+                foreach (var p in procs) p.Dispose();
+                if (found) return true;
+            }
+            return false;
         }
 
         /// <summary>Otomatik kurulumun tamamı. Onay sorusu dahil; hiçbir istisna dışarı sızmaz.</summary>
         internal async Task RunAutoSetupAsync(AutoEngine engine)
         {
             if (_autoSetupRunning) return;
+            _autoSetupRunning = true;
 
             var title = AutoText("title").Replace("{0}", EngineDisplayName(engine));
             var message = AutoText("confirm").Replace("{0}", EngineDisplayName(engine));
-            if (Process.GetProcessesByName("avp").Length > 0 || Process.GetProcessesByName("avpui").Length > 0)
+            if (IsAnyProcessRunning("avp", "avpui"))
                 message += LanguageManager.GetText("messages", "kaspersky_av_warning");
 
-            if (System.Windows.MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            if (System.Windows.MessageBox.Show(this, message, title, MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                _autoSetupRunning = false;
                 return;
+            }
 
-            _autoSetupRunning = true;
             ShowLoading(true);
             var log = GetAutoSetupLogPath(engine);
             void L(string m) => AppendLogSafe(log, $"[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] [Otomatik] {m}\n");
@@ -151,16 +166,23 @@ namespace SplitWireTurkey
             {
                 if (state.Winner == null && !state.KeepDns)
                 {
-                    // Hiçbir şey zorla bırakılmaz: test hizmeti kaldırılır, DNS geri yüklenir.
-                    SetLoadingStatus(AutoText("status_restore"));
-                    await RemoveEngineServiceAsync(engine, L);
-                    if (state.DnsSnapshot != null)
-                        await Task.Run(() => RestoreDnsSnapshot(state.DnsSnapshot, L));
+                    try
+                    {
+                        // Hiçbir şey zorla bırakılmaz: test hizmeti kaldırılır, DNS geri yüklenir.
+                        SetLoadingStatus(AutoText("status_restore"));
+                        await RemoveEngineServiceAsync(engine, L);
+                        if (state.DnsSnapshot != null)
+                            await Task.Run(() => RestoreDnsSnapshot(state.DnsSnapshot, L));
+                    }
+                    catch (Exception rollbackEx)
+                    {
+                        L($"Geri alma sırasında hata: {rollbackEx.Message}");
+                    }
                 }
 
                 ShowLoading(false);
                 _autoSetupRunning = false;
-                CheckAllServices();
+                _ = CheckAllServices();
             }
 
             if (resultKey != null) ShowAutoSetupResult(engine, resultKey, resultDetail);
@@ -365,7 +387,7 @@ namespace SplitWireTurkey
                     }
                 }
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
             if (engine != AutoEngine.GoodbyeDPI)
             {
@@ -374,7 +396,7 @@ namespace SplitWireTurkey
                     foreach (var p in ReadZapretProfiles(GetZapretProfilesPath(engine == AutoEngine.Zapret2 ? "zapret2" : "zapret")))
                         list.Add(new AutoCandidate(UserProfilePrefix + p.Key, p.Value));
                 }
-                catch { }
+                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
 
             // Zapret2: yalnızca HTTP (port 80) için yazılmış hazır ayarlar Discord/Roblox'u açamaz.
@@ -519,7 +541,7 @@ namespace SplitWireTurkey
                 var exe = engine == AutoEngine.GoodbyeDPI ? "goodbyedpi" : "winws";
                 foreach (var p in Process.GetProcessesByName(exe))
                 {
-                    try { p.Kill(); } catch { }
+                    try { p.Kill(); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                     p.Dispose();
                 }
                 L($"'{svc}' hizmeti kaldırıldı.");
@@ -594,7 +616,7 @@ namespace SplitWireTurkey
             if (isZ2) await UpdateScanLevel2(Path.Combine(bcDir, "zapret", "blog-hidden.sh"));
             else await UpdateScanLevel(Path.Combine(bcDir, "zapret", "blockcheck.sh"));
 
-            try { if (File.Exists(logPath)) File.Delete(logPath); } catch { }
+            try { if (File.Exists(logPath)) File.Delete(logPath); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
 
             L($"blockcheck başlatılıyor (seviye: {scanLevel}, en geç {stopBy:HH:mm:ss} durdurulacak, hedef {target} strateji).");
             using var cts = new CancellationTokenSource();
@@ -659,9 +681,9 @@ namespace SplitWireTurkey
             }
             finally
             {
-                StopBlockcheckProcesses(killall, startedAt, L);
+                await Task.Run(() => StopBlockcheckProcesses(killall, startedAt, L));
                 cts.Cancel();
-                try { await hideTask; } catch { }
+                try { await hideTask; } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
 
             await Task.Delay(500);
@@ -757,7 +779,7 @@ namespace SplitWireTurkey
                                 L($"blockcheck kalıntısı kapatıldı: {name} ({p.Id})");
                             }
                         }
-                        catch { }
+                        catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                         finally { p.Dispose(); }
                     }
                 }
@@ -784,7 +806,7 @@ namespace SplitWireTurkey
                                 L($"blockcheck kalıntısı kapatıldı: {p.ProcessName} ({p.Id})");
                             }
                         }
-                        catch { }
+                        catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                         finally { p.Dispose(); }
                     }
                     if (killed == 0) break;
@@ -835,7 +857,7 @@ namespace SplitWireTurkey
                     using var k = Registry.LocalMachine.OpenSubKey(string.Format(DohKeyFormat, guid));
                     if (k != null) doh = ReadTree(k, "DohInterfaceSettings");
                 }
-                catch { }
+                catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                 snap.Adapters.Add(new AdapterDns(guid, nic.Name, ns4, ns6, doh));
             }
 
@@ -891,16 +913,18 @@ namespace SplitWireTurkey
             {
                 try
                 {
-                    SetFamilyDns("ipv4", a.Name, a.NameServer4);
-                    SetFamilyDns("ipv6", a.Name, a.NameServer6);
-
+                    // Dnscache'in netsh yenilemesi sırasında eski DoH anahtarını okumaması için
+                    // DohInterfaceSettings önce silinir/geri yüklenir, ardından netsh uygulanır.
                     var dohPath = string.Format(DohKeyFormat, a.Guid);
-                    try { Registry.LocalMachine.DeleteSubKeyTree(dohPath, false); } catch { }
+                    try { Registry.LocalMachine.DeleteSubKeyTree(dohPath, false); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
                     if (a.Doh != null)
                     {
                         using var parent = Registry.LocalMachine.CreateSubKey(Path.GetDirectoryName(dohPath)!);
                         WriteTree(parent, a.Doh);
                     }
+
+                    SetFamilyDns("ipv4", a.Name, a.NameServer4);
+                    SetFamilyDns("ipv6", a.Name, a.NameServer6);
                 }
                 catch (Exception ex)
                 {
@@ -931,7 +955,7 @@ namespace SplitWireTurkey
                 L($"dnscrypt-proxy durumu geri yüklenemedi: {ex.Message}");
             }
 
-            RunHidden("ipconfig", "/flushdns", 15000);
+            try { RunHidden("ipconfig", "/flushdns", 15000); } catch (Exception flushEx) { L($"ipconfig /flushdns hatası: {flushEx.Message}"); }
             L("DNS/DoH ayarları geri yüklendi.");
         }
 

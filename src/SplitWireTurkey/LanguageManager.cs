@@ -10,31 +10,37 @@ namespace SplitWireTurkey
     /// </summary>
     public static class LanguageManager
     {
-        private static Dictionary<string, object> _currentTranslations = new Dictionary<string, object>();
-        private static string _currentLanguage = "TR";
+        private sealed record LanguageState(string Language, Dictionary<string, object> Translations);
+        private static volatile LanguageState _state = new LanguageState("TR", new Dictionary<string, object>());
 
         /// <summary>
         /// Mevcut dil
         /// </summary>
-        public static string CurrentLanguage => _currentLanguage;
+        public static string CurrentLanguage => _state.Language;
 
         /// <summary>
         /// Dil dosyasını yükler
         /// </summary>
-        public static bool LoadLanguage(string languageCode)
+        public static bool LoadLanguage(string languageCode, string baseDirectory = null)
         {
             try
             {
-                _currentLanguage = languageCode;
-                
-                var languagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "Languages", $"{languageCode.ToLower()}.json");
+                if (string.IsNullOrWhiteSpace(languageCode))
+                {
+                    return false;
+                }
+
+                var rootDir = string.IsNullOrWhiteSpace(baseDirectory) ? AppDomain.CurrentDomain.BaseDirectory : baseDirectory;
+                var effectiveLanguage = languageCode;
+                var languagePath = Path.Combine(rootDir, "res", "Languages", $"{languageCode.ToLowerInvariant()}.json");
                 
                 if (!File.Exists(languagePath))
                 {
                     // Fallback olarak TR dilini dene
-                    if (languageCode != "TR")
+                    if (!string.Equals(languageCode, "TR", StringComparison.OrdinalIgnoreCase))
                     {
-                        languagePath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "res", "Languages", "tr.json");
+                        effectiveLanguage = "TR";
+                        languagePath = Path.Combine(rootDir, "res", "Languages", "tr.json");
                     }
                     
                     if (!File.Exists(languagePath))
@@ -44,9 +50,14 @@ namespace SplitWireTurkey
                 }
 
                 var jsonContent = File.ReadAllText(languagePath);
-                _currentTranslations = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonContent);
-                
-                return _currentTranslations != null;
+                var translations = JsonSerializer.Deserialize<Dictionary<string, object>>(jsonContent);
+                if (translations == null)
+                {
+                    return false;
+                }
+
+                _state = new LanguageState(effectiveLanguage, translations);
+                return true;
             }
             catch (Exception ex)
             {
@@ -62,12 +73,13 @@ namespace SplitWireTurkey
         {
             try
             {
-                if (_currentTranslations == null || !_currentTranslations.ContainsKey(key))
+                var translations = _state.Translations;
+                if (translations == null || !translations.ContainsKey(key))
                 {
                     return key; // Anahtar bulunamazsa anahtarı döndür
                 }
 
-                var value = _currentTranslations[key];
+                var value = translations[key];
                 
                 if (value is JsonElement element)
                 {
@@ -109,42 +121,38 @@ namespace SplitWireTurkey
         {
             try
             {
-                if (_currentTranslations == null || !_currentTranslations.ContainsKey(category))
+                var translations = _state.Translations;
+                if (translations == null || !translations.ContainsKey(category))
                 {
                     return $"{category}.{key}";
                 }
 
-                var categoryValue = _currentTranslations[category];
-                if (categoryValue is JsonElement categoryElement)
+                var categoryValue = translations[category];
+                if (categoryValue is JsonElement categoryElement &&
+                    categoryElement.ValueKind == JsonValueKind.Object &&
+                    categoryElement.TryGetProperty(key, out var element) &&
+                    element.ValueKind == JsonValueKind.String)
                 {
-                    var categoryDict = JsonSerializer.Deserialize<Dictionary<string, object>>(categoryElement.GetRawText());
-                    if (categoryDict != null && categoryDict.ContainsKey(key))
+                    var text = element.GetString();
+                    if (string.IsNullOrEmpty(text))
                     {
-                        var value = categoryDict[key];
-                        if (value is JsonElement element)
+                        return $"{category}.{key}";
+                    }
+
+                    // String.Format benzeri işlem
+                    if (args != null && args.Length > 0)
+                    {
+                        try
                         {
-                            var text = element.GetString();
-                            if (string.IsNullOrEmpty(text))
-                            {
-                                return $"{category}.{key}";
-                            }
-
-                            // String.Format benzeri işlem
-                            if (args != null && args.Length > 0)
-                            {
-                                try
-                                {
-                                    return string.Format(text, args);
-                                }
-                                catch
-                                {
-                                    return text;
-                                }
-                            }
-
+                            return string.Format(text, args);
+                        }
+                        catch
+                        {
                             return text;
                         }
                     }
+
+                    return text;
                 }
 
                 return $"{category}.{key}";

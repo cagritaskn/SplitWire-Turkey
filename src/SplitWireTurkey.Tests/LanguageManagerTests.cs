@@ -9,7 +9,6 @@ namespace SplitWire_Turkey.Tests
     public class LanguageManagerTests : IDisposable
     {
         private readonly string _testLanguagesPath;
-        private readonly string _originalBaseDirectory;
 
         public LanguageManagerTests()
         {
@@ -76,13 +75,14 @@ namespace SplitWire_Turkey.Tests
         public void GetText_WithValidKey_ShouldReturnTranslation()
         {
             // Arrange
-            SplitWireTurkey.LanguageManager.LoadLanguage("TR");
+            var testRoot = Path.GetFullPath(Path.Combine(_testLanguagesPath, "..", ".."));
+            SplitWireTurkey.LanguageManager.LoadLanguage("TR", testRoot).Should().BeTrue();
 
             // Act
             var result = SplitWireTurkey.LanguageManager.GetText("test_key");
 
             // Assert
-            result.Should().Be("test_key"); // Gerçek dosya yolu olmadığı için key döner
+            result.Should().Be("Test Değeri");
         }
 
         [Fact]
@@ -102,14 +102,15 @@ namespace SplitWire_Turkey.Tests
         public void GetText_WithFormattedString_ShouldReturnFormattedText()
         {
             // Arrange
-            SplitWireTurkey.LanguageManager.LoadLanguage("TR");
+            var testRoot = Path.GetFullPath(Path.Combine(_testLanguagesPath, "..", ".."));
+            SplitWireTurkey.LanguageManager.LoadLanguage("TR", testRoot).Should().BeTrue();
 
             // Act
             // (object) ile "kategori, anahtar" aşırı yüklemesi yerine biçimlendirme aşırı yüklemesi seçilir
             var result = SplitWireTurkey.LanguageManager.GetText("formatted_key", (object)"Dünya");
 
             // Assert
-            result.Should().Be("formatted_key"); // Gerçek dosya yolu olmadığı için key döner
+            result.Should().Be("Merhaba Dünya");
         }
 
         [Fact]

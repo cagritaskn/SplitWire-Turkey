@@ -33,10 +33,32 @@ static const char *kExportNames[] = {
 };
 #define EXPORT_COUNT (sizeof(kExportNames) / sizeof(kExportNames[0]))
 void *g_targets[EXPORT_COUNT];
+static INIT_ONCE g_targetsInitOnce = INIT_ONCE_STATIC_INIT;
+static void EnsureTargetsLoaded(void);
 
 #define STUB(idx, name)                                                        \
     __attribute__((naked)) void shim_##name(void) {                            \
-        __asm__ volatile("jmp *%0" ::"m"(g_targets[idx]));                     \
+        __asm__ volatile(                                                      \
+            "cmpq $0, %0\n\t"                                                  \
+            "jne 1f\n\t"                                                       \
+            "push %%rcx\n\t"                                                   \
+            "push %%rdx\n\t"                                                   \
+            "push %%r8\n\t"                                                    \
+            "push %%r9\n\t"                                                    \
+            "sub $40, %%rsp\n\t"                                               \
+            "call EnsureTargetsLoaded\n\t"                                     \
+            "add $40, %%rsp\n\t"                                               \
+            "pop %%r9\n\t"                                                     \
+            "pop %%r8\n\t"                                                     \
+            "pop %%rdx\n\t"                                                    \
+            "pop %%rcx\n\t"                                                    \
+            "cmpq $0, %0\n\t"                                                  \
+            "je 2f\n\t"                                                        \
+            "1:\n\t"                                                           \
+            "jmp *%0\n\t"                                                      \
+            "2:\n\t"                                                           \
+            "xor %%eax, %%eax\n\t"                                             \
+            "ret" ::"m"(g_targets[idx]));                                      \
     }
 STUB(0, GetFileVersionInfoA)
 STUB(1, GetFileVersionInfoByHandle)
@@ -70,11 +92,14 @@ static void Log(const char *fmt, ...) {
     GetLocalTime(&st);
     int n = snprintf(buf, sizeof(buf), "%02d:%02d:%02d.%03d [%lu] ", st.wHour, st.wMinute,
                      st.wSecond, st.wMilliseconds, GetCurrentProcessId());
+    if (n < 0) n = 0;
+    if (n >= (int)sizeof(buf) - 2) n = (int)sizeof(buf) - 2;
     va_list ap;
     va_start(ap, fmt);
-    n += vsnprintf(buf + n, sizeof(buf) - n - 2, fmt, ap);
+    int m = vsnprintf(buf + n, sizeof(buf) - n - 2, fmt, ap);
     va_end(ap);
-    if (n > (int)sizeof(buf) - 2) n = sizeof(buf) - 2;
+    if (m > 0) n += m;
+    if (n > (int)sizeof(buf) - 2) n = (int)sizeof(buf) - 2;
     buf[n++] = '\r';
     buf[n++] = '\n';
     DWORD w;
@@ -115,7 +140,7 @@ static RegQueryValueExW_t Real_RegQueryValueExW;
 static RegGetValueW_t Real_RegGetValueW;
 static RegCloseKey_t Real_RegCloseKey;
 
-#define MAX_TRACKED 32
+#define MAX_TRACKED 256
 static HKEY volatile g_tracked[MAX_TRACKED];
 
 static const wchar_t kInetSettings[] = L"Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings";
@@ -251,6 +276,19 @@ typedef VOID(CALLBACK *LDR_DLL_NOTIFICATION_FUNCTION)(ULONG, const LDR_DLL_LOADE
 typedef NTSTATUS(NTAPI *LdrRegisterDllNotification_t)(ULONG, LDR_DLL_NOTIFICATION_FUNCTION, PVOID, PVOID *);
 static PVOID g_notifyCookie;
 
+static BOOL EnsureAdvapiResolved(void) {
+    if (Real_RegOpenKeyExW && Real_RegQueryValueExW && Real_RegGetValueW && Real_RegCloseKey)
+        return TRUE;
+    // Never call LoadLibraryW under Loader Lock; updater.node already imports advapi32.dll.
+    HMODULE adv = GetModuleHandleW(L"advapi32.dll");
+    if (!adv) return FALSE;
+    Real_RegOpenKeyExW = (RegOpenKeyExW_t)GetProcAddress(adv, "RegOpenKeyExW");
+    Real_RegQueryValueExW = (RegQueryValueExW_t)GetProcAddress(adv, "RegQueryValueExW");
+    Real_RegGetValueW = (RegGetValueW_t)GetProcAddress(adv, "RegGetValueW");
+    Real_RegCloseKey = (RegCloseKey_t)GetProcAddress(adv, "RegCloseKey");
+    return Real_RegOpenKeyExW && Real_RegQueryValueExW && Real_RegGetValueW && Real_RegCloseKey;
+}
+
 static VOID CALLBACK OnDllNotification(ULONG reason, const LDR_DLL_LOADED_NOTIFICATION_DATA *data, PVOID ctx) {
     (void)ctx;
     if (reason != 1 /* LDR_DLL_NOTIFICATION_REASON_LOADED */ || !data || !data->BaseDllName) return;
@@ -258,6 +296,7 @@ static VOID CALLBACK OnDllNotification(ULONG reason, const LDR_DLL_LOADED_NOTIFI
     static const wchar_t target[] = L"updater.node";
     size_t tl = wcslen(target);
     if (n->Length / sizeof(wchar_t) != tl || _wcsnicmp(n->Buffer, target, tl)) return;
+    if (!EnsureAdvapiResolved()) return;
     int c = PatchImports((HMODULE)data->DllBase);
     Log("updater.node loaded at %p, patched %d imports, proxy=%ls", data->DllBase, c, g_proxyServer);
 }
@@ -265,33 +304,69 @@ static VOID CALLBACK OnDllNotification(ULONG reason, const LDR_DLL_LOADED_NOTIFI
 // ------------------------------------------------------------ drover load ---
 static HMODULE LoadDrover(void) {
     wchar_t path[MAX_PATH];
-    swprintf(path, MAX_PATH, L"%lsdrover.dll", g_dir);
+    if (_snwprintf(path, MAX_PATH, L"%lsdrover.dll", g_dir) < 0) return NULL;
+    path[MAX_PATH - 1] = 0;
     if (GetFileAttributesW(path) == INVALID_FILE_ATTRIBUTES) {
         // New app-* folder after a Discord update: Drover copied version.dll
         // (this shim) and drover.ini, but not drover.dll. Take it from a sibling.
         wchar_t parent[MAX_PATH], pattern[MAX_PATH];
-        wcscpy(parent, g_dir);
-        parent[wcslen(parent) - 1] = 0;
+        wcsncpy(parent, g_dir, MAX_PATH - 1);
+        parent[MAX_PATH - 1] = 0;
+        size_t plen = wcslen(parent);
+        if (plen > 0) parent[plen - 1] = 0;
         wchar_t *slash = wcsrchr(parent, L'\\');
         if (slash) {
             slash[1] = 0;
-            swprintf(pattern, MAX_PATH, L"%lsapp-*", parent);
-            WIN32_FIND_DATAW fd;
-            HANDLE f = FindFirstFileW(pattern, &fd);
-            if (f != INVALID_HANDLE_VALUE) {
-                do {
-                    wchar_t cand[MAX_PATH];
-                    swprintf(cand, MAX_PATH, L"%ls%ls\\drover.dll", parent, fd.cFileName);
-                    if (GetFileAttributesW(cand) != INVALID_FILE_ATTRIBUTES && CopyFileW(cand, path, TRUE)) {
-                        Log("copied drover.dll from %ls", cand);
-                        break;
-                    }
-                } while (FindNextFileW(f, &fd));
-                FindClose(f);
+            if (_snwprintf(pattern, MAX_PATH, L"%lsapp-*", parent) > 0) {
+                pattern[MAX_PATH - 1] = 0;
+                WIN32_FIND_DATAW fd;
+                HANDLE f = FindFirstFileW(pattern, &fd);
+                if (f != INVALID_HANDLE_VALUE) {
+                    do {
+                        wchar_t cand[MAX_PATH];
+                        if (_snwprintf(cand, MAX_PATH, L"%ls%ls\\drover.dll", parent, fd.cFileName) > 0) {
+                            cand[MAX_PATH - 1] = 0;
+                            if (GetFileAttributesW(cand) != INVALID_FILE_ATTRIBUTES && CopyFileW(cand, path, TRUE)) {
+                                Log("copied drover.dll from %ls", cand);
+                                break;
+                            }
+                        }
+                    } while (FindNextFileW(f, &fd));
+                    FindClose(f);
+                }
             }
         }
     }
     return LoadLibraryW(path);
+}
+
+static BOOL CALLBACK InitTargetsCallback(PINIT_ONCE initOnce, PVOID param, PVOID *ctx) {
+    (void)initOnce;
+    (void)param;
+    (void)ctx;
+
+    HMODULE target = LoadDrover();
+    const char *via = "drover.dll";
+    if (!target) {
+        via = "system version.dll";
+        wchar_t sys[MAX_PATH];
+        UINT sysLen = GetSystemDirectoryW(sys, MAX_PATH);
+        if (sysLen > 0 && sysLen + 13 < MAX_PATH) {
+            wcsncat(sys, L"\\version.dll", MAX_PATH - sysLen - 1);
+            target = LoadLibraryW(sys);
+        }
+        Log("drover.dll not loaded (err %lu), using system version.dll", GetLastError());
+    }
+    if (!target) return FALSE;
+    for (size_t i = 0; i < EXPORT_COUNT; i++) {
+        g_targets[i] = (void *)GetProcAddress(target, kExportNames[i]);
+    }
+    Log("targets lazily resolved via %s", via);
+    return TRUE;
+}
+
+static void EnsureTargetsLoaded(void) {
+    InitOnceExecuteOnce(&g_targetsInitOnce, InitTargetsCallback, NULL, NULL);
 }
 
 BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
@@ -303,28 +378,14 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
     wchar_t *slash = wcsrchr(g_dir, L'\\');
     if (slash) slash[1] = 0;
     wchar_t tmp[MAX_PATH];
-    if (GetTempPathW(MAX_PATH, tmp)) swprintf(g_logPath, MAX_PATH, L"%lsdrover-shim.log", tmp);
-
-    HMODULE target = LoadDrover();
-    const char *via = "drover.dll";
-    if (!target) {
-        via = "system version.dll";
-        wchar_t sys[MAX_PATH];
-        GetSystemDirectoryW(sys, MAX_PATH);
-        wcscat(sys, L"\\version.dll");
-        target = LoadLibraryW(sys);
-        Log("drover.dll not loaded (err %lu), using system version.dll", GetLastError());
+    if (GetTempPathW(MAX_PATH, tmp)) {
+        _snwprintf(g_logPath, MAX_PATH, L"%lsdrover-shim.log", tmp);
+        g_logPath[MAX_PATH - 1] = 0;
     }
-    if (!target) return FALSE;
-    for (size_t i = 0; i < EXPORT_COUNT; i++) g_targets[i] = (void *)GetProcAddress(target, kExportNames[i]);
 
+    // LoadLibraryW is intentionally NOT called in DllMain (avoids Windows Loader Lock deadlock).
+    // Exports are lazily resolved on first call via EnsureTargetsLoaded().
     LoadProxyFromIni();
-
-    HMODULE adv = LoadLibraryW(L"advapi32.dll");
-    Real_RegOpenKeyExW = (RegOpenKeyExW_t)GetProcAddress(adv, "RegOpenKeyExW");
-    Real_RegQueryValueExW = (RegQueryValueExW_t)GetProcAddress(adv, "RegQueryValueExW");
-    Real_RegGetValueW = (RegGetValueW_t)GetProcAddress(adv, "RegGetValueW");
-    Real_RegCloseKey = (RegCloseKey_t)GetProcAddress(adv, "RegCloseKey");
 
     if (g_proxyServer[0]) {
         LdrRegisterDllNotification_t reg =
@@ -332,8 +393,8 @@ BOOL WINAPI DllMain(HINSTANCE inst, DWORD reason, LPVOID reserved) {
         if (reg) reg(0, OnDllNotification, NULL, &g_notifyCookie);
         // In case updater.node is somehow already loaded.
         HMODULE upd = GetModuleHandleW(L"updater.node");
-        if (upd) PatchImports(upd);
+        if (upd && EnsureAdvapiResolved()) PatchImports(upd);
     }
-    Log("shim loaded in %ls (exports via %s, proxy=%ls)", g_dir, via, g_proxyServer);
+    Log("shim attached in %ls (lazy exports, proxy=%ls)", g_dir, g_proxyServer);
     return TRUE;
 }

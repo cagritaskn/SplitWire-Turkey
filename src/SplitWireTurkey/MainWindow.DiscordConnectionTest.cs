@@ -65,9 +65,8 @@ namespace SplitWireTurkey
             {
                 var addr = IPAddress.Parse(ip);
                 using var tcp = new TcpClient(addr.AddressFamily);
-                var connect = tcp.ConnectAsync(addr, 443);
-                if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect) return false;
-                await connect;
+                using var cts = new System.Threading.CancellationTokenSource(timeoutMs);
+                await tcp.ConnectAsync(addr, 443, cts.Token);
                 return tcp.Connected;
             }
             catch
@@ -117,14 +116,16 @@ namespace SplitWireTurkey
             {
                 var addr = IPAddress.Parse(ip);
                 using var tcp = new TcpClient(addr.AddressFamily);
-                var connect = tcp.ConnectAsync(addr, 443);
-                if (await Task.WhenAny(connect, Task.Delay(timeoutMs)) != connect) return TlsResult.Timeout;
-                await connect;
+                using var connectCts = new System.Threading.CancellationTokenSource(timeoutMs);
+                await tcp.ConnectAsync(addr, 443, connectCts.Token);
                 using var ssl = new SslStream(tcp.GetStream(), false, (_, _, _, errors) => !validateCertificate || errors == SslPolicyErrors.None);
-                var auth = ssl.AuthenticateAsClientAsync(host);
-                if (await Task.WhenAny(auth, Task.Delay(timeoutMs)) != auth) return TlsResult.Timeout;
-                await auth;
+                using var authCts = new System.Threading.CancellationTokenSource(timeoutMs);
+                await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = host }, authCts.Token);
                 return ssl.IsAuthenticated ? TlsResult.Ok : TlsResult.Error;
+            }
+            catch (OperationCanceledException)
+            {
+                return TlsResult.Timeout;
             }
             catch (Exception ex) when (IsReset(ex))
             {
@@ -231,7 +232,7 @@ namespace SplitWireTurkey
                     // hizmet yok
                 }
             }
-            if (Process.GetProcessesByName("sing-box").Length > 0) running.Add("TUN (sing-box)");
+            if (IsAnyProcessRunning("sing-box")) running.Add("TUN (sing-box)");
             return running;
         }
 
@@ -292,7 +293,7 @@ namespace SplitWireTurkey
                 else if (dnsBad && tlsBad) sb.AppendLine(Diag("advice_both"));
                 else if (dnsBad) sb.AppendLine(Diag("advice_dns_only"));
                 else if (tlsBad) sb.AppendLine(Diag("advice_dpi_only"));
-                else sb.AppendLine(Diag("advice_ok"));
+                else sb.AppendLine(Diag("advice_dpi_only"));
 
                 // Roblox ayrı değerlendirilir; Discord önerisini etkilemez.
                 sb.AppendLine();

@@ -201,9 +201,11 @@ begin
     begin
       if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayName', DisplayName) then
       begin
-        // Check if it's .NET {#NetVer} Desktop Runtime
-        if (Pos('Microsoft Windows Desktop Runtime - {#NetVer}', DisplayName) > 0) or
-           (Pos('Microsoft Windows Desktop Runtime {#NetVer}', DisplayName) > 0) then
+        // Check if it's .NET {#NetVer} Desktop Runtime matching target architecture
+        if ((Pos('Microsoft Windows Desktop Runtime - {#NetVer}', DisplayName) > 0) or
+            (Pos('Microsoft Windows Desktop Runtime {#NetVer}', DisplayName) > 0)) and
+           ((Is64BitInstallMode and (Pos('(x64)', DisplayName) > 0)) or
+            ((not Is64BitInstallMode) and (Pos('(x86)', DisplayName) > 0))) then
         begin
           if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayVersion', Version) then
           begin
@@ -228,8 +230,9 @@ begin
       begin
         if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayName', DisplayName) then
         begin
-          if (Pos('Microsoft Windows Desktop Runtime - {#NetVer}', DisplayName) > 0) or
-             (Pos('Microsoft Windows Desktop Runtime {#NetVer}', DisplayName) > 0) then
+          if ((Pos('Microsoft Windows Desktop Runtime - {#NetVer}', DisplayName) > 0) or
+              (Pos('Microsoft Windows Desktop Runtime {#NetVer}', DisplayName) > 0)) and
+             (Pos('(x64)', DisplayName) > 0) then
           begin
             if RegQueryStringValue(HKLM, Key + '\' + SubKeyNames[I], 'DisplayVersion', Version) then
             begin
@@ -466,9 +469,25 @@ begin
   else
   begin
     P := Pos('.exe', Lowercase(S));
-    if P = 0 then Exit;
-    FileName := Copy(S, 1, P + 3);
-    Params := Trim(Copy(S, P + 4, Length(S)));
+    if (P > 0) and ((P + 4 > Length(S)) or (S[P + 4] = ' ')) then
+    begin
+      FileName := Copy(S, 1, P + 3);
+      Params := Trim(Copy(S, P + 4, Length(S)));
+    end
+    else
+    begin
+      P := Pos(' ', S);
+      if P > 0 then
+      begin
+        FileName := Copy(S, 1, P - 1);
+        Params := Trim(Copy(S, P + 1, Length(S)));
+      end
+      else
+      begin
+        FileName := S;
+        Params := '';
+      end;
+    end;
   end;
 end;
 
@@ -501,8 +520,11 @@ begin
       if (Pos('msiexec', Lowercase(Cmd)) > 0) and (P > 0) then
       begin
         ProductCode := Copy(Cmd, P, 38);
-        FileName := 'msiexec.exe';
-        Params := '/x ' + ProductCode + ' /qn /norestart';
+        if (Length(ProductCode) = 38) and (ProductCode[38] = '}') then
+        begin
+          FileName := 'msiexec.exe';
+          Params := '/x ' + ProductCode + ' /qn /norestart';
+        end;
       end
       else if Pos('/uninstall', Lowercase(Cmd)) > 0 then
       begin
@@ -561,10 +583,16 @@ end;
 procedure RemoveDroverFiles();
 var
   Roots: array[0..2] of String;
-  I: Integer;
+  I, ResultCode: Integer;
   FindRec: TFindRec;
   AppDir: String;
+  AllRemoved: Boolean;
 begin
+  // Ensure Discord processes do not hold locks on version.dll / drover.dll
+  Exec('taskkill.exe', '/F /IM Discord.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM DiscordPTB.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/F /IM DiscordCanary.exe', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+
   Roots[0] := ExpandConstant('{localappdata}\Discord');
   Roots[1] := ExpandConstant('{localappdata}\DiscordPTB');
   Roots[2] := ExpandConstant('{localappdata}\DiscordCanary');
@@ -579,10 +607,18 @@ begin
             AppDir := Roots[I] + '\' + FindRec.Name;
             if FileExists(AppDir + '\drover.ini') then
             begin
-              DeleteFile(AppDir + '\version.dll');
-              DeleteFile(AppDir + '\drover.dll');
-              DeleteFile(AppDir + '\drover.ini');
-              Log('Drover dosyalari silindi: ' + AppDir);
+              AllRemoved := True;
+              if FileExists(AppDir + '\version.dll') and (not DeleteFile(AppDir + '\version.dll')) then
+                AllRemoved := False;
+              if FileExists(AppDir + '\drover.dll') and (not DeleteFile(AppDir + '\drover.dll')) then
+                AllRemoved := False;
+              if AllRemoved then
+              begin
+                DeleteFile(AppDir + '\drover.ini');
+                Log('Drover dosyalari silindi: ' + AppDir);
+              end
+              else
+                Log('Uyari: Drover DLL dosyalari kullanimda oldugu icin silinemedi: ' + AppDir);
             end;
           end;
         until not FindNext(FindRec);
@@ -1178,25 +1214,19 @@ begin
     
     AppPath := ExpandConstant('{app}');
     
-    if DirExists(AppPath) then
+    // Yalnizca uygulamanin kendi res\ alt klasorunu temizle; paylasimli bir {app} klasorundeki
+    // alakasiz dosyalari korumak icin tum {app} agacina DelTree uygulanmaz.
+    if DirExists(AppPath + '\res') then
     begin
-      Log('Program Files\SplitWire-Turkey klasörü siliniyor...');
+      Log('Uygulama res klasörü siliniyor...');
       try
-        if DelTree(AppPath, True, True, True) then
-        begin
-          Log('Program Files\SplitWire-Turkey klasörü başarıyla silindi');
-        end
+        if DelTree(AppPath + '\res', True, True, True) then
+          Log('Uygulama res klasörü başarıyla silindi')
         else
-        begin
-          Log('Uyarı: Program Files\SplitWire-Turkey klasörü tamamen silinemedi (bazı dosyalar kullanımda olabilir)');
-        end;
+          Log('Uyarı: Uygulama res klasörü tamamen silinemedi (bazı dosyalar kullanımda olabilir)');
       except
-        Log('HATA: Program Files\SplitWire-Turkey klasörü silinirken exception oluştu');
+        Log('HATA: Uygulama res klasörü silinirken exception oluştu');
       end;
-    end
-    else
-    begin
-      Log('Program Files\SplitWire-Turkey klasörü bulunamadı');
     end;
     
     Log('6. Aşama tamamlandı - İlerleme: %100');

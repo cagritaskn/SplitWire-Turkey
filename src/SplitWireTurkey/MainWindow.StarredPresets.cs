@@ -83,7 +83,7 @@ namespace SplitWireTurkey
                 if (key?.GetValue($"StarredPresets_{engine}") is string[] values)
                     return values.Where(v => !string.IsNullOrWhiteSpace(v)).Distinct().ToList();
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             return new List<string>();
         }
 
@@ -118,7 +118,7 @@ namespace SplitWireTurkey
                 if (name == null) key.DeleteValue($"QuickSwitchActive_{engine}", false);
                 else key.SetValue($"QuickSwitchActive_{engine}", name);
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         // ------------------------------------------------------------------
@@ -365,7 +365,7 @@ namespace SplitWireTurkey
                 RunHidden("sc.exe", $"stop \"{service}\"", 10000);
                 RunHidden("sc.exe", $"delete \"{service}\"", 10000);
                 System.Threading.Thread.Sleep(1500);
-                var bin = imagePath.Replace("\"", "\\\"");
+                var bin = imagePath.Replace("\\\"", "\"").Replace("\"", "\\\"");
                 var create = RunHidden("sc.exe", $"create \"{service}\" binPath= \"{bin}\" start= auto DisplayName= \"{service}\"", 15000);
                 if (create.ExitCode != 0) return false;
                 RunHidden("sc.exe", $"start \"{service}\"", 15000);
@@ -375,7 +375,7 @@ namespace SplitWireTurkey
                     System.Threading.Thread.Sleep(500);
                 }
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             return false;
         }
 
@@ -391,7 +391,7 @@ namespace SplitWireTurkey
                 else if (engine == "zapret2" && tabZapret2.IsSelected) UpdateZapret2WindowSize();
                 else if (engine == "goodbyedpi" && tabGoodbyeDPI.IsSelected) UpdateGoodbyeDPIWindowSize();
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         /// <summary>
@@ -525,7 +525,7 @@ namespace SplitWireTurkey
             {
                 _progressPinned = false;
                 ShowLoading(false);
-                CheckAllServices();
+                _ = CheckAllServices();
             }
 
             if (!ok)

@@ -68,15 +68,14 @@ namespace SplitWireTurkey
             File.Move(tmp, path, true);
         }
 
-        /// <summary>Profil adını temizler: ':' ve satır sonları dosya biçimini bozar.</summary>
+        /// <summary>Profil adını temizler: ':', '#' başlangıcı ve satır sonları dosya biçimini bozar.</summary>
         internal static string SanitizeProfileName(string? name)
         {
             if (string.IsNullOrWhiteSpace(name)) return string.Empty;
             var cleaned = new string(name.Where(c => c != ':' && !char.IsControl(c)).ToArray()).Trim();
-            foreach (var prefix in new[] { "✎", "★" })
+            while (cleaned.Length > 0 && (cleaned[0] == '#' || cleaned[0] == '✎' || cleaned[0] == '★'))
             {
-                if (cleaned.StartsWith(prefix))
-                    cleaned = cleaned.Substring(prefix.Length).Trim();
+                cleaned = cleaned.Substring(1).Trim();
             }
             return cleaned.Length > 40 ? cleaned.Substring(0, 40).Trim() : cleaned;
         }
@@ -122,7 +121,7 @@ namespace SplitWireTurkey
                 if (deleteButton == null) return;
                 deleteButton.IsEnabled = IsSelectedUserProfile(engine, combo);
             }
-            catch { }
+            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
         }
 
         private void BtnZapretProfileSave_Click(object sender, RoutedEventArgs e) => SaveCurrentAsProfile("zapret");
@@ -212,8 +211,15 @@ namespace SplitWireTurkey
             var (_, combo, _, _) = GetProfileControls(engine);
             if (itemToSelect != null)
             {
-                var idx = combo.Items.IndexOf(itemToSelect);
-                if (idx >= 0) combo.SelectedIndex = idx;
+                // Kullanıcı profilleri listenin sonuna eklendiği için sondan geriye ara
+                for (int i = combo.Items.Count - 1; i >= 0; i--)
+                {
+                    if (Equals(combo.Items[i], itemToSelect))
+                    {
+                        combo.SelectedIndex = i;
+                        break;
+                    }
+                }
             }
             UpdateProfileDeleteButton(engine);
         }
@@ -388,11 +394,20 @@ namespace SplitWireTurkey
                 // Durdurulan winws sürecinin kalıntısı varsa (sc stop bazen alt süreci bırakır) temizle
                 if (!start && state == "STOPPED")
                 {
-                    var exe = serviceName == "zapret2" ? "winws2" : "winws";
-                    foreach (var proc in Process.GetProcessesByName(exe))
+                    var expectedDir = serviceName == "zapret2" ? "zapret-winws2" : "zapret-winws";
+                    foreach (var exe in new[] { "winws", "winws2" })
                     {
-                        try { proc.Kill(); } catch { }
-                        proc.Dispose();
+                        foreach (var proc in Process.GetProcessesByName(exe))
+                        {
+                            try
+                            {
+                                var path = proc.MainModule?.FileName;
+                                if (string.IsNullOrEmpty(path) || path.IndexOf(expectedDir, StringComparison.OrdinalIgnoreCase) >= 0)
+                                    proc.Kill();
+                            }
+                            catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+                            proc.Dispose();
+                        }
                     }
                 }
 

@@ -101,13 +101,18 @@ namespace SplitWireTurkey
 
         private static void StopGoodbyeDPIAndWinDivert()
         {
-            foreach (var svc in new[] { "GoodbyeDPI", "WinDivert", "WinDivert14" })
-            {
-                try { RunHidden("sc.exe", $"stop {svc}", 15000); } catch { }
-            }
+            // Önce GoodbyeDPI servisini ve sürecini durdur ki WinDivert sürücü handle'ı serbest kalsın
+            try { RunHidden("sc.exe", "stop GoodbyeDPI", 15000); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             foreach (var p in Process.GetProcessesByName("goodbyedpi"))
             {
-                try { p.Kill(true); p.WaitForExit(5000); } catch { }
+                using (p)
+                {
+                    try { p.Kill(true); p.WaitForExit(5000); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
+                }
+            }
+            foreach (var svc in new[] { "WinDivert", "WinDivert14" })
+            {
+                try { RunHidden("sc.exe", $"stop {svc}", 15000); } catch (Exception _ignoredEx) { System.Diagnostics.Debug.WriteLine($"[Ignored] {_ignoredEx.Message}"); }
             }
             System.Threading.Thread.Sleep(1000);
         }

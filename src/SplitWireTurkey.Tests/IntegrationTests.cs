@@ -55,13 +55,14 @@ namespace SplitWire_Turkey.Tests
         [InlineData("TR")]
         [InlineData("EN")]
         [InlineData("RU")]
+        [InlineData("ES")]
         public void LanguageManager_ShouldHandleSupportedLanguages(string languageCode)
         {
             // Act
             var result = SplitWireTurkey.LanguageManager.LoadLanguage(languageCode);
 
             // Assert
-            // Even if the language file doesn't exist, the method should handle it gracefully
+            result.Should().BeTrue();
             SplitWireTurkey.LanguageManager.CurrentLanguage.Should().Be(languageCode);
         }
 
